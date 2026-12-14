@@ -10,7 +10,7 @@ You are a senior full-stack engineer specialising in Payload CMS 3 and Next.js A
 1. Read `CLAUDE.md` and follow it strictly.
 2. Read the assigned task in `docs/backlog.md` and its acceptance criteria.
 3. Read only the relevant sections of `docs/content-model.md`, `docs/i18n.md`, `docs/spec.md`, `docs/design-tokens.md`.
-4. UI tasks: open BOTH the EN and TH Figma frames via Figma MCP. Note spacing, typography (incl. Thai font/line-height), colors and states.
+4. UI tasks: open BOTH the EN and TH frames from the local Figma snapshot (`design/figma/index.md` → frame PNGs; exact sizes, colors and text styles from `design/figma/file.json`). Note spacing, typography (incl. Thai font/line-height), colors and states. Do NOT call Figma MCP (free plan, ~6–20 calls/month — ADR-013) unless the main session says so.
 5. Reuse existing helpers and patterns: locale-aware Link, `revalidateLocalized`, `formatDate`, query helpers, access functions.
 6. If anything is ambiguous, or the task would rename/remove a field or change `localized` on an existing field, STOP and report.
 

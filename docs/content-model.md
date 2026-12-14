@@ -1,6 +1,7 @@
 # Content Model
 
-> Status: DRAFT — confirm open questions (bottom) with the professor before T-003.
+> Status: DRAFT — professor answers received 2026-12-14 (see bottom and `docs/spec.md`). Answers 5–7 are
+> resolved from the Figma snapshot (T-029). Finalised against Figma in T-003.
 > **L** = `localized: true`. Everything else is shared between languages.
 
 ## Conventions
@@ -56,7 +57,7 @@
 | publishedAt | date | | | |
 | meta | SEO fields | | L | |
 - Route `/[locale]/blog` (not `/posts`). Remove/hide `authors` (confirm).
-- Posts in one language appear in both blog lists with a language badge (confirm).
+- Posts in one language appear in both blog lists with a language badge (confirmed — answer 4; applies to every content type).
 
 ### Projects (`projects`) — NEW
 `useAsTitle: title` · sort `sortOrder`, then `-startDate`
@@ -146,12 +147,26 @@ All routes are prefixed `/[locale]`. Revalidation uses `revalidateLocalized()` �
 Profile hero → featured/latest publications → featured projects → latest posts → featured
 achievements. Each section falls back to "latest N" when nothing is featured; hidden when empty.
 
-## Open questions (confirm with professor)
-1. Default/authoring language: English or Thai? Default redirect for `/`?
-2. Thai dates: Buddhist Era (พ.ศ.) or Gregorian? (Recommend Gregorian for publication years.)
-3. Publish both languages together, or each language separately?
-4. Thai-only posts: show on the English blog with a badge, or hide?
-5. Publication detail pages in Figma? (Recommended for Scholar indexing.)
-6. Teaching/Courses or Lab Members collections needed?
-7. Contact form? Template search page? (Recommend removing search.)
-8. Bulk import of existing publications (BibTeX/ORCID) at launch?
+## Open questions — answered 2026-12-14 (full answers: `docs/spec.md`)
+1. Default/authoring language → **Thai**; `/` falls back to `/th`.
+2. Thai dates → **Gregorian** in both languages.
+3. Publishing → **each language published separately**, same document, toggle between versions.
+4. Single-language items → **shown in both languages** with a language badge (both directions).
+5. Publication detail pages → **follow Figma** (resolve in T-002 from the snapshot).
+6. Extra collections → **follow Figma**.
+7. Contact form / search → **follow Figma** (keep only what is designed).
+8. Bulk import → **one-time import from the professor's CV**, no BibTeX/ORCID integration (ADR-014).
+
+## Proposals from the professor's CV — NOT decided; the architect checks them against Figma in T-003
+The CV (`docs/spec.md` → "Professor facts") has content the model above does not cover yet:
+- **Profile → `experience`** array: role (L), organization (L), startYear, endYear / "present".
+  The CV's "Academic experience" section is long (≈20 entries).
+- **Publications → `type`** options: add *Literary work* and *Translation* (the professor has award-winning
+  Thai books and a translated novel), or a separate small collection if Figma shows them apart.
+- **Publications → `indexing`** select (not localized): Q1 · Q2 · Q3 · Q4 · TCI 1 · TCI 2 · Other —
+  the CV tags every paper this way.
+- **Achievements → `category`** already covers awards, grants and invited talks/keynotes; the CV's
+  "Consultancy works and public lectures" (≈35 entries) fit *Invited talk/Keynote* and *Service*, unless Figma
+  shows a dedicated section.
+- **Author highlighting**: `isProfessor` stays manual; the import script pre-ticks it by matching the
+  name variants listed in `docs/spec.md`.

@@ -61,3 +61,19 @@ Q1 npm vs pnpm (✅ npm) · Q2 Node version · Q3 professor details · Q4 Figma 
 Q5 professor answers 1–8 (`docs/spec.md`) · Q6 approve amendments in §4 · Q7 `.gitattributes` ·
 Q8 dependency bumps · Q9 migration strategy (keep the initial migration + add incremental ones, or regenerate once before T-003 since no real data exists) ·
 Q10 hosting target (affects T-023 adapters).
+
+## 6. Update — developer answers (2026-12-14)
+| Q | Answer / decision | Where recorded |
+|---|---|---|
+| Q1 package manager | npm | ADR-008 |
+| Q2 Node | Delegated → **Node 26 LTS** (Vercel default since Oct 2026; Node 22 EOL Apr 2027) | ADR-010, `.nvmrc`, T-028 |
+| Q3 professor details | From the professor's CV (not committed — public repo) | CLAUDE.md, `docs/spec.md` |
+| Q4 Figma | Free Starter plan → snapshot workflow (`scripts/figma/snapshot.mjs`, ≈2 API calls) | ADR-013, T-029, implementer + design-reviewer |
+| Q5 professor answers 1–8 | Thai default · Gregorian · per-locale publish · show single-language items in both locales · 5–7 follow Figma · 8 delegated → CV import | `docs/spec.md`, ADR-012, ADR-014 |
+| Q6 amendments | Applied: `@AGENTS.md` in CLAUDE.md, `.gitattributes`, Figma URL in spec, backlog task T-028 | — |
+| Q7/Q9 migrations | Delegated → dev push mode until launch; one baseline reset in T-023 | ADR-009 |
+| Q8 dependency bumps | Planned as T-028 (package.json change happens in that task, not here) | backlog |
+| Q10 hosting | Vercel + Neon + Vercel Blob + Resend | ADR-011 |
+
+Still open: domain name; Vercel Hobby vs Pro (T-024); Figma personal access token (T-029);
+public vs private GitHub repo; Thai wording review of everything AI writes.
