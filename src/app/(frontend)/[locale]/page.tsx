@@ -19,7 +19,9 @@ import { getRecentActivities } from '@/utilities/getActivities'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getSelectedWork } from '@/utilities/getSelectedWork'
 import { selectedWorkMeta } from '@/utilities/itemFormat'
+import { getServerSideURL } from '@/utilities/getURL'
 import { activityPath } from '@/utilities/pages'
+import { buildMetadata, pickImage } from '@/utilities/seo'
 
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
   const { locale } = await params
@@ -29,11 +31,15 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
     getGlobalLocalized('profile', locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
   ])
-  const title = settings?.siteTitle || profile?.name
-  return {
-    title: title ? { absolute: title } : undefined,
-    description: settings?.siteDescription || profile?.tagline || undefined,
-  }
+  return buildMetadata({
+    locale,
+    path: '/',
+    title: settings?.siteTitle || profile?.name,
+    absoluteTitle: true,
+    description: settings?.siteDescription || profile?.tagline,
+    siteName: settings?.siteTitle || profile?.name,
+    image: pickImage(getServerSideURL(), [settings?.ogImage, profile?.portrait]),
+  })
 }
 
 export default async function HomePage({ params }: { params: LocaleParams }) {

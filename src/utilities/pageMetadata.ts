@@ -4,7 +4,9 @@ import { draftMode } from 'next/headers'
 import type { LocaleParams } from '@/i18n/server'
 import { isLocale, type Locale } from '@/i18n/locales'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
-import { pageLabels, pageTextsField, type TextPageKey } from '@/utilities/pages'
+import { getServerSideURL } from '@/utilities/getURL'
+import { pageLabels, pagePath, pageTextsField, type TextPageKey } from '@/utilities/pages'
+import { buildMetadata, pickImage } from '@/utilities/seo'
 
 /** Title + intro of a page from Page Texts (English label when the global is empty). */
 export const getPageTexts = async (key: TextPageKey, locale: Locale, draft: boolean) => {
@@ -14,8 +16,9 @@ export const getPageTexts = async (key: TextPageKey, locale: Locale, draft: bool
 }
 
 /**
- * `generateMetadata` of a text page: "{page title} | {site title}", description = the intro.
- * (T-020 refines SEO.)
+ * `generateMetadata` of a text page: "{page title} | {site name}", description = the intro
+ * (else the site description), alternates, Open Graph + Twitter (image: Site Settings sharing
+ * image → portrait).
  *
  *   export const generateMetadata = ({ params }) => pageMetadata('education', params)
  */
@@ -23,12 +26,17 @@ export const pageMetadata = async (key: TextPageKey, params: LocaleParams): Prom
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const { isEnabled: draft } = await draftMode()
-  const [{ title, intro }, settings] = await Promise.all([
+  const [{ title, intro }, settings, profile] = await Promise.all([
     getPageTexts(key, locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
+    getGlobalLocalized('profile', locale, draft),
   ])
-  return {
-    title: settings?.siteTitle ? `${title} | ${settings.siteTitle}` : title,
-    description: intro ?? settings?.siteDescription ?? undefined,
-  }
+  return buildMetadata({
+    locale,
+    path: pagePath(key),
+    title,
+    description: intro ?? settings?.siteDescription,
+    siteName: settings?.siteTitle,
+    image: pickImage(getServerSideURL(), [settings?.ogImage, profile?.portrait]),
+  })
 }

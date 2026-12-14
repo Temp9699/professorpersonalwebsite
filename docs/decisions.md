@@ -179,7 +179,7 @@ sitemap routes; the unused packages (`@payloadcms/plugin-form-builder`, `-nested
 decides on dark mode) and the admin bar, which now shows only the admin link, user and "Exit preview
 mode" (no per-document edit link: pages are built from many documents). Rich text links are external
 URLs only (`LinkFeature({ enabledCollections: [] })`): an internal document has no locale-free URL. The
-template IE redirect (`redirects.ts`) is gone; `next-sitemap` only writes robots.txt until T-020. The
+template IE redirect (`redirects.ts`) is gone; `next-sitemap` was removed in T-020 (Next `app/sitemap.ts` + `app/robots.ts` instead). The
 template migration stays until T-023 (ADR-009).
 
 **ADR-023 · Schema v2 implementation choices (T-003)** — Implementing content-model v2 raised details the
