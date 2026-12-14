@@ -191,5 +191,23 @@ default gregorian).
 | Home Page | `/{locale}` | `/` |
 | Gallery / HopefullyHope | `/{locale}/gallery` · `/{locale}/hopefullyhope` | that page |
 
+## Implementation notes (T-003)
+- Code: `src/collections/{Sections,Entries,Publications,Activities,Media}.ts`, `src/collections/Users`,
+  `src/globals/*.ts`; page keys in `src/utilities/pages.ts`.
+- Access: collections/globals with drafts → `read: authenticatedOrPublished`; without drafts (`sections`, `media`,
+  `site-settings`) → `read: anyone` (they have no `_status`). All writes → `authenticated`.
+- `sections.page` drives the admin filter: entries offer sections of every section page except publications;
+  publications only `publications`; activities only `consultancy` (default = the first consultancy section by
+  `sortOrder`, i.e. "Lectures & Workshops"). The server rejects a section of the wrong page.
+- Activity slug: from the English title; editing in Thai never changes it; a new Thai-only activity gets
+  `activity-YYYY-MM-DD`. `publishedAt` is set on the first publish and kept.
+- DOI: a pasted `https://doi.org/…` link is stored as the bare `10.…` DOI.
+- Media `caption` is plain text (L). Image sizes: `portrait` (800 w), `thumb` (480 w, admin thumbnail),
+  `large` (1600 w), `og` (1200×630 crop). Uploads accept images and PDF.
+- Page Texts: one admin tab per page; field names are camelCase (`creative-projects` → `creativeProjects`, see
+  `pageTextsField`).
+- Revalidation runs only for changes that can reach the public site (no drafts, published, or previously
+  published) — ADR-023.
+
 ## Open questions
 - None blocking. Decisions made on the professor's behalf are in ADR-015 – ADR-017; revisit after her review.

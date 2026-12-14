@@ -67,6 +67,10 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    entries: Entry;
+    publications: Publication;
+    activities: Activity;
+    sections: Section;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -81,6 +85,10 @@ export interface Config {
     };
   };
   collectionsSelect: {
+    entries: EntriesSelect<false> | EntriesSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
+    sections: SectionsSelect<false> | SectionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -93,8 +101,22 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('th' | 'en') | ('th' | 'en')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    profile: Profile;
+    'home-page': HomePage;
+    'page-texts': PageText;
+    gallery: Gallery;
+    hopefullyhope: Hopefullyhope;
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    profile: ProfileSelect<false> | ProfileSelect<true>;
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'page-texts': PageTextsSelect<false> | PageTextsSelect<true>;
+    gallery: GallerySelect<false> | GallerySelect<true>;
+    hopefullyhope: HopefullyhopeSelect<false> | HopefullyhopeSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: 'th' | 'en';
   widgets: {
     collections: CollectionsWidget;
@@ -124,27 +146,156 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * One line of your CV: a degree, a position, a research interest, a project, a consultancy, a book, a translation or an award. Choose its section to decide which page it appears on.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "entries".
+ */
+export interface Entry {
+  id: number;
+  /**
+   * The heading this item is listed under; it also decides the page (e.g. "Degrees" → Education). Publications and activities have their own lists.
+   */
+  section: number | Section;
+  /**
+   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there.
+   */
+  title: string;
+  /**
+   * The small grey line under the title, e.g. institution and place. Up to 300 characters.
+   */
+  details?: string | null;
+  /**
+   * Western (A.D.) year, e.g. 2019. Leave empty for items without a date, such as research interests.
+   */
+  startYear?: number | null;
+  /**
+   * Western (A.D.) year. Leave empty for a single year.
+   */
+  endYear?: number | null;
+  /**
+   * Tick to show "Since 2019" instead of a year range.
+   */
+  ongoing?: boolean | null;
+  /**
+   * Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website.
+   */
+  dateText?: string | null;
+  /**
+   * A web page about this item, starting with https://. Adds an arrow → that opens it in a new tab.
+   */
+  link?: string | null;
+  /**
+   * Items are sorted newest year first. Use this number only to change the order of items with the same year (smaller first).
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The headings that group items on a page, e.g. "Degrees" on Education. Every entry, publication and activity belongs to one section. A section with no published items is hidden on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections".
+ */
+export interface Section {
+  id: number;
+  /**
+   * Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading.
+   */
+  title: string;
+  /**
+   * The page this heading appears on.
+   */
+  page: 'education' | 'experience' | 'research' | 'consultancy' | 'publications' | 'literature' | 'curating' | 'awards';
+  /**
+   * Smaller numbers are shown first. Use steps of 10 (10, 20, 30) so you can add a section in between later.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Your journal articles, books and book chapters. They are listed on Academic Publications, newest year first.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  /**
+   * The heading on the Publications page, e.g. "Journal Articles" or "Books & Chapters".
+   */
+  section: number | Section;
+  /**
+   * The title as published. If you leave the other language empty, the website shows this title there.
+   */
+  title: string;
+  /**
+   * As in the citation, e.g. "Pongponrat, K., & Ishii, K."
+   */
+  authors: string;
+  /**
+   * Where it was published, with volume and pages, e.g. "Discover Sustainability, 7, 1421".
+   */
+  citation?: string | null;
+  /**
+   * Western (A.D.) year, e.g. 2026.
+   */
+  year: number;
+  /**
+   * The language the work itself is written in.
+   */
+  language: 'th' | 'en' | 'other';
+  /**
+   * For your own records; not shown on the website for now.
+   */
+  indexing?: ('q1' | 'q2' | 'q3' | 'q4' | 'tci1' | 'tci2' | 'other') | null;
+  /**
+   * For example 10.1007/s43621-026-01421-9. You can paste the full doi.org link; it is shortened automatically. Adds an arrow → to the article.
+   */
+  doi?: string | null;
+  /**
+   * Only needed when there is no DOI: the page of the work, starting with https://.
+   */
+  url?: string | null;
+  /**
+   * Upload only if you are allowed to share the file publicly.
+   */
+  pdf?: (number | null) | Media;
+  /**
+   * Kept for later; not shown on the website for now.
+   */
+  abstract?: string | null;
+  /**
+   * Publications are sorted newest year first. Use this number only to change the order within the same year (smaller first).
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * All photos and PDF files used on the website. Every photo needs a short description for people who cannot see it.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
-  alt?: string | null;
-  caption?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  /**
+   * Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title.
+   */
+  alt: string;
+  /**
+   * Shown under the photo, e.g. in the Gallery.
+   */
+  caption?: string | null;
+  /**
+   * Who took the photo or owns it, e.g. "Photo: Thammasat University". Same in both languages.
+   */
+  credit?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -158,7 +309,7 @@ export interface Media {
   focalX?: number | null;
   focalY?: number | null;
   sizes?: {
-    thumbnail?: {
+    portrait?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -166,23 +317,7 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
-    square?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    small?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    medium?: {
+    thumb?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -191,14 +326,6 @@ export interface Media {
       filename?: string | null;
     };
     large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    xlarge?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -243,11 +370,98 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
+ * Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities".
+ */
+export interface Activity {
+  id: number;
+  /**
+   * e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there.
+   */
+  title: string;
+  /**
+   * The day the activity took place. Lists are ordered by this date.
+   */
+  date: string;
+  /**
+   * The heading on the Consultancy & Public Lectures page, normally "Lectures & Workshops".
+   */
+  section: number | Section;
+  /**
+   * One line shown under the title in lists, e.g. "LEGO® SERIOUS PLAY® workshop". Up to 160 characters.
+   */
+  summary?: string | null;
+  /**
+   * The line under the title on the activity page, e.g. "Panel at the Japanese Film Festival 2026". Up to 200 characters.
+   */
+  subtitle?: string | null;
+  /**
+   * What happened, who organised it and where. If you leave the other language empty, the website shows this text with a short "available in … only" note.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Shown on the activity page in this order. Drag to reorder.
+   */
+  images?:
+    | {
+        /**
+         * Choose or upload a photo. Its description, caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  /**
+   * The last part of the page link, e.g. /activities/safe-city-innovator. Made automatically from the English title; only letters a–z, numbers and "-". Changing it after publishing breaks links that people have shared.
+   */
+  slug: string;
+  /**
+   * Filled in automatically when you first publish. The Home page shows the most recently published activities.
+   */
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Accounts that can log in to this admin panel. You can change the admin language (English / ไทย) in your account settings.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Shown in the admin only.
+   */
   name?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -293,6 +507,22 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'entries';
+        value: number | Entry;
+      } | null)
+    | ({
+        relationTo: 'publications';
+        value: number | Publication;
+      } | null)
+    | ({
+        relationTo: 'activities';
+        value: number | Activity;
+      } | null)
+    | ({
+        relationTo: 'sections';
+        value: number | Section;
+      } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
@@ -349,11 +579,93 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "entries_select".
+ */
+export interface EntriesSelect<T extends boolean = true> {
+  section?: T;
+  title?: T;
+  details?: T;
+  startYear?: T;
+  endYear?: T;
+  ongoing?: T;
+  dateText?: T;
+  link?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications_select".
+ */
+export interface PublicationsSelect<T extends boolean = true> {
+  section?: T;
+  title?: T;
+  authors?: T;
+  citation?: T;
+  year?: T;
+  language?: T;
+  indexing?: T;
+  doi?: T;
+  url?: T;
+  pdf?: T;
+  abstract?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities_select".
+ */
+export interface ActivitiesSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  section?: T;
+  summary?: T;
+  subtitle?: T;
+  body?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections_select".
+ */
+export interface SectionsSelect<T extends boolean = true> {
+  title?: T;
+  page?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  credit?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -369,7 +681,7 @@ export interface MediaSelect<T extends boolean = true> {
   sizes?:
     | T
     | {
-        thumbnail?:
+        portrait?:
           | T
           | {
               url?: T;
@@ -379,27 +691,7 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
-        square?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        small?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        medium?:
+        thumb?:
           | T
           | {
               url?: T;
@@ -410,16 +702,6 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
         large?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        xlarge?:
           | T
           | {
               url?: T;
@@ -516,6 +798,594 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Your name, photo, short introduction, biography and contact details. Used on every page, the Home page and About Me.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profile".
+ */
+export interface Profile {
+  id: number;
+  /**
+   * Shown in the sidebar, on Home, About Me and in the footer.
+   */
+  name: string;
+  /**
+   * The small line above your name on Home, e.g. "Associate Professor, Ph.D."
+   */
+  honorific?: string | null;
+  /**
+   * The line at the top of every page, e.g. "College of Innovation · Thammasat University".
+   */
+  affiliation?: string | null;
+  /**
+   * One or two sentences under your name on the Home page. Up to 220 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Shown on Home and About Me. A portrait-shaped photo works best.
+   */
+  portrait: number | Media;
+  /**
+   * The line under your name on About Me, e.g. your position and college. Up to 200 characters.
+   */
+  roleLine?: string | null;
+  /**
+   * The Biography part of About Me: up to 8 short parts, each with an optional heading. Drag to reorder.
+   */
+  biography?:
+    | {
+        /**
+         * A short heading for this part.
+         */
+        heading?: string | null;
+        /**
+         * One paragraph.
+         */
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The Contact part of About Me, e.g. email, office, ORCID, Google Scholar.
+   */
+  contacts?:
+    | {
+        /**
+         * e.g. "Email" or "Google Scholar".
+         */
+        label?: string | null;
+        /**
+         * What visitors read, e.g. the email address. Same in both languages.
+         */
+        value: string;
+        /**
+         * Makes the text clickable: mailto:name@example.com for email, https://… for a website.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The email address under your name at the bottom of every page.
+   */
+  footerEmail?: string | null;
+  /**
+   * A PDF of your CV, one per language. Kept for later; not shown on the website yet.
+   */
+  cv?: (number | null) | Media;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Choose the works highlighted on the Home page. Your name, photo and introduction are edited in Profile.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  /**
+   * Up to 6 items, shown in this order. Drag to reorder. Each links to its place on the website.
+   */
+  selectedWork?:
+    | {
+        /**
+         * Pick a publication, a CV entry (e.g. a project or a book) or an activity. Only published items appear on the website.
+         */
+        item:
+          | {
+              relationTo: 'publications';
+              value: number | Publication;
+            }
+          | {
+              relationTo: 'entries';
+              value: number | Entry;
+            }
+          | {
+              relationTo: 'activities';
+              value: number | Activity;
+            };
+        /**
+         * Replaces the automatic grey line under the title, e.g. "Publication · Discover Sustainability, 2026". Leave empty to use the automatic one.
+         */
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * How many of the newest published activities to list under "Recent Activity" (1–6).
+   */
+  recentActivityCount: number;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The title and short introduction of each page. The menu uses these titles. Choose a page tab below.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-texts".
+ */
+export interface PageText {
+  id: number;
+  about?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  education?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  experience?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  research?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  consultancy?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  publications?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  creativeProjects?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  literature?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  curating?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  awards?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  gallery?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  hopefullyhope?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The photos on the Gallery page. While the list is empty, the page says that no photos have been published yet.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery".
+ */
+export interface Gallery {
+  id: number;
+  /**
+   * Shown in this order. Drag to reorder.
+   */
+  photos?:
+    | {
+        /**
+         * Choose or upload a photo. Its caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The HopefullyHope Project page. While the text is empty, the page says that project details are forthcoming.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hopefullyhope".
+ */
+export interface Hopefullyhope {
+  id: number;
+  /**
+   * About the project. If you leave the other language empty, the website shows this text there.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Shown on the page in this order. Drag to reorder.
+   */
+  images?:
+    | {
+        /**
+         * Choose or upload a photo. Its caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Website name, description for Google, sharing image and how years are shown in Thai. Changes go live as soon as you save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Shown in the browser tab and in Google results after the page title.
+   */
+  siteTitle?: string | null;
+  /**
+   * One or two sentences about the website, shown in Google results when a page has no description of its own.
+   */
+  siteDescription?: string | null;
+  /**
+   * Shown when a page is shared on social media or in chat apps. Landscape, ideally 1200 × 630 pixels.
+   */
+  ogImage?: (number | null) | Media;
+  /**
+   * How dates and years are shown on the Thai pages. The English pages always use Western years. You always type years as Western (A.D.).
+   */
+  thaiCalendar: 'gregorian' | 'buddhist';
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "profile_select".
+ */
+export interface ProfileSelect<T extends boolean = true> {
+  name?: T;
+  honorific?: T;
+  affiliation?: T;
+  tagline?: T;
+  portrait?: T;
+  roleLine?: T;
+  biography?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        id?: T;
+      };
+  contacts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        url?: T;
+        id?: T;
+      };
+  footerEmail?: T;
+  cv?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  selectedWork?:
+    | T
+    | {
+        item?: T;
+        label?: T;
+        id?: T;
+      };
+  recentActivityCount?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-texts_select".
+ */
+export interface PageTextsSelect<T extends boolean = true> {
+  about?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  education?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  experience?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  research?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  consultancy?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  publications?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  creativeProjects?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  literature?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  curating?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  awards?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  gallery?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  hopefullyhope?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery_select".
+ */
+export interface GallerySelect<T extends boolean = true> {
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hopefullyhope_select".
+ */
+export interface HopefullyhopeSelect<T extends boolean = true> {
+  body?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteTitle?: T;
+  siteDescription?: T;
+  ogImage?: T;
+  thaiCalendar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

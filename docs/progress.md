@@ -3,6 +3,18 @@
 Newest first. One entry per task or milestone: what changed, how it was verified, what is left.
 The backlog (`docs/backlog.md`) holds status; this file holds the story.
 
+## 2026-12-14 — T-003 Schema v2 + live preview + revalidation (branch `task/T-003-schema`)
+- Collections `sections`, `entries`, `publications`, `activities`, `media`, `users`; globals `profile`, `home-page`,
+  `page-texts`, `gallery`, `hopefullyhope`, `site-settings` per content-model v2, with bilingual labels and help
+  text on every field, validation (DOI, years, end ≥ start, URLs, section of the right page), drafts + autosave,
+  per-locale publishing, locale-prefixed live preview and revalidation of both locales (ADR-023).
+- Data helpers for pages: `getSectionsWithItems`, `getRecentActivities`, `getActivityBySlug`,
+  `getGlobalLocalized`, `getSelectedWork`, plus `textLang` (usage: `docs/i18n.md`). Admin dashboard welcome.
+- Verified: tsc, lint (0 errors), i18n:check, test:int (65, incl. `tests/int/content.int.spec.ts` on the real
+  config in schema `cms_test`), build; agent server: every collection/global opens (EN + TH admin), create
+  pages redirect to the new draft. Local DB reset (ADR-009). Thai help text needs a fluent reviewer.
+- Found and fixed: revalidating never-published drafts broke the admin create page of autosave collections.
+
 ## 2026-12-14 — T-002 Template cleanup (branch `task/T-002-cleanup`)
 - Removed template Posts, Pages, Categories, blocks, heros, Header/Footer, search, form builder, redirects,
   nested docs, seed endpoint + images, sitemap routes, dead components/utilities; uninstalled the unused

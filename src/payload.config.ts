@@ -4,8 +4,18 @@ import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
+import { Activities } from './collections/Activities'
+import { Entries } from './collections/Entries'
 import { Media } from './collections/Media'
+import { Publications } from './collections/Publications'
+import { Sections } from './collections/Sections'
 import { Users } from './collections/Users'
+import { Gallery } from './globals/Gallery'
+import { HomePage } from './globals/HomePage'
+import { HopefullyHope } from './globals/HopefullyHope'
+import { PageTexts } from './globals/PageTexts'
+import { Profile } from './globals/Profile'
+import { SiteSettings } from './globals/SiteSettings'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -16,6 +26,9 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
+    components: {
+      beforeDashboard: ['@/components/AdminWelcome'],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -49,10 +62,12 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL,
     },
+    // Integration tests run in their own Postgres schema (ADR-021); the site always uses `public`.
+    ...(process.env.PAYLOAD_DB_SCHEMA ? { schemaName: process.env.PAYLOAD_DB_SCHEMA } : {}),
   }),
-  collections: [Media, Users],
+  collections: [Entries, Publications, Activities, Sections, Media, Users],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [],
+  globals: [Profile, HomePage, PageTexts, Gallery, HopefullyHope, SiteSettings],
   i18n,
   localization,
   plugins,

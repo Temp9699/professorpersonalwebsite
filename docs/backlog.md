@@ -56,14 +56,14 @@ owner: `agent` (default) | `human`
   - [x] Build, typecheck, lint pass; no dead imports; admin loads
 
 ### T-003 · Schema v2 + live preview + revalidation
-- status: todo · depends: T-002 · model: opus · ui: none
+- status: done · depends: T-002 · model: opus · ui: none
 - acceptance:
-  - [ ] All collections/globals exactly as `docs/content-model.md` v2, incl. `localized` flags, validation (DOI, years), bilingual labels + plain-language descriptions, admin groups, useAsTitle, defaultColumns
-  - [ ] Drafts + autosave + versions where specified; access: read = authenticatedOrPublished (globals: published), writes = authenticated
-  - [ ] Live preview for every collection/global with locale-prefixed URLs (table in content-model.md)
-  - [ ] `afterChange` + `afterDelete` revalidation for both locales (table in content-model.md)
-  - [ ] Typed data-access helpers in `src/utilities/` (e.g. `getSectionsWithItems(pageKey, locale, draft)`, `getRecentActivities`, `getGlobal`)
-  - [ ] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
+  - [x] All collections/globals exactly as `docs/content-model.md` v2, incl. `localized` flags, validation (DOI, years), bilingual labels + plain-language descriptions, admin groups, useAsTitle, defaultColumns
+  - [x] Drafts + autosave + versions where specified; access: read = authenticatedOrPublished (globals: published), writes = authenticated
+  - [x] Live preview for every collection/global with locale-prefixed URLs (table in content-model.md)
+  - [x] `afterChange` + `afterDelete` revalidation for both locales (table in content-model.md)
+  - [x] Typed data-access helpers in `src/utilities/` (e.g. `getSectionsWithItems(pageKey, locale, draft)`, `getRecentActivities`, `getGlobal`)
+  - [x] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
 
 ### T-006 · Seed real CV content
 - status: todo · depends: T-003 · model: sonnet · ui: none
