@@ -15,7 +15,7 @@ owner: `agent` (default) | `human`
 ## Phase 0 — Foundation
 
 ### T-000 · Verify scaffold and commands
-- status: todo · depends: — · model: sonnet · ui: none
+- status: done (2026-12-14) · depends: — · model: sonnet · ui: none
 - acceptance:
   - [ ] `npm run dev`, `build`, `lint`, `npx tsc --noEmit`, `generate:types`, `test:int` work (record failures that are template bugs)
   - [ ] CLAUDE.md "Commands" verified; Next.js/Payload versions recorded in decisions.md
@@ -23,7 +23,7 @@ owner: `agent` (default) | `human`
   - [ ] Runs on Node 26; local Postgres via `docker compose up -d postgres` documented
 
 ### T-028 · Dependency security bumps + Node alignment
-- status: todo · depends: T-000 · model: sonnet · ui: none
+- status: done (2026-12-14) — audit: 10 left (Payload/Lexical/drizzle upstream + @tailwindcss/typography) · depends: T-000 · model: sonnet · ui: none
 - note: package.json change approved by the developer (2026-12-14)
 - acceptance:
   - [ ] `sharp` → 0.35.6, `vitest` → 4.1.12 (+ matching `@vitest/*`), lockfile updated with npm
