@@ -72,3 +72,20 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
   `src/utilities/pageMetadata.ts`. `ListItem` now treats `mailto:`/`tel:` as plain links (no new tab).
 - Known risk: `id="item-{id}"` uses per-table ids, so an entry and an activity on /consultancy could share an anchor.
 - Screenshots: `.claude/tmp/screenshots/pages/{th,en}-{375,768,1440}-{home,about,education,...}.png`; no horizontal overflow.
+
+## 2026-12-14 — T-012 Creative Projects + T-013 Activity detail, Gallery, HopefullyHope, 404 (review)
+- `/creative-projects` (Page Texts intro + Literature and Curating previews, 3 items each, "View all" link, empty state per
+  block), `/creative-projects/literature` and `/curating` reuse `SectionPage`. Sidebar parent/child highlight already came
+  from `getActiveKeys` (verified in the browser); `/activities/*` highlights Consultancy.
+- `/activities/[slug]`: date, title, subtitle, Lexical body (`.richtext` styles in globals.css), photos as `MediaFigure`
+  (alt, caption, credit), Back to Home, "Available in {language} only" note only when the body is fallback (pure helper
+  `fallbackBodySource` in `src/utilities/fallbackNote.ts`, test `tests/int/fallbackNote.int.spec.ts`; the page does one
+  extra no-fallback query for the body). `generateStaticParams` (both locales), `notFound()` for unknown and draft.
+  Verified with a temporary Thai-only activity (note shows in /en only; draft -> 404); it was deleted afterwards.
+- Gallery (responsive 1/2/3 column figure grid), HopefullyHope (body + images), both with empty states. Localized 404 now
+  uses `BackLink` and tokens inside the site shell.
+- Selected Work anchor `/creative-projects/literature#item-entry-{id}` resolves; Home Recent Activity links return 200.
+- Known (unchanged, ADR-020): the server HTML of a 404 is Next's error shell without `<html lang>`; the document `lang`
+  is correct after hydration. Tried in dev and `next start`; fixing it needs the experimental `global-not-found` (no locale
+  available there), so it is documented, not fixed.
+- Screenshots: `.claude/tmp/screenshots/t012-013/{th,en}-{375,768,1440}-*.png`; no horizontal overflow.

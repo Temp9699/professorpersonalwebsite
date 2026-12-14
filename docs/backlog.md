@@ -95,9 +95,11 @@ owner: `agent` (default) | `human`
 - acceptance: About (name, role line, portrait, Biography, Contact); one generic SectionPage used by Education, Academic Experience, Research & Projects, Consultancy & Public Lectures, Academic Publications, Awards & Honors; anchors `#item-{kind}-{id}` (kind = entry|publication|activity); external links open in a new tab with rel; empty states
 
 ### T-012 · Creative Projects, Literature, Curating — depends: T-011
+- status: review (2026-12-14)
 - acceptance: `/creative-projects` overview (intro + Literature and Curating previews with "View all" links), `/creative-projects/literature` (matches `desktop-th-literature`), `/creative-projects/curating` (same layout, empty state); sidebar sub-items active correctly
 
 ### T-013 · Activity detail, Gallery, HopefullyHope, 404 — depends: T-011
+- status: review (2026-12-14)
 - acceptance: `/activities/[slug]` (date, title, subtitle, rich text body, images, Back to Home, fallback note — ADR-016, `generateStaticParams` for both locales, 404 for unknown/draft); Gallery grid with captions/credits + lightbox-free accessible layout + empty state; HopefullyHope rich text + empty state; localized 404
 
 ### T-031 · Admin polish (QA follow-ups) — depends: T-013

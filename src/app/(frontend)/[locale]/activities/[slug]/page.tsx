@@ -1,0 +1,107 @@
+import type { Metadata } from 'next'
+import { draftMode } from 'next/headers'
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
+
+import { BackLink, MediaFigure } from '@/components/site'
+import RichText from '@/components/RichText'
+import { formatDate } from '@/i18n/format'
+import { isLocale, locales } from '@/i18n/locales'
+import { resolveLocale } from '@/i18n/server'
+import { textLang } from '@/i18n/textLang'
+import {
+  getActivityBySlug,
+  getActivityOwnBody,
+  getPublishedActivitySlugs,
+} from '@/utilities/getActivities'
+import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
+import { fallbackBodySource, hasRichText } from '@/utilities/fallbackNote'
+
+type Params = Promise<{ locale: string; slug: string }>
+
+export const generateStaticParams = async () => {
+  const slugs = await getPublishedActivitySlugs()
+  return locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale, slug } = await params
+  if (!isLocale(locale)) return {}
+  const { isEnabled: draft } = await draftMode()
+  const [activity, settings] = await Promise.all([
+    getActivityBySlug(slug, locale, draft),
+    getGlobalLocalized('site-settings', locale, draft),
+  ])
+  if (!activity) return {}
+  const title = activity.meta?.title || activity.title
+  return {
+    title: settings?.siteTitle ? `${title} | ${settings.siteTitle}` : title,
+    description: activity.meta?.description || activity.subtitle || activity.summary || undefined,
+  }
+}
+
+export default async function ActivityPage({ params }: { params: Params }) {
+  const locale = await resolveLocale(params)
+  const { slug } = await params
+  const { isEnabled: draft } = await draftMode()
+  const activity = await getActivityBySlug(slug, locale, draft)
+  if (!activity) notFound()
+
+  const [settings, t, tl] = await Promise.all([
+    getGlobalLocalized('site-settings', locale, draft),
+    getTranslations('ActivityDetail'),
+    getTranslations('Languages'),
+  ])
+  const ownBody = hasRichText(activity.body) ? await getActivityOwnBody(activity.id, locale, draft) : null
+  const noteSource = fallbackBodySource(locale, ownBody, activity.body)
+  const images = (activity.images ?? []).map((row) => row.image)
+
+  return (
+    <article className="max-w-content">
+      <header>
+        <p className="type-eyebrow mb-2">
+          <time dateTime={activity.date.slice(0, 10)}>
+            {formatDate(activity.date, locale, settings?.thaiCalendar ?? 'gregorian')}
+          </time>
+        </p>
+        <h1 className="type-h1 break-words" lang={textLang(activity.title, locale)}>
+          {activity.title}
+        </h1>
+        {activity.subtitle && (
+          <p className="type-body mt-3" lang={textLang(activity.subtitle, locale)}>
+            {activity.subtitle}
+          </p>
+        )}
+      </header>
+
+      {noteSource && (
+        <p className="type-meta mt-6">{t('availableOnly', { language: tl(noteSource) })}</p>
+      )}
+
+      {hasRichText(activity.body) && activity.body && (
+        <div className="mt-8" lang={textLang(JSON.stringify(activity.body), locale)}>
+          <RichText
+            className="richtext type-body"
+            data={activity.body}
+            enableGutter={false}
+            enableProse={false}
+          />
+        </div>
+      )}
+
+      {images.length > 0 && (
+        <div className="mt-8 flex flex-col gap-8">
+          {images.map((image, index) => (
+            <MediaFigure
+              image={image}
+              key={typeof image === 'object' ? image.id : `${image}-${index}`}
+              sizes="(min-width: 1024px) 730px, 100vw"
+            />
+          ))}
+        </div>
+      )}
+
+      <BackLink className="mt-10" />
+    </article>
+  )
+}
