@@ -1,9 +1,14 @@
 # Backlog
 
-Status: `todo` | `in-progress` | `blocked` | `done`
+Status: `todo` | `in-progress` | `blocked` | `done` | `deferred`
 model: `opus` → architect · `sonnet` → implementer · `haiku` → cheap chores
 ui: `none` | `component` | `page-complete` (page-complete triggers design review)
 owner: `agent` (default) | `human`
+
+> **v2 (2026-12-14)** — rewritten after the Figma export arrived (ADR-015). Goal of this round: a fully working
+> site on **localhost** with real CV content, rigorously tested. Deployment (T-023/T-024) is deferred by the
+> developer. The main session orchestrates (it is the developer's representative — merges after QA pass).
+> Progress log: `docs/progress.md`.
 
 ---
 
@@ -12,157 +17,113 @@ owner: `agent` (default) | `human`
 ### T-000 · Verify scaffold and commands
 - status: todo · depends: — · model: sonnet · ui: none
 - acceptance:
-  - [ ] `npm run dev`, `build`, `lint`, `tsc --noEmit`, `generate:types` work
-  - [ ] Test script names confirmed; CLAUDE.md "Commands" section corrected
-  - [ ] Template Next.js/Payload versions recorded in decisions.md
-  - [ ] Note whether middleware file is `middleware.ts` or `proxy.ts`
-  - [ ] Runs on Node 26 (`.nvmrc`, ADR-010); local Postgres via `docker compose up -d postgres` documented
-
-### T-001 · i18n foundation
-- status: todo · depends: T-000 + professor answers 1–3 (✅ received 2026-12-14, see spec.md / ADR-012) · model: opus · ui: none
-- acceptance:
-  - [ ] Payload localization (en, th) + admin i18n (en, th)
-  - [ ] Routes under `[locale]`; `/` redirects; matcher excludes admin/api/next/_next/media/files
-  - [ ] next-intl messages + `npm run i18n:check` script
-  - [ ] Helpers: revalidateLocalized, formatDate, locale-aware Link, query helper with fallbackLocale
-  - [ ] Language switcher keeps current path; `<html lang>` correct
-  - [ ] Default locale `th`; per-locale publishing verified in Payload 3.96 (or options reported) — ADR-012
-  - [ ] Live preview opens the correct locale
-  - [ ] (verify) items in i18n.md resolved; "Helper usage" section filled in
-
-### T-002 · Template cleanup
-- status: todo · depends: T-001, T-029 + professor answers 4–8 (✅ received; 5–7 = "follow Figma", resolved from the snapshot) · model: sonnet · ui: none
-- acceptance:
-  - [ ] Unused features removed per spec.md answers (e.g. search, form builder)
-  - [ ] `/posts` → `/blog`; template demo content/seed removed or replaced
-  - [ ] Build still passes
+  - [ ] `npm run dev`, `build`, `lint`, `npx tsc --noEmit`, `generate:types`, `test:int` work (record failures that are template bugs)
+  - [ ] CLAUDE.md "Commands" verified; Next.js/Payload versions recorded in decisions.md
+  - [ ] Note whether the request interceptor is `middleware.ts` or `proxy.ts` in Next 16.4 (read `node_modules/next/dist/docs/`)
+  - [ ] Runs on Node 26; local Postgres via `docker compose up -d postgres` documented
 
 ### T-028 · Dependency security bumps + Node alignment
-- status: todo · depends: T-000 · model: haiku · ui: none
-- note: package.json change approved in principle by the developer (2026-12-14); confirm the plan in /next-task
+- status: todo · depends: T-000 · model: sonnet · ui: none
+- note: package.json change approved by the developer (2026-12-14)
 - acceptance:
-  - [ ] `sharp` 0.35.4 → 0.35.6, `vitest` 4.0.18 → 4.1.12 (+ matching `@vitest/*`), lockfile updated with npm
+  - [ ] `sharp` → 0.35.6, `vitest` → 4.1.12 (+ matching `@vitest/*`), lockfile updated with npm
   - [ ] `engines.node` → `26.x`; Dockerfile and docker-compose images → Node 26 (ADR-010)
   - [ ] `npm audit` re-run; remaining issues listed (expected: upstream Payload/Lexical/drizzle chains only)
   - [ ] Build, typecheck, lint and tests still pass
 
-### T-029 · Figma snapshot (free plan — ADR-013)
-- status: todo · depends: — · owner: human (token) + agent (run) · model: haiku · ui: none
+### T-029 · Figma reference
+- status: done (2026-12-14) — PNG export supplied by the developer; frames cropped into `design/frames/` (ADR-015). Token snapshot no longer needed.
+
+## Phase 1 — CMS backend
+
+### T-001 · i18n foundation
+- status: todo · depends: T-000 · model: opus · ui: none
 - acceptance:
-  - [ ] Human creates a Figma personal access token (read-only file content) and sets `FIGMA_TOKEN` in the shell — never committed
-  - [ ] `node scripts/figma/snapshot.mjs` run once; `design/figma/index.md`, frame PNGs and token summary created
-  - [ ] Frame table in `docs/spec.md` filled in; pages/features found in Figma listed for answers 5–7
-  - [ ] Fallback if the API is blocked: human exports every frame as PNG (1x) into `design/figma/frames/`
+  - [ ] Payload localization (`th` default, `en`) + admin i18n (en, th)
+  - [ ] Routes under `src/app/(frontend)/[locale]/`; `/` redirects (cookie → Accept-Language → `th`); matcher excludes admin/api/next/_next/media/files
+  - [ ] next-intl messages (`en.json`, `th.json`) + `npm run i18n:check` script (key parity)
+  - [ ] Helpers: `revalidateLocalized`, `formatDate`/`formatYear` (Gregorian default, Buddhist-Era option — ADR-016), locale-aware `Link`, query helper that always passes `locale` + opposite `fallbackLocale` + `draft`
+  - [ ] Language switcher keeps the current path; `<html lang>` correct
+  - [ ] **Per-locale publishing** verified in Payload 3.96 (ADR-012) — working config or documented options
+  - [ ] Live preview URL includes the locale
+  - [ ] Unit tests for helpers; (verify) items in i18n.md resolved; "Helper usage" section filled in
 
-## Phase 1 — Content model & admin
+### T-002 · Template cleanup
+- status: todo · depends: T-001 · model: sonnet · ui: none
+- acceptance:
+  - [ ] Removed: Posts, Pages (layout builder), Categories, search plugin + page, form builder, redirects, nested docs, heros, blocks, template seed endpoint, sitemap routes for removed collections, template demo images
+  - [ ] Kept: Media, Users, SEO plugin (for activities), live preview plumbing, admin bar if still useful
+  - [ ] Build, typecheck, lint pass; no dead imports; admin loads
 
-### T-003 · Collections and globals schema
+### T-003 · Schema v2 + live preview + revalidation
 - status: todo · depends: T-002 · model: opus · ui: none
 - acceptance:
-  - [ ] All collections/globals match content-model.md, incl. `localized` flags
-  - [ ] categories → topics; Posts adapted
-  - [ ] Drafts/autosave/versions, access control, bilingual labels/descriptions
-  - [ ] CV-derived proposals in content-model.md reviewed against Figma; outcome logged
-  - [ ] Types generated; no migrations created (ADR-009 — dev push mode)
+  - [ ] All collections/globals exactly as `docs/content-model.md` v2, incl. `localized` flags, validation (DOI, years), bilingual labels + plain-language descriptions, admin groups, useAsTitle, defaultColumns
+  - [ ] Drafts + autosave + versions where specified; access: read = authenticatedOrPublished (globals: published), writes = authenticated
+  - [ ] Live preview for every collection/global with locale-prefixed URLs (table in content-model.md)
+  - [ ] `afterChange` + `afterDelete` revalidation for both locales (table in content-model.md)
+  - [ ] Typed data-access helpers in `src/utilities/` (e.g. `getSectionsWithItems(pageKey, locale, draft)`, `getRecentActivities`, `getGlobal`)
+  - [ ] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
 
-### T-004 · Live preview and revalidation for all content
+### T-006 · Seed real CV content
 - status: todo · depends: T-003 · model: sonnet · ui: none
 - acceptance:
-  - [ ] livePreview URL with locale for every collection/global
-  - [ ] afterChange + afterDelete hooks per content-model.md table, both locales
-  - [ ] Drafts never visible publicly
+  - [ ] `npm run seed` (idempotent; safe to re-run; `--reset` option) creates an admin user from env or prints instructions
+  - [ ] Real content from the CV / Figma: profile, page texts, all sections, entries, 15+ publications, activities (3 in Figma + more from the CV), awards, literature, home selected work (3 items in Figma order)
+  - [ ] Thai + English values where the CV/Figma provides them; English-only works stay English (fallback); AI-written Thai listed for review
+  - [ ] Private details (emails, portrait) only from gitignored `content-import/private.json` (ADR-017); placeholders otherwise
+  - [ ] Documented in CLAUDE.md commands
 
-### T-005 · Admin UX polish
-- status: todo · depends: T-003 · model: sonnet · ui: none
+## Phase 2 — Design system & shell
+
+### T-007 · Design tokens, fonts, layout shell
+- status: todo · depends: T-001 · model: sonnet · ui: page-complete
 - acceptance:
-  - [ ] Groups, useAsTitle, defaultColumns, sort orders set
-  - [ ] Help text clear in EN and TH (Thai list flagged for human review)
-  - [ ] Validation messages clear (DOI, alt, required)
-
-### T-006 · Bilingual seed data
-- status: todo · depends: T-003 · model: haiku · ui: none
-- acceptance:
-  - [ ] Seed script: realistic EN/TH samples for every collection, incl. edge cases (long titles, 20+ authors, Thai-only item, empty-section scenario)
-  - [ ] Idempotent; documented in CLAUDE.md commands
-
-## Phase 2 — Design system
-
-### T-007 · Design tokens + fonts
-- status: todo · depends: T-001, T-029 · model: sonnet · ui: component · figma: `design/figma/` snapshot
-- acceptance:
-  - [ ] Tokens from Figma in Tailwind config + design-tokens.md filled in
-  - [ ] EN + TH fonts via next/font; `:lang(th)` overrides
-
-### T-008 · Base components
-- status: todo · depends: T-007 · model: sonnet · ui: component
-- acceptance:
-  - [ ] Container, SectionHeading, Button, Tag, LanguageBadge, Card variants, EmptyState
-  - [ ] Focus states, both locales
-
-### T-009 · Header, mobile menu, language switcher, footer
-- status: todo · depends: T-008, T-004 · model: sonnet · ui: page-complete
-- acceptance:
-  - [ ] Matches Figma EN/TH; data from Header/Footer/Profile globals
-  - [ ] Keyboard-accessible mobile menu; switcher keeps current page
+  - [ ] Tokens from `docs/design-tokens.md` as CSS variables + Tailwind v4 `@theme`; fonts via next/font (Tinos, Noto Sans, Noto Sans Thai); `:lang(th)` overrides
+  - [ ] Shell: sticky sidebar (≥1024) with name + "Contents" + nav (Creative Projects with sub-items) and active state; top bar with affiliation + TH/EN pills; footer; mobile "☰ Contents" drawer (focus trap, Esc, overlay, body scroll lock)
+  - [ ] Base components: PageHeader (title + intro), SectionHeading, ItemList/ListItem (date · title · meta · arrow), Button, BackLink, EmptyState, Portrait
+  - [ ] Keyboard accessible; visible focus; both locales; matches frames at 375 / 768 / 1440
 
 ## Phase 3 — Pages (each: ui: page-complete, model: sonnet)
 
-### T-010 · Home page — depends: T-009, T-006
-### T-011 · About page — depends: T-009
-### T-012 · Publications list (sorting/filters per Figma) — depends: T-009
-### T-013 · Publication detail + Scholar meta tags — depends: T-012
-### T-014 · Projects list — depends: T-009
-### T-015 · Project detail (incl. joined publications) — depends: T-014
-### T-016 · Blog list (language badges) — depends: T-009
-### T-017 · Blog post detail — depends: T-016
-### T-018 · Achievements page — depends: T-009
-### T-019 · Generic Pages (restricted blocks) + localized 404 — depends: T-009
-- status for each: todo
-- shared acceptance:
-  - [ ] Matches EN + TH Figma at 375/768/1440
-  - [ ] Empty state + long content handled
-  - [ ] Live preview works for this page's content
-  - [ ] Design review: no Blocker/Major
+### T-010 · Home page — depends: T-007, T-006
+- acceptance: hero (honorific, name, tagline, About Me button, portrait), Selected Work (ordered, label override, anchors/detail links), Recent Activity (N newest by publishedAt); matches `desktop-th-home`, `desktop-en-home`, mobile frames
+
+### T-011 · About + CV section pages — depends: T-007, T-006
+- acceptance: About (name, role line, portrait, Biography, Contact); one generic SectionPage used by Education, Academic Experience, Research & Projects, Consultancy & Public Lectures, Academic Publications, Awards & Honors; anchors `#item-{id}`; external links open in a new tab with rel; empty states
+
+### T-012 · Creative Projects, Literature, Curating — depends: T-011
+- acceptance: `/creative-projects` overview (intro + Literature and Curating previews with "View all" links), `/creative-projects/literature` (matches `desktop-th-literature`), `/creative-projects/curating` (same layout, empty state); sidebar sub-items active correctly
+
+### T-013 · Activity detail, Gallery, HopefullyHope, 404 — depends: T-011
+- acceptance: `/activities/[slug]` (date, title, subtitle, rich text body, images, Back to Home, fallback note — ADR-016, `generateStaticParams` for both locales, 404 for unknown/draft); Gallery grid with captions/credits + lightbox-free accessible layout + empty state; HopefullyHope rich text + empty state; localized 404
 
 ## Phase 4 — Quality
 
-### T-020 · SEO
-- status: todo · depends: T-010–T-019 · model: sonnet · ui: none
-- acceptance: metadata, hreflang alternates, canonical, OG per locale, sitemap (both locales), robots
+### T-020 · SEO & metadata
+- status: todo · depends: T-010–T-013 · model: sonnet · ui: none
+- acceptance: per-page metadata from CMS, `alternates.languages` (th, en, x-default → `/`), canonical, OG per locale (th_TH/en_US), sitemap (both locales), robots
 
 ### T-021 · Accessibility & performance pass
 - status: todo · depends: T-020 · model: sonnet · ui: none
-- acceptance: WCAG AA checks, Lighthouse ≥ 90 on key pages (EN + TH)
+- acceptance: WCAG AA (contrast, landmarks, skip link, focus order, lang attributes), Lighthouse ≥ 90 on Home/About/Publications (TH + EN, production build)
 
-### T-022 · E2E admin flow tests
-- status: todo · depends: T-004 · model: sonnet · ui: none
-- acceptance: create EN/TH → preview → draft hidden → publish → edit → delete; Thai-only publish
+### T-022 · E2E tests — public site + admin flows
+- status: todo · depends: T-013 · model: sonnet · ui: none
+- acceptance: Playwright specs for: locale redirect + switcher, every page renders in TH/EN, mobile drawer, activity detail; admin create (TH + EN) → live preview → draft hidden → publish → edit → delete; Thai-only publish; Selected Work ordering; calendar switch
 
-## Phase 5 — Production & handover
+### T-030 · Final verification & handover notes
+- status: todo · depends: T-020–T-022 · model: sonnet · ui: none
+- acceptance: clean DB → `npm run seed` → `npm run build && npm start` → full QA + design review pass; `docs/local-setup.md` (how to run and check locally); bilingual professor admin guide draft (`docs/admin-guide.md`, Thai flagged for review)
 
-### T-023 · Production config
-- status: todo · depends: T-022 · model: opus · ui: none
-- acceptance:
-  - [ ] Vercel setup per ADR-011: Vercel Blob storage adapter, Resend email adapter, Neon Postgres (packages need approval)
-  - [ ] Baseline migration reset per ADR-009: template migration removed, ONE fresh baseline generated and tested on an empty DB
-  - [ ] Env vars documented in `.env.example`
+## Phase 5 — Production & handover (deferred by the developer, 2026-12-14)
 
-### T-024 · Accounts and deploy (professor's accounts)
-- status: todo · depends: T-023 · owner: human
-- acceptance: Vercel (Hobby vs Pro decided with the professor), Neon, Blob, Resend, domain under professor's name; backups on; restore tested
+### T-023 · Production config — status: deferred
+- Vercel setup per ADR-011 (Blob storage, Resend email, Neon), baseline migration reset per ADR-009, `.env.example` complete
 
-### T-025 · Import publications, awards and education from the CV (ADR-014)
-- status: todo · depends: T-003 · model: sonnet · ui: none
-- acceptance:
-  - [ ] Structured data file prepared from the professor's CV, kept out of git (public repo)
-  - [ ] Idempotent one-time import script; professor name variants pre-tick `isProfessor`
-  - [ ] Thai/English fields filled where the CV has them; gaps listed for the professor
-  - [ ] Imported items reviewed by the developer
+### T-024 · Accounts and deploy (professor's accounts) — status: deferred · owner: human
 
-### T-026 · Real content + Thai review
-- status: todo · depends: T-024 · owner: human
-- acceptance: real content entered; all Thai UI/help text reviewed by a fluent speaker
+### T-026 · Real content review + Thai review — status: todo · owner: human
+- acceptance: professor reviews seeded content; fluent Thai review of all AI-written Thai UI/help text
 
-### T-027 · Handover guide + video
-- status: todo · depends: T-026 · model: haiku (draft) · owner: human (final)
-- acceptance: bilingual guide (add/edit/preview/publish/delete, password reset), ~10-min video, accounts + repo transferred, maintenance agreement recorded
+### T-027 · Handover video + account transfer — status: deferred · owner: human

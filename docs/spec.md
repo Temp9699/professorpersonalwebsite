@@ -6,36 +6,46 @@
   College of Innovation, Thammasat University (วิทยาลัยนวัตกรรม มหาวิทยาลัยธรรมศาสตร์)
 - Languages: Thai (default) + English (Figma has both)
 - Figma file: https://www.figma.com/design/oiyfDC3f6bRzg5bX1EeZRi/Professor-personal-webiste?node-id=0-1
-  - **Free (Starter) Figma plan** → Figma MCP / REST allow only ~6–20 calls per month. Agents work from the
-    local snapshot in `design/figma/` (see ADR-013 and task T-029), not from live Figma calls.
+  - **Free (Starter) Figma plan** → agents never call Figma. They use the PNG export in `figmadesign/` and the
+    per-frame crops in `design/frames/` (ADR-013 as amended by ADR-015).
 - Production domain: [DOMAIN] — to be bought in the professor's name (T-024)
 - University rules: none — personal site, not hosted or endorsed by the university (ADR-011)
 - Hosting: Vercel, paid for by the professor (ADR-011)
 
 ## Pages & Figma frames
-> Fill the frame columns from `design/figma/index.md` once T-029 has produced the snapshot.
+> Source: `figmadesign/Page-1.png` (PNG export of the whole Figma page, supplied 2026-12-14), cropped per frame
+> into `design/frames/` by `node scripts/figma/crop-export.cjs`. The Figma has **Thai desktop + Thai mobile**
+> frames for every page and **English** frames for Home only; English pages mirror the Thai layout with
+> English copy (handoff note). No 768 frames — tablet uses the mobile layout with wider content.
 
-| Page | Route | EN frame (375 / 768 / 1440) | TH frame (375 / 768 / 1440) | Notes |
+| Page | Route | Desktop frame | Mobile frame | Notes |
 |---|---|---|---|---|
-| Home | `/` | | | |
-| About | `/about` | | | |
-| Publications list | `/publications` | | | Filters? |
-| Publication detail | `/publications/[slug]` | | | Only if designed (answer 5) |
-| Projects list | `/projects` | | | |
-| Project detail | `/projects/[slug]` | | | |
-| Blog list | `/blog` | | | |
-| Blog post | `/blog/[slug]` | | | |
-| Achievements | `/achievements` | | | |
-| 404 | — | | | |
-| Header / mobile menu / language switcher | — | | | |
-| Footer | — | | | |
+| Home | `/` | `desktop-th-home`, `desktop-en-home` | `mobile-th-home`, `mobile-en-home` | Hero, Selected Work, Recent Activity |
+| Mobile menu | — | — | `mobile-th-menu-open`, `mobile-en-menu-open` | Left drawer |
+| About Me | `/about` | `desktop-th-about` | `mobile-th-about` | Biography, Contact |
+| Education | `/education` | `desktop-th-education` | `mobile-th-education` | Degrees, Professional Development |
+| Academic Experience | `/experience` | `desktop-th-experience` | `mobile-th-experience` | Thammasat University, Visiting Research |
+| Research & Projects | `/research` | `desktop-th-research` | `mobile-th-research` | Research Interests, Selected Projects |
+| Consultancy & Public Lectures | `/consultancy` | `desktop-th-consultancy` | `mobile-th-consultancy` | Lectures & Workshops (activities), Consultancy |
+| Academic Publications | `/publications` | `desktop-th-publications` | `mobile-th-publications` | Journal Articles, Books & Chapters. No detail pages in Figma (answer 5) |
+| **Creative Projects** | `/creative-projects` | — (not in Figma; professor feedback) | — | Overview of Literature + Curating, built from the same components |
+| Literature | `/creative-projects/literature` | `desktop-th-literature` | `mobile-th-literature` | Original Writing, Translations |
+| Curating | `/creative-projects/curating` | — (not in Figma) | — | Same layout; empty state until content exists |
+| Awards & Honors | `/awards` | `desktop-th-awards` | `mobile-th-awards` | Research, Literature |
+| Gallery | `/gallery` | `desktop-th-gallery` | `mobile-th-gallery` | Empty state in Figma ("No photos have been published yet.") |
+| HopefullyHope Project | `/hopefullyhope` | `desktop-th-hopefullyhope` | `mobile-th-hopefullyhope` | "Project details are forthcoming." |
+| Activity detail | `/activities/[slug]` | `desktop-th-activity-*` (3) | `mobile-th-activity-*` (3) | Date, title, subtitle, body, "← Back to Home" |
+| 404 | — | — (not in Figma) | — | Same shell, short message + link home |
+| Payload CMS handoff note | — | `note-payload-cms-handoff` | — | Requirements from the designer — see content-model.md |
 
 ## Functional requirements
 - Professor can create/edit/delete all content types in EN and TH via /admin
 - Live preview for every content type, in the selected language
 - Drafts and version history; nothing is public until published
 - Each language version of an item is published **independently**; visitors switch versions with the language toggle
-- Fallback to the other language when a translation is missing — the item is still shown, with a language badge
+- Fallback to the other language when a translation is missing — the item is still shown in its source language (badge only on activity detail pages — ADR-016)
+- **Creative Projects** replaces "Literature" in the menu, with sub-pages **Literature** and **Curating** (professor's final feedback, 2026-12-14)
+- Everything works locally (`npm run dev`) with seeded real content from the CV; deployment comes later (developer, 2026-12-14)
 
 ## Non-goals
 - Comments, user accounts for visitors, e-commerce
@@ -46,11 +56,12 @@
 | 1 | Default language | **Thai** (`th`). Admin authoring starts in Thai. `/` falls back to `/th` when no cookie/Accept-Language match | 2026-12-14 |
 | 2 | Thai date format | **Gregorian** (ค.ศ.) in both languages — `th-TH-u-ca-gregory` | 2026-12-14 |
 | 3 | Publish per language? | **Yes, separately** — one document holds both language versions; each version is published on its own; the language toggle switches between them | 2026-12-14 |
-| 4 | Thai-only posts on EN blog | **Show anyway** (with language badge). Same the other way round: English-only items show on the Thai site | 2026-12-14 |
-| 5 | Publication detail pages | **Follow Figma** — build them if the Figma file has them. If it doesn't, raise it in T-002 (they are recommended for Google Scholar) | 2026-12-14 |
-| 6 | Extra collections | **Follow Figma** — only content types that appear in the Figma design | 2026-12-14 |
-| 7 | Contact form / search | **Follow Figma** — keep only what the Figma design includes; remove the rest (interpretation of "included in figma design") | 2026-12-14 |
-| 8 | Bulk import | Delegated to the developer → **no BibTeX/ORCID integration**. One-time import of the ~22 publications, awards and education from the professor's CV (ADR-014, T-025) | 2026-12-14 |
+| 4 | Thai-only posts on EN blog | **Show anyway**, both directions. (There is no blog in the Figma; applies to activities and all CV items) | 2026-12-14 |
+| 5 | Publication detail pages | **Follow Figma** → the Figma has **none**; publications link out via DOI/URL. Scholar meta tags are therefore out of scope (ADR-015) | 2026-12-14 |
+| 6 | Extra collections | **Follow Figma** → no teaching/lab collections. Figma adds Gallery and HopefullyHope Project | 2026-12-14 |
+| 7 | Contact form / search | **Follow Figma** → neither is in the Figma; About shows email contacts. Search + form builder removed | 2026-12-14 |
+| 8 | Bulk import | Delegated to the developer → **no BibTeX/ORCID integration**. The seed script loads the real CV content (ADR-014, ADR-017) | 2026-12-14 |
+| 9 | Final feedback | Rename **Literature → Creative Projects** with sub-pages **Literature** and **Curating** | 2026-12-14 |
 
 ## Professor facts the build needs
 - Author name variants (used to highlight the professor in author lists and for the CV import):

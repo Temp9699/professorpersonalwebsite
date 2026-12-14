@@ -32,3 +32,8 @@ design/figma/images.cache.json
 
 # CV import data (ADR-014) — public repo, keep out of git
 content-import/
+
+# Figma export + crops contain the professor's portrait and contact details (public repo — ADR-017).
+# Regenerate crops locally with: node scripts/figma/crop-export.cjs
+figmadesign/
+design/frames/
