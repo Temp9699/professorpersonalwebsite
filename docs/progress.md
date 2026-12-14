@@ -45,3 +45,14 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
 - Private seed inputs prepared in gitignored `content-import/` (CV PDF, portrait from the CV, contact emails).
 - `figmadesign/` and `design/frames/` are gitignored (they show the portrait and emails; repo is public).
   Regenerate crops with `node scripts/figma/crop-export.cjs`.
+
+## 2026-12-14 — T-007 design tokens, fonts, layout shell (review)
+- Tokens: `globals.css` (`@theme` colors/layout, per-locale type variables, `:lang(th)` overrides, `.type-*` classes);
+  shadcn names alias the tokens, no dark mode. Fonts: Tinos, Noto Sans, Noto Sans Thai via `next/font/google`.
+- Shell: `src/components/site/` (SiteShell, Sidebar, MobileNav drawer, NavList, SiteFooter, `nav.ts` config + active
+  logic); LocaleSwitcher restyled as pills. Base components: PageHeader, SectionHeading, ItemList/ListItem, Button,
+  BackLink, EmptyState, Portrait (all exported from `@/components/site`).
+- Page-locale rule from the frames: in the English view item titles and the sidebar name are serif (Tinos), in the
+  Thai view sans, even for English titles (`html[lang]` variables, not text language).
+- Checked 375/768/1024/1440 in TH and EN with Playwright against the frames; drawer behaviour verified (focus trap, Esc,
+  overlay, scroll lock, close on navigation). Minimal Profile + Page Texts data was created in the dev DB via the REST API.

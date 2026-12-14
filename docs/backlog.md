@@ -77,7 +77,7 @@ owner: `agent` (default) | `human`
 ## Phase 2 — Design system & shell
 
 ### T-007 · Design tokens, fonts, layout shell
-- status: todo · depends: T-001 · model: sonnet · ui: page-complete
+- status: review · depends: T-001 · model: sonnet · ui: page-complete
 - acceptance:
   - [ ] Tokens from `docs/design-tokens.md` as CSS variables + Tailwind v4 `@theme`; fonts via next/font (Tinos, Noto Sans, Noto Sans Thai); `:lang(th)` overrides
   - [ ] Shell: sticky sidebar (≥1024) with name + "Contents" + nav (Creative Projects with sub-items) and active state; top bar with affiliation + TH/EN pills; footer; mobile "☰ Contents" drawer (focus trap, Esc, overlay, body scroll lock)
