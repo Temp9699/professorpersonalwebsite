@@ -1,0 +1,124 @@
+# CLAUDE.md
+
+## Project
+Bilingual (**English / Thai**) personal academic website for **[PROF NAME]**, [TITLE],
+[DEPARTMENT], [UNIVERSITY].
+
+**Core goal:** the professor manages ALL content (publications, blog posts, projects,
+achievements, profile) in both languages through the Payload admin panel, with live
+preview, and never needs a developer after handover.
+
+- The approved **Figma design is the source of truth**, with frames for BOTH languages. Links: `docs/spec.md`.
+- The **admin panel is a product for a non-technical user**, available in English and Thai.
+
+## Stack
+- Payload CMS 3 embedded in Next.js (App Router), from the official `website` template
+- TypeScript (strict), React Server Components by default
+- PostgreSQL via `@payloadcms/db-postgres`
+- Tailwind CSS + shadcn/ui (from template), Lexical rich text
+- Payload localization (`en`, `th`) + next-intl for routing and UI strings (see `docs/i18n.md`)
+- Package manager: **pnpm** only. Node 22. Exact versions: `package.json`
+
+## Commands (verified/updated in task T-000)
+```bash
+pnpm dev                       # http://localhost:3000 → redirects to /en or /th; admin at /admin
+pnpm build
+pnpm lint
+pnpm tsc --noEmit
+pnpm generate:types            # REQUIRED after any collection/global/field change
+pnpm generate:importmap        # REQUIRED after adding custom admin components
+pnpm payload migrate:create <name>
+pnpm payload migrate
+pnpm test:e2e                  # verify script name
+pnpm test:int                  # verify script name
+pnpm i18n:check                # en/th message key parity (added in T-001)
+```
+
+## Docs — read before working (only the sections your task needs)
+- `docs/spec.md` — requirements, routes, Figma frame links (EN + TH) per page
+- `docs/content-model.md` — collections, globals, fields, localization, access, revalidation
+- `docs/i18n.md` — locale rules, routing, fallback, Thai typography, SEO
+- `docs/design-tokens.md` — colors, typography (per locale), spacing, breakpoints
+- `docs/backlog.md` — the ONLY source of what to work on
+- `docs/decisions.md` — architecture decisions; append when you make one
+- `docs/setup/` — historical setup notes; do not read unless asked
+
+## Repo map (verify after T-001)
+```
+src/app/(frontend)/[locale]/   public site routes (all pages under [locale])
+src/app/(frontend)/next/       preview/exit-preview routes from template
+src/app/(payload)/             admin + API — generated, DO NOT EDIT
+src/middleware.ts              locale redirect (proxy.ts in Next.js 16 — verify)
+src/i18n/                      routing config, request config, helpers
+src/i18n/messages/en.json      UI strings (English)
+src/i18n/messages/th.json      UI strings (Thai) — identical keys
+src/collections/  src/globals/  src/blocks/  src/components/
+src/access/  src/hooks/  src/fields/  src/utilities/
+src/payload.config.ts
+src/payload-types.ts           GENERATED — never edit
+```
+
+## Rules
+
+### Localization (details: docs/i18n.md)
+- **No hard-coded user-visible text** in components. UI strings come from `src/i18n/messages/*.json`; content comes from Payload.
+- `en.json` and `th.json` always have identical keys. Thai written by AI is listed under "Thai text to review" in reports.
+- Every frontend Payload query passes `locale`, the opposite-language `fallbackLocale`, and `draft` explicitly.
+- Internal links use the locale-aware `Link` from `src/i18n` — never hard-coded `/en` or `/th` paths.
+- `localized: true` exactly as listed in `docs/content-model.md`. Structural data (DOI, year, URLs, slugs, relationships) is NOT localized.
+- Field `label` and `admin.description` use `{ en: '...', th: '...' }`.
+- Revalidation always covers BOTH locales (use `revalidateLocalized`).
+- Every UI change is checked in BOTH locales.
+
+### Payload / backend
+- Every public-facing collection/global has **drafts + autosave**:
+  `versions: { drafts: { autosave: { interval: 100 } }, maxPerDoc: 50 }`
+- Access: `read` = `authenticatedOrPublished`; writes = `authenticated`. Never loosen.
+- Every field has a plain-language bilingual `admin.description` for a non-technical professor.
+- Every collection sets `admin.useAsTitle`, `admin.defaultColumns`, `admin.group`.
+- Live preview URLs include the locale prefix.
+- `afterChange` + `afterDelete` revalidation hooks as listed in content-model.md.
+- All uploads require `alt` (localized).
+- After schema changes run `pnpm generate:types`.
+- **Renaming/removing fields or changing `localized` on an existing field can lose data.** STOP and flag for human review.
+- No new plugins/dependencies without approval; log approved ones in `docs/decisions.md`.
+
+### Frontend / design
+- **Design tokens only.** No hard-coded colors, font sizes, line-heights or spacing.
+- Thai typography via `:lang(th)` token overrides — never per-component hacks.
+- Mobile-first. Breakpoints: **375 / 768 / 1440**.
+- Server Components by default; `'use client'` only when needed.
+- Use the template's `Media` component for images.
+- Every list has an empty state and handles long content (long Thai/English titles, 20+ authors).
+- Accessibility: semantic HTML, correct `lang` attributes, WCAG AA contrast, visible focus, keyboard navigable.
+- Figma MCP code output is reference only; adapt to tokens and existing components.
+
+## Model routing (cost control)
+- Backlog `model: opus` → **architect** subagent. Otherwise → **implementer** (Sonnet).
+- Reviewers run on Sonnet. Do not switch subagents to Opus without asking.
+- Implementer fails the same task after 2 fix rounds → escalate once to **architect**.
+- Keep context lean: read only the files a task needs; never paste whole files into reports.
+
+## Workflow
+1. One backlog task at a time. Read the task + acceptance criteria first.
+2. Branch per task: `task/<id>-<slug>`. Never force-push. Never commit to `main` directly.
+3. Small Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
+4. If the spec is unclear, **stop and ask**.
+5. When done, update the task status in `docs/backlog.md`.
+
+## Definition of Done
+- [ ] Acceptance criteria all met
+- [ ] `pnpm tsc --noEmit`, `pnpm lint`, `pnpm i18n:check` pass
+- [ ] Relevant tests added/updated and passing
+- [ ] Works in BOTH `/en` and `/th`
+- [ ] UI tasks: design-reviewer reports no Blocker/Major issues
+- [ ] CMS tasks: create (EN + TH) → live preview → publish → edit → delete works
+- [ ] Backlog updated; decisions logged
+
+## Never
+- Commit `.env` or secrets, or read `.env` contents into reports
+- Edit `src/app/(payload)/` or `payload-types.ts`
+- Edit or delete committed migrations
+- Drop data, disable access control, or bypass drafts
+- Install packages without approval
+- Ship AI-written Thai UI text without flagging it for review

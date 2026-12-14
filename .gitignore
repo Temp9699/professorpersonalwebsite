@@ -20,3 +20,9 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude Code
+.claude/tmp/*
+!.claude/tmp/.gitkeep
+.claude/settings.local.json
+CLAUDE.local.md
