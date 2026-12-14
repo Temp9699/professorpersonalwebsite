@@ -124,3 +124,46 @@ output is warnings only (unused vars in template files/migration/e2e stubs).
 edge runtime). The repo has neither file yet → T-001 must create `src/proxy.ts` (not
 `src/middleware.ts`) for the next-intl locale redirect. `npm run dev` refuses to start a
 second dev server for the same directory, so stop an existing one before starting another.
+
+**ADR-019 · Per-locale publishing with "publish specific locale" (T-001)** — Professor answer 3 needs each
+language published separately (ADR-012). Payload 3.96 offers two mechanisms, both tested against the
+installed code: (a) experimental `localizeStatus` (status per language) and (b) the stable
+`publishSpecificLocale` publish option. With (a), the standard `_status = published` read access is
+evaluated per language, so a Thai-only document disappears from `/en` (breaks fallback); widening access to
+"published in any language" exposes the unpublished language's draft text, because the live row keeps the
+text saved when the document was created. With (b), publishing Thai copies only the Thai draft into the live
+document: `/en` shows the Thai text through `fallbackLocale`, the English draft never leaks, and publishing one
+language does not publish the other language's pending draft (`tests/int/perLocalePublishing.int.spec.ts`)
+→ use (b): `localization.defaultLocalePublishOption: 'active'` so the main admin button is "Publish in
+<current language>" ("Publish all locales" in its menu); do NOT enable `experimental.localizeStatus` →
+the document status is shared (no per-language "published" badge, no "unpublish English only"; unpublish
+hides both); shared fields go live with whichever language is published. Revisit when `localizeStatus` is
+stable (Payload v4) — Payload ships a `localizeStatus` data migration, so switching later is possible.
+
+**ADR-020 · next-intl routing and i18n helpers (T-001)** — Developer approved `next-intl` (installed
+4.17.2, pinned; its own dependencies come with it) and deleting the template's public routes (`posts`,
+`search`, `[slug]`, home) instead of porting them; all other template code stays for T-002 → all public
+routes live under `src/app/(frontend)/[locale]/` with `localePrefix: 'always'`; `src/proxy.ts` runs the
+next-intl middleware (cookie `NEXT_LOCALE` → `Accept-Language` → `th`); its matcher skips whole segments
+`admin|api|next|_next|_vercel|media` and any path with a dot. Helpers in `src/i18n/` (usage table in
+`docs/i18n.md`): `resolveLocale`, `localizedQuery` (sets `overrideAccess: draft`, because the Local API
+bypasses access control by default and would return never-published drafts), `Link`/navigation,
+`formatDate`/`formatYear` (Bangkok time zone; calendar only affects Thai), `localizePath`,
+`generatePreviewPath({ locale, path })` (replaces the template helper; Pages/Posts updated to compile),
+`revalidateLocalized(path, type)` (paths, not tags: data comes from the Local API, not `fetch`). Admin UI
+languages come from `payload/i18n/{en,th}` (no extra package); admin fallback language English.
+`LivePreviewListener` is mounted in the locale layout whenever draft mode is on → pages never wire live
+preview themselves; `generateStaticParams` in the layout pre-renders both locales.
+Known issue: a 404 from `notFound()` returns status 404 and the localized not-found UI renders in the
+browser, but Next 16.4 serves the server HTML as its error shell (`<html id="__next_error__">`, no `lang`).
+The same happens with the template's layout structure, so it is not caused by the locale layout → T-013
+(localized 404) must investigate (e.g. `global-not-found.tsx`).
+
+**ADR-021 · Integration tests use their own Postgres schema; dev DB reset for localization (T-001)** —
+The per-locale test needs a localized, drafts-enabled collection that does not exist until T-003, and
+must not disturb the dev tables → `tests/int/fixtures/perLocaleConfig.ts` builds a Payload config with the
+REAL `localization`/`i18n` objects and a fixture collection in schema `i18n_test` (created by dev push; the
+test deletes its documents). Enabling localization adds version columns that make Drizzle ask an
+interactive "create or rename column?" question → the local DB was reset (`DROP SCHEMA public CASCADE`,
+ADR-009; no data worth keeping). A `next dev` started before this change may be stuck on that prompt and
+must be restarted.
