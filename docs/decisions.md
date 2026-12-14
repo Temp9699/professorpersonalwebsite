@@ -200,3 +200,17 @@ dropped by `tests/int/globalSetup.ts` before each run so Drizzle never prompts, 
 (8) the admin dashboard shows a short bilingual welcome (`src/components/AdminWelcome`) linking to the main
 content types → consequences: the seed (T-006) must pass `locale` on every write (default `th`; required
 localized fields empty in Thai fail) and `context: { disableRevalidate: true }`.
+
+**ADR-024 · Seed implementation (T-006)** — `npm run seed` runs `scripts/seed.ts` with `tsx` (not `payload run`, which
+swallows `--reset` and exits before async work finishes); logic in `src/seed/` (`content.ts` data, `index.ts` engine) and
+is also called by `tests/int/seed.int.spec.ts`. Documents are matched by stable keys (section: page + English title;
+entry: section + title in its source language; publication: title; activity: slug) and published in both locales.
+Works with one title language (publications, Thai-only titles) fill only that locale and fall back (ADR-016). One
+exception forced by the schema: a required localized `title` also blocks writing other-language text (e.g. `details`)
+in a locale where the title is empty, so entries/activities with a single-language title and other-language details also
+store the same title in the other locale (same text the fallback would show). Consequence for the admin: publishing an
+English-only entry from the Thai tab needs a Thai title — copy the English one (as the field help text already says).
+The portrait is reused through the Profile's current portrait (an on-disk name clash would otherwise create a copy per
+run). Extra CV items were added to the fixed section list rather than inventing new sections: advisory roles and committee
+work live under Consultancy → "Consultancy", older research projects under Research → "Selected Projects".
+

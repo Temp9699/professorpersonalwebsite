@@ -17,3 +17,10 @@ docker compose up -d postgres
 npm install
 npm run dev        # http://localhost:3000 (site), http://localhost:3000/admin (admin)
 ```
+
+Real content (T-006): `npm run seed` loads the professor's CV content in both languages (profile, page texts,
+sections, entries, publications, activities, home page). It is safe to re-run: documents are matched by stable
+keys and updated, not duplicated. `npm run seed -- --reset` deletes the seeded collections' documents first
+(users are never deleted). The seed reads the gitignored `content-import/private.json` (portrait, emails,
+admin login — ADR-017); without it, placeholders are used and no admin user is created unless
+`SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are set. Code: `src/seed/`, `scripts/seed.ts`.

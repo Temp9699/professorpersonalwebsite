@@ -66,18 +66,18 @@ owner: `agent` (default) | `human`
   - [x] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
 
 ### T-006 · Seed real CV content
-- status: todo · depends: T-003 · model: sonnet · ui: none
+- status: review · depends: T-003 · model: sonnet · ui: none
 - acceptance:
-  - [ ] `npm run seed` (idempotent; safe to re-run; `--reset` option) creates an admin user from env or prints instructions
-  - [ ] Real content from the CV / Figma: profile, page texts, all sections, entries, 15+ publications, activities (3 in Figma + more from the CV), awards, literature, home selected work (3 items in Figma order)
-  - [ ] Thai + English values where the CV/Figma provides them; English-only works stay English (fallback); AI-written Thai listed for review
-  - [ ] Private details (emails, portrait) only from gitignored `content-import/private.json` (ADR-017); placeholders otherwise
-  - [ ] Documented in CLAUDE.md commands
+  - [x] `npm run seed` (idempotent; safe to re-run; `--reset` option) creates an admin user from env or prints instructions
+  - [x] Real content from the CV / Figma: profile, page texts, all sections, entries, 15+ publications, activities (3 in Figma + more from the CV), awards, literature, home selected work (3 items in Figma order)
+  - [x] Thai + English values where the CV/Figma provides them; English-only works stay English (fallback); AI-written Thai listed for review
+  - [x] Private details (emails, portrait) only from gitignored `content-import/private.json` (ADR-017); placeholders otherwise
+  - [x] Documented in CLAUDE.md commands
 
 ## Phase 2 — Design system & shell
 
 ### T-007 · Design tokens, fonts, layout shell
-- status: review · depends: T-001 · model: sonnet · ui: page-complete
+- status: done · depends: T-001 · model: sonnet · ui: page-complete
 - acceptance:
   - [ ] Tokens from `docs/design-tokens.md` as CSS variables + Tailwind v4 `@theme`; fonts via next/font (Tinos, Noto Sans, Noto Sans Thai); `:lang(th)` overrides
   - [ ] Shell: sticky sidebar (≥1024) with name + "Contents" + nav (Creative Projects with sub-items) and active state; top bar with affiliation + TH/EN pills; footer; mobile "☰ Contents" drawer (focus trap, Esc, overlay, body scroll lock)

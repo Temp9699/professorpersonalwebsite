@@ -99,3 +99,36 @@ Tick items off or correct them in the source file listed. Newest additions at th
 - `LocaleSwitcher.label` "เลือกภาษา", `switchTo` "เปลี่ยนเป็น{language}", `Languages` "ภาษาไทย" / "ภาษาอังกฤษ"
 - `NotFound.title` "ไม่พบหน้าที่ต้องการ", `NotFound.description` "หน้าที่คุณค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว"
 - `Common.since` "ตั้งแต่ {year}"
+
+## Seed content (T-006 — `src/seed/content.ts`)
+Almost all Thai text is copied from the approved Figma frames or the professor's CV (years converted from B.E. to A.D.).
+The Thai below was written or adapted by AI and needs a native review; English text in the seed is also AI-written where
+the CV only has Thai (not listed here).
+
+```text
+## Written by AI (no Thai in Figma or the CV)
+pageTexts.creative-projects.intro | งานสร้างสรรค์ด้านวรรณกรรมและงานภัณฑารักษ์
+pageTexts.curating.intro | โครงการด้านงานภัณฑารักษ์และการจัดนิทรรศการ
+siteSettings.siteDescription | เว็บไซต์ส่วนตัวด้านวิชาการของ รศ. ดร.กาญจน์นภา พงศ์พนรัตน์ เชี่ยวชาญ วิทยาลัยนวัตกรรม มหาวิทยาลัยธรรมศาสตร์ งานวิจัย ผลงานตีพิมพ์ งานที่ปรึกษา และงานสร้างสรรค์
+profile.portrait.alt | ภาพถ่ายบุคคลของ รศ. ดร.กาญจน์นภา พงศ์พนรัตน์ เชี่ยวชาญ
+entry "Sustainable tourism" (research interest) | การท่องเที่ยวอย่างยั่งยืน | การวางแผนเพื่อการพัฒนาอย่างยั่งยืนและการท่องเที่ยวอย่างยั่งยืน
+entry "Social innovation and service innovation" (research interest) | นวัตกรรมเชิงสังคมและนวัตกรรมการบริการ | สังคมวิทยา การวิเคราะห์ผลกระทบและความเปราะบางเชิงสังคม และนวัตกรรมการบริการเพื่อการพัฒนา
+
+## Adapted by AI from the CV text (activities: titles stay as in the CV; summary, subtitle and body are new)
+activity joint-taskforce-human-trafficking-2025 (summary, subtitle, body — Thai)
+activity bridging-disaster-knowledge-and-hope-tourism (summary, subtitle, body)
+activity thailand-green-city-network-2025 (summary, subtitle, body)
+activity intelligence-analyst-training-2025 (summary, subtitle, body)
+activity disaster-stories-along-the-3-11-densho-road (summary, subtitle, body)
+activity bridging-research-and-practical-tsunami-disaster-mitigation (summary, subtitle, body)
+
+## Detail lines (grey line under an entry title) reworded from the CV
+Education: PhD "สถาบันเทคโนโลยีแห่งเอเชีย · วิทยานิพนธ์: …"
+Experience: thesis advisor (university list), MM-THM director title, faculty council member, MUIC lecturer title
+Consultancy: Senate adviser, NSC working group, Rajabhat council, Kalayanivadhana adviser, Thai Museum Day, B MARK, food tourism research team, Culture 21, UNESCO webinar, BCG in Tourism, COP Contest, TAT Skill Factory, TAT digital plan, Circular Economy, RESCOAST 2018, Berkeley research mentor, southern-border youth organisation adviser, intelligence-officer courses
+Research: JSPS ("นักวิจัยร่วม"), Samui / Krabi monitoring projects, SCG-PAPER, Tsunami social vulnerability (Kyoto), Volunteer tourism, SEI Asia Centre
+
+## Doubtful wording in the CV text (checked by guess — please confirm with the professor)
+publication 2019 Veridian E-Journal: "…ความเปราะบางทางสังคมของเยาวชนต่อการติดการพนัน" (PDF text read "เวชน"; assumed "เยาวชน"); "สาขามนุษยศาสตร์" (PDF "มนุษย์ศาสตร์")
+publication 2020 Srinakharinwirot: "ตำบลแม่ตาว อำเภอแม่สอด" (PDF had stray spaces: "ตำ บล", "อำ เภอ"); "(มกราคม–มิถุนายน)" (PDF "มิถุนาย")
+```

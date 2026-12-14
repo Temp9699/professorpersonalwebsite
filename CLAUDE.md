@@ -43,6 +43,8 @@ npm run payload -- migrate
 npm run test:e2e                         # Playwright, tests/e2e (script name confirmed)
 npm run test:int                         # Vitest, tests/int (script name confirmed)
 npm run i18n:check                       # en/th message key parity (added in T-001)
+npm run seed                             # load the real CV content (idempotent; T-006)
+npm run seed -- --reset                  # delete seeded collections' documents first (never users), then seed
 ```
 
 ## Docs — read before working (only the sections your task needs)
