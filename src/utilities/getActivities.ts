@@ -48,3 +48,46 @@ export const getActivityBySlug = async (
   })
   return docs[0] ?? null
 }
+
+/**
+ * `{ slug }` of every published activity, for `generateStaticParams`. Returns `[]` when the
+ * database is unreachable (the page is then rendered on demand).
+ */
+export const getPublishedActivitySlugs = async (): Promise<string[]> => {
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const { docs } = await payload.find({
+      collection: 'activities',
+      draft: false,
+      overrideAccess: false,
+      limit: 1000,
+      pagination: false,
+      depth: 0,
+      select: { slug: true },
+    })
+    return docs.map((doc) => doc.slug)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The activity body written in `locale` itself, WITHOUT fallback. Compare with the body shown on
+ * the page (`fallbackBodySource`) to find out whether the visitor sees fallback text (ADR-016).
+ */
+export const getActivityOwnBody = async (
+  id: number,
+  locale: Locale,
+  draft: boolean,
+): Promise<Activity['body'] | null> => {
+  const payload = await getPayload({ config: configPromise })
+  const doc = await payload.findByID({
+    collection: 'activities',
+    id,
+    ...localizedQuery(locale, draft),
+    fallbackLocale: false,
+    depth: 0,
+    select: { body: true },
+  })
+  return doc.body ?? null
+}

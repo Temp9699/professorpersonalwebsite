@@ -132,3 +132,9 @@ Research: JSPS ("นักวิจัยร่วม"), Samui / Krabi monitorin
 publication 2019 Veridian E-Journal: "…ความเปราะบางทางสังคมของเยาวชนต่อการติดการพนัน" (PDF text read "เวชน"; assumed "เยาวชน"); "สาขามนุษยศาสตร์" (PDF "มนุษย์ศาสตร์")
 publication 2020 Srinakharinwirot: "ตำบลแม่ตาว อำเภอแม่สอด" (PDF had stray spaces: "ตำ บล", "อำ เภอ"); "(มกราคม–มิถุนายน)" (PDF "มิถุนาย")
 ```
+
+## T-012/T-013 (written by AI)
+- `ActivityDetail.availableOnly` = "มีเฉพาะ{language}" (with ภาษาไทย / ภาษาอังกฤษ)
+- `Media.credit` = "ภาพ: {credit}"
+- `CreativeProjects.viewAll` left in English ("View all") like other UI labels in the design (ADR-016)
+- `NotFound.*` Thai text existed from T-001 (ไม่พบหน้าที่ต้องการ / หน้าที่คุณค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว)

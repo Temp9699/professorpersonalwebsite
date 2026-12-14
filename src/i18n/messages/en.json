@@ -47,5 +47,14 @@
   "About": {
     "biography": "Biography",
     "contact": "Contact"
+  },
+  "ActivityDetail": {
+    "availableOnly": "Available in {language} only"
+  },
+  "Media": {
+    "credit": "Photo: {credit}"
+  },
+  "CreativeProjects": {
+    "viewAll": "View all"
   }
 }
