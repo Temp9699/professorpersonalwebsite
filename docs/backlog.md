@@ -49,11 +49,11 @@ owner: `agent` (default) | `human`
   - [x] Unit tests for helpers; (verify) items in i18n.md resolved; "Helper usage" section filled in
 
 ### T-002 · Template cleanup
-- status: todo · depends: T-001 · model: sonnet · ui: none
+- status: done · depends: T-001 · model: sonnet · ui: none
 - acceptance:
-  - [ ] Removed: Posts, Pages (layout builder), Categories, search plugin + page, form builder, redirects, nested docs, heros, blocks, template seed endpoint, sitemap routes for removed collections, template demo images
-  - [ ] Kept: Media, Users, SEO plugin (for activities), live preview plumbing, admin bar if still useful
-  - [ ] Build, typecheck, lint pass; no dead imports; admin loads
+  - [x] Removed: Posts, Pages (layout builder), Categories, search plugin + page, form builder, redirects, nested docs, heros, blocks, template seed endpoint, sitemap routes for removed collections, template demo images
+  - [x] Kept: Media, Users, SEO plugin (for activities), live preview plumbing, admin bar if still useful
+  - [x] Build, typecheck, lint pass; no dead imports; admin loads
 
 ### T-003 · Schema v2 + live preview + revalidation
 - status: todo · depends: T-002 · model: opus · ui: none

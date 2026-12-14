@@ -167,3 +167,17 @@ test deletes its documents). Enabling localization adds version columns that mak
 interactive "create or rename column?" question → the local DB was reset (`DROP SCHEMA public CASCADE`,
 ADR-009; no data worth keeping). A `next dev` started before this change may be stuck on that prompt and
 must be restarted.
+
+**ADR-022 · Template cleanup (T-002)** — The v2 content model (ADR-015) needs none of the template's
+Posts/Pages/Categories, layout blocks, heros, Header/Footer globals, search, form builder, redirects or
+nested docs → all removed, with their frontend components, utilities, seed endpoint + demo images and
+sitemap routes; the unused packages (`@payloadcms/plugin-form-builder`, `-nested-docs`, `-redirects`,
+`-search`, `@radix-ui/react-checkbox|label|select`, `prism-react-renderer`, `react-hook-form`,
+`@types/escape-html`) were uninstalled (lockfile: deletions only). Kept: Media, Users, the SEO plugin
+(only for the "generate" buttons; SEO fields are added by hand to activities), `LivePreviewListener`,
+`RichText` (no blocks), `Media` component, `cn`, `ui/button` (base for T-007), the theme provider (T-007
+decides on dark mode) and the admin bar, which now shows only the admin link, user and "Exit preview
+mode" (no per-document edit link: pages are built from many documents). Rich text links are external
+URLs only (`LinkFeature({ enabledCollections: [] })`): an internal document has no locale-free URL. The
+template IE redirect (`redirects.ts`) is gone; `next-sitemap` only writes robots.txt until T-020. The
+template migration stays until T-023 (ADR-009).
