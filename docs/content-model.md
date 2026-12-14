@@ -1,172 +1,195 @@
 # Content Model
 
-> Status: DRAFT — professor answers received 2026-12-14 (see bottom and `docs/spec.md`). Answers 5–7 are
-> resolved from the Figma snapshot (T-029). Finalised against Figma in T-003.
+> Status: **v2 — derived from the approved Figma export** (`figmadesign/Page-1.png`, frames in `design/frames/`),
+> the "Payload CMS handoff" note inside the Figma file (`design/frames/note-payload-cms-handoff.png`), the
+> professor's answers (`docs/spec.md`) and her final feedback (Literature → **Creative Projects** with
+> sub-pages **Literature** and **Curating**). Replaces the v1 draft (blog / projects / achievements), which
+> did not match the design — see ADR-015.
 > **L** = `localized: true`. Everything else is shared between languages.
 
+## Design facts that drive the model
+- The site is a **CV-style academic site**: a sticky left "Contents" sidebar (drawer on mobile), one page per CV
+  area, and every list item has the same shape: *date line → title → meta line → optional arrow link*.
+- Lists are grouped under **section headings** (e.g. Education → "Degrees", "Professional Development").
+- **Activities** ("Recent Activity", "Lectures & Workshops") are the only items with their own detail page.
+- Handoff note: *"Use English for navigation, page titles and section headings. In the Thai view, keep each
+  work in its source language and show Thai body copy where available. In the English view, use the
+  translated copy."* → titles/headings are still **localized fields**, but the Thai values default to the
+  English text; works fall back to their source language.
+- Handoff note: *"Store selected work as an ordered relationship. List the three most recent published posts
+  by publication date. Keep the activity date in its own field."*
+- Handoff note: *"Include alt text, captions and credits on images. Gallery photos and HopefullyHope project
+  copy are pending."*
+
 ## Conventions
-- **Slugs**: shared across locales, ASCII, auto-generated from the title, editable, unique.
-- **Drafts + autosave + versions** on every public-facing collection/global.
-- **Labels and help text** are bilingual `{ en, th }` objects for a non-technical user.
-- **Admin groups:** Research (Publications, Projects) · Writing (Posts) · Recognition
-  (Achievements) · Library (Media, Topics) · Site (Pages, Profile, Header, Footer, Site
-  Settings) · Admin (Users)
-- **Featured** checkboxes control the home page.
+- **Slugs** (activities only): shared across locales, ASCII, generated from the English title, editable, unique.
+- **Drafts + autosave + versions** on every collection/global that renders public content, except `media`,
+  `sections` and `site-settings` (structural; changes apply immediately).
+- **Labels and help text** are bilingual `{ en, th }`, written for a non-technical user.
+- **Admin groups:** CV Content (Entries, Publications, Activities, Sections) · Pages (Profile, Home Page,
+  Page Texts, Gallery, HopefullyHope, Site Settings) · Library (Media) · Admin (Users).
+- **Years** are stored as Gregorian numbers. Display uses `formatYear` / `formatDate`, which honour the
+  `site-settings.thaiCalendar` switch (Gregorian by default — professor answer 2; the Figma frames show
+  Buddhist Era, so the switch lets her change it without a developer — ADR-016).
+
+## Page keys (stable route keys)
+| Key | Route (under `/[locale]`) | Content |
+|---|---|---|
+| `home` | `/` | Profile hero + Selected Work + Recent Activity |
+| `about` | `/about` | Profile: role line, biography, contacts |
+| `education` | `/education` | Sections of **entries** |
+| `experience` | `/experience` | Sections of **entries** |
+| `research` | `/research` | Sections of **entries** (Research Interests, Selected Projects) |
+| `consultancy` | `/consultancy` | Sections of **activities** (Lectures & Workshops) and **entries** (Consultancy) |
+| `publications` | `/publications` | Sections of **publications** (Journal Articles, Books & Chapters) |
+| `creative-projects` | `/creative-projects` | Overview: intro + the Literature and Curating sections (preview + links) |
+| `literature` | `/creative-projects/literature` | Sections of **entries** (Original Writing, Translations) |
+| `curating` | `/creative-projects/curating` | Sections of **entries** (empty at launch → empty state) |
+| `awards` | `/awards` | Sections of **entries** (Research, Literature) |
+| `gallery` | `/gallery` | Gallery global |
+| `hopefullyhope` | `/hopefullyhope` | HopefullyHope global |
+| — | `/activities/[slug]` | Activity detail (sidebar highlights `consultancy`) |
+
+Sidebar order: Home · About Me · Education · Academic Experience · Research & Projects · Consultancy & Public
+Lectures · Academic Publications · **Creative Projects** (sub-items: Literature, Curating) · Awards & Honors ·
+Gallery · HopefullyHope Project.
 
 ## Collections
 
+### Sections (`sections`) — NEW
+The headings that group items on a page ("Degrees", "Visiting Research", "Journal Articles" …).
+`useAsTitle: title` · `defaultColumns: [title, page, sortOrder]` · sort `page`, `sortOrder`
+
+| Field | Type | Req | L | Notes |
+|---|---|---|---|---|
+| title | text | ✅ | L | Section heading. Thai value defaults to the English heading (handoff note) |
+| page | select (page keys that hold sections) | ✅ | | education · experience · research · consultancy · publications · literature · curating · awards |
+| sortOrder | number | | | Lower first. Default 10 |
+
+### Entries (`entries`) — NEW ("CV entries")
+One row in a CV list: a degree, a position, a visiting post, a research interest, a project, a consultancy,
+a book, a translation, an award, a curated exhibition.
+`useAsTitle: title` · `defaultColumns: [title, section, startYear, _status]` · sort `-startYear`, `sortOrder`
+
+| Field | Type | Req | L | Notes |
+|---|---|---|---|---|
+| section | relationship → sections | ✅ | | Admin filter shows sections grouped by page |
+| title | text | ✅ | L | Thai view falls back to the English title (source language) |
+| details | textarea (max 300) | | L | The grey meta line under the title |
+| startYear | number | | | Gregorian, 1950 … current + 5. Empty for undated items (research interests) |
+| endYear | number | | | ≥ startYear |
+| ongoing | checkbox | | | Renders "Since 2019" / "ตั้งแต่ 2019" |
+| dateText | text | | L | Optional override for odd dates, e.g. "2010 and 2011" |
+| link | text (url) | | | Shows the → arrow |
+| sortOrder | number (sidebar) | | | Tie-breaker / manual order inside a section |
+
 ### Publications (`publications`) — NEW
-`useAsTitle: title` · `defaultColumns: [title, year, type, _status]` · sort `-year`
+`useAsTitle: title` · `defaultColumns: [title, year, section, _status]` · sort `-year`, `sortOrder`
 
 | Field | Type | Req | L | Notes |
 |---|---|---|---|---|
-| title | text | ✅ | L | Falls back to other language if missing |
-| slug | slug | ✅ | | Shared |
-| language | select | ✅ | | Language of the paper: English · Thai · Other |
-| authors | array (min 1) | ✅ | | Citation order |
-| ↳ name | text | ✅ | L | Thai spelling optional — falls back |
-| ↳ isProfessor | checkbox | | | Highlights the professor's own name |
-| ↳ url | text | | | |
-| type | select | ✅ | | Journal article · Conference paper · Book · Book chapter · Preprint · Thesis · Patent · Other (bilingual labels) |
-| venue | text | | L | |
-| year | number | ✅ | | Gregorian; min 1950, max current + 1 |
-| publicationDate | date | | | |
-| citationDetails | group | | | volume, issue, pages |
-| doi | text | | | Validate `^10\.\d{4,9}/\S+$` |
-| links | array | | | label (select, bilingual options) + url |
+| section | relationship → sections (page = publications) | ✅ | | Journal Articles / Books & Chapters / … |
+| title | text | ✅ | L | Falls back to the other language |
+| authors | text | ✅ | L | Citation-style string, e.g. "Pongponrat, K., & Ishii, K." |
+| citation | text | | L | Venue + volume/pages, e.g. "Discover Sustainability, 7, 1421" |
+| year | number | ✅ | | Gregorian; 1950 … current + 1 |
+| language | select | ✅ | | Language of the work: Thai · English · Other |
+| indexing | select | | | Q1 · Q2 · Q3 · Q4 · TCI 1 · TCI 2 · Other (admin only for now) |
+| doi | text | | | Validate `^10\.\d{4,9}/\S+$`; renders the → arrow to `https://doi.org/…` |
+| url | text (url) | | | Used when there is no DOI |
 | pdf | upload → media | | | |
-| abstract | textarea | | L | |
-| bibtex | textarea | | | Visitors can copy |
-| award | text | | L | |
-| topics | relationship → topics (hasMany) | | | |
-| projects | relationship → projects (hasMany) | | | |
-| featured | checkbox (sidebar) | | | Show on home page |
-| meta | SEO fields | | L | |
+| abstract | textarea | | L | Not shown in the Figma lists; available for later |
+| sortOrder | number (sidebar) | | | |
 
-### Posts (`posts`) — TEMPLATE, ADAPT
-| Field | Type | Req | L | Notes |
-|---|---|---|---|---|
-| title | text | ✅ | L | |
-| slug | slug | ✅ | | Shared |
-| languages | select hasMany (sidebar) | ✅ | | "Which languages is this post written in?" en / th |
-| excerpt | textarea (max 300) | | L | Blog card summary |
-| heroImage | upload → media | | | |
-| content | richText (Lexical) | ✅ | L | |
-| topics | relationship → topics | | | Replaces template `categories` |
-| relatedPosts | relationship | | | |
-| publishedAt | date | | | |
-| meta | SEO fields | | L | |
-- Route `/[locale]/blog` (not `/posts`). Remove/hide `authors` (confirm).
-- Posts in one language appear in both blog lists with a language badge (confirmed — answer 4; applies to every content type).
-
-### Projects (`projects`) — NEW
-`useAsTitle: title` · sort `sortOrder`, then `-startDate`
+### Activities (`activities`) — NEW ("activity posts")
+Talks, workshops, keynotes, panels. Listed on Home (3 most recent by `publishedAt`) and on
+Consultancy → "Lectures & Workshops"; each has a detail page.
+`useAsTitle: title` · `defaultColumns: [title, date, _status]` · sort `-date`
 
 | Field | Type | Req | L | Notes |
 |---|---|---|---|---|
 | title | text | ✅ | L | |
-| slug | slug | ✅ | | |
-| status | select | ✅ | | Ongoing · Completed · Planned |
-| summary | textarea (max 280) | ✅ | L | Card text |
-| coverImage | upload → media | | | |
-| description | richText | | L | |
-| startDate / endDate | date (month) | | | endDate shown only when Completed |
-| funding | array | | | funder (L, req), grantNumber, url |
-| collaborators | array | | | name (L, req), affiliation (L), url |
-| links | array | | | label (L) + url |
-| topics | relationship → topics | | | |
-| publications | join on `publications.projects` | | | Read-only |
-| featured, sortOrder | sidebar | | | Lower sortOrder first |
-| meta | SEO fields | | L | |
+| slug | slug | ✅ | | Shared, ASCII |
+| date | date (day) | ✅ | | The activity date — its own field (handoff note) |
+| section | relationship → sections (page = consultancy) | ✅ | | Default "Lectures & Workshops" |
+| summary | text (max 160) | | L | Meta line in lists ("LEGO® SERIOUS PLAY® workshop") |
+| subtitle | text (max 200) | | L | Line under the title on the detail page |
+| body | richText (Lexical) | | L | Detail page copy |
+| images | array → upload (media) | | | Optional photos on the detail page |
+| publishedAt | date (sidebar) | | | Set automatically on first publish; Home sorts by this |
+| meta | SEO fields (title, description, image) | | L | |
 
-### Achievements (`achievements`) — NEW (list page only)
-| Field | Type | Req | L | Notes |
-|---|---|---|---|---|
-| title | text | ✅ | L | |
-| category | select | ✅ | | Award · Honor · Grant/Funding · Fellowship · Invited talk/Keynote · Media coverage · Service · Other |
-| date | date (month) | ✅ | | |
-| organization | text | | L | |
-| description | textarea (max 400) | | L | |
-| link | text (url) | | | |
-| image | upload → media | | | |
-| featured | checkbox (sidebar) | | | |
-
-### Topics (`topics`) — rename template `categories`
-title (req, **L**), slug (shared). Shared by Publications, Posts, Projects.
-
-### Media (`media`) — TEMPLATE
-`alt` (req, **L**), `caption` (**L**). Images + PDF. Add any image sizes Figma needs.
-
-### Pages (`pages`) — TEMPLATE, RESTRICT
-title (**L**), slug (shared), `layout` restricted to an approved block set matching Figma.
-**Localize text fields inside blocks, not the `layout` array itself.**
+### Media (`media`) — TEMPLATE, ADAPT
+`alt` (req, **L**), `caption` (**L**), `credit` (text). Images + PDF. Image sizes: portrait, gallery thumb,
+gallery large, OG.
 
 ### Users — TEMPLATE
-Admin login only. Professor sets admin UI language in account settings.
+Admin login only. Admin UI language (EN/TH) chosen in account settings.
 
-## Globals
+### Removed from the template (T-002)
+Posts, Pages (layout builder), Categories, Search, Form Builder, Redirects, Nested Docs, template heros/blocks,
+template seed endpoint. Nothing in the Figma needs them (professor answers 6 and 7: follow Figma).
 
-### Profile (`profile`) — NEW (drafts + live preview)
+## Globals (drafts + live preview unless noted)
+
+### Profile (`profile`)
 | Field | Type | L | Notes |
 |---|---|---|---|
-| name | text (req) | L | Thai and English names differ |
-| academicTitle | text | L | |
-| department, institution | text | L | |
-| photo | upload | | |
-| tagline | textarea (max 200) | L | Home hero |
-| bio | richText | L | About page |
-| researchInterests | array → item (text) | L (item) | |
-| education | array → degree (L), institution (L), year | | |
-| email | text | | |
-| office, officeHours | text | L | |
-| cv | upload (PDF) | L | Separate Thai/English CV possible |
-| socialLinks | group | | googleScholar, orcid, researchGate, linkedin, github, x |
+| name | text (req) | L | "กาญจน์นภา พงศ์พนรัตน์ เชี่ยวชาญ" / "Kannapa Pongponrat Chieochan" (sidebar, hero, footer) |
+| honorific | text | L | "รองศาสตราจารย์ ดร." / "Associate Professor, Ph.D." (hero eyebrow) |
+| affiliation | text | L | Top bar line: "วิทยาลัยนวัตกรรม มหาวิทยาลัยธรรมศาสตร์" / "College of Innovation · Thammasat University" |
+| tagline | textarea (max 220) | L | Home hero paragraph |
+| portrait | upload → media (req) | | Home + About |
+| roleLine | textarea (max 200) | L | About page line under the name |
+| biography | array (max 8) → heading (L), text (textarea, L) | | About → Biography |
+| contacts | array → label (L), value (text), url (text) | | About → Contact (mailto:/https:) |
+| footerEmail | text (email) | | Footer under the name |
+| cv | upload → media (PDF) | L | Optional; not in the Figma, kept for later |
 
-### Header / Footer — TEMPLATE
-Nav item labels **L**; links shared.
-
-### Site Settings (`site-settings`) — NEW
-siteTitle (**L**), siteDescription (**L**), defaultOgImage, analyticsId.
-
-## Routes, Live Preview & Revalidation
-All routes are prefixed `/[locale]`. Revalidation uses `revalidateLocalized()` → both locales.
-
-| Content | Route(s) | Live preview | Revalidate |
+### Home Page (`home-page`)
+| Field | Type | L | Notes |
 |---|---|---|---|
-| Profile | `/`, `/about` | `/{locale}` | `/`, `/about`, layout |
-| Publications | `/publications`, `/publications/[slug]`* | detail | detail, list, `/`, sitemap, related projects |
-| Posts | `/blog`, `/blog/[slug]` | detail | detail, list, `/`, sitemap |
-| Projects | `/projects`, `/projects/[slug]` | detail | detail, list, `/`, sitemap |
-| Achievements | `/achievements` | list | list, `/` |
-| Pages | `/[slug]` | page | page, sitemap |
-| Header/Footer/Settings | all | `/{locale}` | layout tag |
+| selectedWork | array (max 6) → item: relationship → [publications, entries, activities]; label (text, L, optional) | | **Ordered** (handoff note). `label` overrides the auto meta line ("Publication · Discover Sustainability, 2026") |
+| recentActivityCount | number (1–6, default 3) | | Newest published activities by `publishedAt` |
 
-\* Google Scholar `citation_*` tags — see docs/i18n.md.
+### Page Texts (`page-texts`)
+One group per page key (about, education, experience, research, consultancy, publications, creative-projects,
+literature, curating, awards, gallery, hopefullyhope): `title` (L; Thai defaults to English), `intro` (L —
+the line under the title), `showInMenu` (checkbox, default true). Sidebar labels use these titles.
 
-## Home page (fixed layout from Figma)
-Profile hero → featured/latest publications → featured projects → latest posts → featured
-achievements. Each section falls back to "latest N" when nothing is featured; hidden when empty.
+### Gallery (`gallery`)
+`photos`: array → image (upload, req). Caption/credit come from the media item. Empty → "No photos have been
+published yet." (UI string).
 
-## Open questions — answered 2026-12-14 (full answers: `docs/spec.md`)
-1. Default/authoring language → **Thai**; `/` falls back to `/th`.
-2. Thai dates → **Gregorian** in both languages.
-3. Publishing → **each language published separately**, same document, toggle between versions.
-4. Single-language items → **shown in both languages** with a language badge (both directions).
-5. Publication detail pages → **follow Figma** (resolve in T-002 from the snapshot).
-6. Extra collections → **follow Figma**.
-7. Contact form / search → **follow Figma** (keep only what is designed).
-8. Bulk import → **one-time import from the professor's CV**, no BibTeX/ORCID integration (ADR-014).
+### HopefullyHope (`hopefullyhope`)
+`body` (richText, L), `images` (array → upload). Empty → "Project details are forthcoming." (UI string).
 
-## Proposals from the professor's CV — NOT decided; the architect checks them against Figma in T-003
-The CV (`docs/spec.md` → "Professor facts") has content the model above does not cover yet:
-- **Profile → `experience`** array: role (L), organization (L), startYear, endYear / "present".
-  The CV's "Academic experience" section is long (≈20 entries).
-- **Publications → `type`** options: add *Literary work* and *Translation* (the professor has award-winning
-  Thai books and a translated novel), or a separate small collection if Figma shows them apart.
-- **Publications → `indexing`** select (not localized): Q1 · Q2 · Q3 · Q4 · TCI 1 · TCI 2 · Other —
-  the CV tags every paper this way.
-- **Achievements → `category`** already covers awards, grants and invited talks/keynotes; the CV's
-  "Consultancy works and public lectures" (≈35 entries) fit *Invited talk/Keynote* and *Service*, unless Figma
-  shows a dedicated section.
-- **Author highlighting**: `isProfessor` stays manual; the import script pre-ticks it by matching the
-  name variants listed in `docs/spec.md`.
+### Site Settings (`site-settings`) — no drafts
+`siteTitle` (L), `siteDescription` (L), `ogImage` (upload), `thaiCalendar` (select: gregorian · buddhist,
+default gregorian).
+
+## Rendering rules
+- Section pages render each `sections` row of that page in `sortOrder`, with its items (entries,
+  publications or activities that point to it). **Empty sections are hidden**; a page with no items shows
+  the "Content coming soon" empty state.
+- Item date line: entries → `dateText` ‖ "Since {startYear}" (ongoing) ‖ "{startYear}–{endYear}" ‖
+  "{startYear}"; publications → year; activities → `formatDate(date)` ("4 Aug 2026" / "4 ส.ค. 2026").
+- Arrow link: entries/publications → their `link` / DOI / url (external, new tab); activities → detail page.
+- Selected Work links: activities → detail; publications/entries → `/{page}#item-{id}` anchor on their page.
+- Fallback: every query passes `locale` + the opposite `fallbackLocale`. Fallback text gets the `lang` of its
+  source language. A small "Available in Thai only" note shows **only on the activity detail page** when the
+  body is fallback content (ADR-016). List items never show badges (the design keeps works in their source
+  language).
+
+## Live preview & revalidation
+| Content | Live preview URL | Revalidate (both locales) |
+|---|---|---|
+| Entries, Sections | `/{locale}/{page of section}` | that page, `/` (selected work), `/creative-projects` if literature/curating |
+| Publications | `/{locale}/publications` | `/publications`, `/` |
+| Activities | `/{locale}/activities/{slug}` | detail, `/consultancy`, `/`, sitemap |
+| Profile, Page Texts, Site Settings | `/{locale}` | layout (all pages) |
+| Home Page | `/{locale}` | `/` |
+| Gallery / HopefullyHope | `/{locale}/gallery` · `/{locale}/hopefullyhope` | that page |
+
+## Open questions
+- None blocking. Decisions made on the professor's behalf are in ADR-015 – ADR-017; revisit after her review.

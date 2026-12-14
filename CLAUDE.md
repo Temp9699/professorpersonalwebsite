@@ -13,8 +13,11 @@ achievements, profile) in both languages through the Payload admin panel, with l
 preview, and never needs a developer after handover.
 
 - The approved **Figma design is the source of truth**, with frames for BOTH languages. Links: `docs/spec.md`.
-- **Free Figma plan (ADR-013):** read the design from the local snapshot in `design/figma/` (`index.md`, frame PNGs,
-  `file.json` for exact values). Do NOT call the Figma MCP server unless the human explicitly asks.
+- **Design reference (ADR-013/015):** the Figma is on the free plan, so agents NEVER call Figma. Use the per-frame PNGs in
+  `design/frames/` (index: `docs/spec.md` → "Pages & Figma frames"), the full export `figmadesign/Page-1.png`, and the
+  measured tokens in `docs/design-tokens.md`. Frame names: `{desktop|mobile}-{th|en}-{page}.png`.
+- **Browser checks:** if the Playwright MCP tools are not available, use `@playwright/test` (installed) — e.g. a script under
+  `tests/e2e/` or `.claude/tmp/` that opens http://localhost:3000 and saves screenshots to `.claude/tmp/screenshots/`.
 - The **admin panel is a product for a non-technical user**, available in English and Thai.
 
 ## Stack

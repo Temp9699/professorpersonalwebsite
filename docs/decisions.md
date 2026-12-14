@@ -80,3 +80,34 @@ source and few DOIs (delegated to the developer, 2026-12-14) → no BibTeX/ORCID
 T-025 is a one-time import script reading a structured data file prepared from the CV and
 reviewed by the developer → the data file stays out of git (the repo is public and the CV has
 private contact details); the professor reviews imported items in the admin.
+
+**ADR-015 · Content model v2 follows the Figma** — The PNG export of the approved Figma
+(supplied 2026-12-14) shows a CV-style site (sidebar "Contents", 11 sections, activity detail
+pages, a "Payload CMS handoff" note) and no blog, projects or achievements pages; the v1 model
+from the setup guide did not match (professor answers 5–7: follow Figma) → rewrite
+`docs/content-model.md`: collections `sections`, `entries`, `publications`, `activities`,
+`media`, `users`; globals `profile`, `home-page`, `page-texts`, `gallery`, `hopefullyhope`,
+`site-settings`. Template Posts/Pages/Categories/Search/Forms/Redirects are removed. No
+publication detail pages (none in Figma) → no Google Scholar `citation_*` tags. "Literature"
+becomes **Creative Projects** with sub-pages **Literature** and **Curating** (professor's
+final feedback); Creative Projects overview and Curating are not in the Figma and reuse the
+same components. Design reference = `design/frames/` crops of the export (amends ADR-013:
+the REST snapshot / T-029 token is no longer needed).
+
+**ADR-016 · Calendar switch and fallback badges** — The Figma shows Buddhist-Era years in the
+Thai view, but the professor answered Gregorian → store Gregorian years; display follows a
+`site-settings.thaiCalendar` switch (default Gregorian) so she can change it herself. The
+handoff note says works stay in their source language in the Thai view → no language badges
+on list items; the "available in Thai/English only" note appears only on activity detail pages
+whose body is fallback content (narrows ADR-012). Navigation, page titles and section headings
+default to English in both locales (handoff note) but stay editable localized fields; UI
+labels like "Contents" and "Back to Home" are English in `th.json` too, per the design.
+
+**ADR-017 · Seed real CV content; private details stay out of git** — The professor wants a
+working site to review locally, and her academic record (publications, degrees, positions,
+awards, talks) is already public → T-006 seeds the real content from the CV (Thai and English
+where the CV or Figma provides it) through an idempotent script. Contact emails and the
+portrait photo are NOT committed (public repo): the seed reads them from the gitignored
+`content-import/private.json` if present (developer fills it locally), otherwise uses
+placeholders the professor replaces in the admin. Supersedes the "data file out of git" part
+of ADR-014.

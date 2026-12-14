@@ -32,6 +32,8 @@ Report only failing output excerpts, not full logs.
 - Flag schema renames/removals/localization changes as data-loss risks
 
 ## 3. Admin walkthrough (CMS tasks only), via Playwright
+If the Playwright MCP tools are unavailable, drive the browser with a `@playwright/test` spec (chromium is installed;
+login helper in `tests/helpers/login.ts`). Keep throwaway scripts in `.claude/tmp/`; keep reusable specs in `tests/e2e/`.
 Act as the professor — smart, non-technical:
 1. Log in at /admin; switch admin UI language to Thai once — are labels/help text clear?
 2. Create an item in **English** (required fields only) → anything confusing?
