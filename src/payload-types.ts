@@ -158,9 +158,9 @@ export interface Entry {
    */
   section: number | Section;
   /**
-   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there.
+   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).
    */
-  title: string;
+  title?: string | null;
   /**
    * The small grey line under the title, e.g. institution and place. Up to 300 characters.
    */
@@ -178,7 +178,7 @@ export interface Entry {
    */
   ongoing?: boolean | null;
   /**
-   * Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website.
+   * Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website. Write years in A.D.; the Thai site converts them to B.E. when the Buddhist calendar is on.
    */
   dateText?: string | null;
   /**
@@ -202,9 +202,9 @@ export interface Entry {
 export interface Section {
   id: number;
   /**
-   * Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading.
+   * Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading. Required in Thai or English (one is enough).
    */
-  title: string;
+  title?: string | null;
   /**
    * The page this heading appears on.
    */
@@ -229,13 +229,13 @@ export interface Publication {
    */
   section: number | Section;
   /**
-   * The title as published. If you leave the other language empty, the website shows this title there.
+   * The title as published. If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).
    */
-  title: string;
+  title?: string | null;
   /**
-   * As in the citation, e.g. "Pongponrat, K., & Ishii, K."
+   * As in the citation, e.g. "Pongponrat, K., & Ishii, K." Required in Thai or English (one is enough).
    */
-  authors: string;
+  authors?: string | null;
   /**
    * Where it was published, with volume and pages, e.g. "Discover Sustainability, 7, 1421".
    */
@@ -378,9 +378,9 @@ export interface FolderInterface {
 export interface Activity {
   id: number;
   /**
-   * e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there.
+   * e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).
    */
-  title: string;
+  title?: string | null;
   /**
    * The day the activity took place. Lists are ordered by this date.
    */

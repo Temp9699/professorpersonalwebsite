@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
+import { blockDeleteWhenInUse } from '@/hooks/mediaInUse'
 import { adminGroups } from '@/utilities/admin'
 
 const filename = fileURLToPath(import.meta.url)
@@ -33,6 +34,7 @@ export const Media: CollectionConfig<'media'> = {
       th: 'รูปภาพและไฟล์ PDF ทั้งหมดที่ใช้บนเว็บไซต์ ทุกรูปต้องมีคำอธิบายสั้น ๆ สำหรับผู้ที่มองไม่เห็นภาพ',
     },
   },
+  hooks: { beforeDelete: [blockDeleteWhenInUse] },
   fields: [
     {
       name: 'alt',

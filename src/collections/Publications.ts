@@ -2,10 +2,10 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
-import { MIN_YEAR, maxYear, normalizeDoi, validateDoi, validateUrl } from '@/fields/validate'
+import { MIN_YEAR, maxYear, normalizeDoi, validateDoi, validateInAnyLocale, validateTitleInAnyLocale, validateUrl } from '@/fields/validate'
 import { revalidateCollection } from '@/hooks/revalidate'
 import type { Publication } from '@/payload-types'
-import { adminGroups, draftVersions } from '@/utilities/admin'
+import { adminGroups, draftVersions, hideUntitledDrafts } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
 import { pagePath } from '@/utilities/pages'
 
@@ -26,6 +26,7 @@ export const Publications: CollectionConfig<'publications'> = {
   admin: {
     group: adminGroups.cv,
     useAsTitle: 'title',
+    baseListFilter: hideUntitledDrafts,
     defaultColumns: ['title', 'year', 'section', '_status'],
     description: {
       en: 'Your journal articles, books and book chapters. They are listed on Academic Publications, newest year first.',
@@ -51,26 +52,27 @@ export const Publications: CollectionConfig<'publications'> = {
     {
       name: 'title',
       type: 'text',
-      required: true,
+      validate: validateTitleInAnyLocale('publications'),
       localized: true,
       label: { en: 'Title', th: 'ชื่อผลงาน' },
       admin: {
+        components: { Cell: '@/components/AdminTitleCell' },
         description: {
-          en: 'The title as published. If you leave the other language empty, the website shows this title there.',
-          th: 'ชื่อผลงานตามที่ตีพิมพ์ หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน',
+          en: 'The title as published. If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).',
+          th: 'ชื่อผลงานตามที่ตีพิมพ์ หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
         },
       },
     },
     {
       name: 'authors',
       type: 'text',
-      required: true,
+      validate: validateInAnyLocale('publications', 'authors', { en: 'the authors', th: 'ชื่อผู้แต่ง' }),
       localized: true,
       label: { en: 'Authors', th: 'ผู้แต่ง' },
       admin: {
         description: {
-          en: 'As in the citation, e.g. "Pongponrat, K., & Ishii, K."',
-          th: 'เขียนแบบเดียวกับในการอ้างอิง เช่น "Pongponrat, K., & Ishii, K."',
+          en: 'As in the citation, e.g. "Pongponrat, K., & Ishii, K." Required in Thai or English (one is enough).',
+          th: 'เขียนแบบเดียวกับในการอ้างอิง เช่น "Pongponrat, K., & Ishii, K." ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
         },
       },
     },

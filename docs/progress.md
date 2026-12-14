@@ -96,3 +96,13 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
 - `.richtext` now uses spacing/border tokens; BackLink is medium weight; unused import removed.
 - Creative-projects "Curating" empty state already used the same EmptyState component as Gallery, so no change.
 - Note: frame dates show the Buddhist year (2569) while the render follows the site-settings calendar (Gregorian by default).
+
+## T-031 · Admin polish (2026-12-14) — status: review
+- Title (and publication authors) need text in ONE language only: custom `validate` (`validateInAnyLocale`), `localized` unchanged, bilingual message; push dropped the NOT NULL silently (no prompt). Admin lists show the other-language title greyed with an `[EN]/[TH]` tag (custom `AdminTitleCell`; Payload's list view never falls back). Frontend types: titles are now optional → `?? ''`.
+- Year range message rewritten (EN/TH). Admin sidebar order fixed by `AdminNav` (wraps `DefaultNav`, re-sorts groups: CV · Pages · Library · Admin).
+- Media: `beforeDelete` hook blocks deleting a file used by Profile (portrait, CV), Gallery, HopefullyHope, Site Settings (sharing image), Activities (photos, SEO image), Publications (PDF); published AND draft versions are checked; names the places in the admin language. Seed `--reset` bypasses it with a context flag.
+- Ghost drafts: Payload creates the autosave draft when "Create new" opens (confirmed, URL becomes `/…/ID`); lists now hide documents that were never published and have no title in either language (`baseListFilter: hideUntitledDrafts`). They are not deleted.
+- Publish buttons: Payload i18n overrides ("Publish English version only" / "Publish both languages"; Thai "เผยแพร่เฉพาะฉบับ …" / "เผยแพร่ทั้งสองภาษา", also fixes "สถานที่/ตำแหน่งที่ตั้ง") + a help paragraph on the dashboard.
+- Duplicate required messages: NOT reproducible on :3100 (publications, entries, activities incl. array rows, gallery; EN+TH admin) — one bubble per field; the toast lists field names only. No change made.
+- `dateText` years +543 in the Thai view with the Buddhist calendar (`convertYearsInText`, 1900–2100 only); unit tests added.
+- Tests: `tests/int/adminPolish.int.spec.ts`, `mediaInUse.int.spec.ts`, extended `itemFormat.int.spec.ts`.

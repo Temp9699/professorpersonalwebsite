@@ -5,7 +5,7 @@ export type Calendar = 'buddhist' | 'gregorian'
 
 /** The professor works in Thailand; format in Bangkok time so server (UTC) and browser agree. */
 const TIME_ZONE = 'Asia/Bangkok'
-const BUDDHIST_ERA_OFFSET = 543
+export const BUDDHIST_ERA_OFFSET = 543
 
 const intlLocale = (locale: Locale, calendar: Calendar): string => {
   if (locale === 'en') return 'en-GB'

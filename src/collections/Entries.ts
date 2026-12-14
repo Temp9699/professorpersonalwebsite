@@ -2,10 +2,10 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
-import { MIN_YEAR, maxYear, validateEndYear, validateUrl } from '@/fields/validate'
+import { MIN_YEAR, maxYear, validateEndYear, validateTitleInAnyLocale, validateUrl } from '@/fields/validate'
 import { pageOfSection, revalidateCollection, sectionPagePaths } from '@/hooks/revalidate'
 import type { Entry } from '@/payload-types'
-import { adminGroups, draftVersions } from '@/utilities/admin'
+import { adminGroups, draftVersions, hideUntitledDrafts } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
 import { entryPageKeys, pagePath } from '@/utilities/pages'
 
@@ -29,6 +29,7 @@ export const Entries: CollectionConfig<'entries'> = {
   admin: {
     group: adminGroups.cv,
     useAsTitle: 'title',
+    baseListFilter: hideUntitledDrafts,
     defaultColumns: ['title', 'section', 'startYear', '_status'],
     description: {
       en: 'One line of your CV: a degree, a position, a research interest, a project, a consultancy, a book, a translation or an award. Choose its section to decide which page it appears on.',
@@ -58,13 +59,14 @@ export const Entries: CollectionConfig<'entries'> = {
     {
       name: 'title',
       type: 'text',
-      required: true,
+      validate: validateTitleInAnyLocale('entries'),
       localized: true,
       label: { en: 'Title', th: 'ชื่อรายการ' },
       admin: {
+        components: { Cell: '@/components/AdminTitleCell' },
         description: {
-          en: 'The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there.',
-          th: 'ข้อความหลักของรายการ เช่น "Ph.D. in Social Development" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้แทน',
+          en: 'The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).',
+          th: 'ข้อความหลักของรายการ เช่น "Ph.D. in Social Development" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
         },
       },
     },
@@ -131,8 +133,8 @@ export const Entries: CollectionConfig<'entries'> = {
       label: { en: 'Date text (optional)', th: 'ข้อความวันที่ (ไม่บังคับ)' },
       admin: {
         description: {
-          en: 'Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website.',
-          th: 'ใช้เฉพาะกรณีวันที่ไม่ปกติ เช่น "2010 และ 2011" หากกรอกไว้ เว็บไซต์จะแสดงข้อความนี้แทนปีด้านบน',
+          en: 'Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website. Write years in A.D.; the Thai site converts them to B.E. when the Buddhist calendar is on.',
+          th: 'ใช้เฉพาะกรณีวันที่ไม่ปกติ เช่น "2010 และ 2011" หากกรอกไว้ เว็บไซต์จะแสดงข้อความนี้แทนปีด้านบน ให้เขียนปีเป็น ค.ศ. ฉบับภาษาไทยจะแปลงเป็น พ.ศ. ให้เมื่อเปิดใช้ปฏิทินพุทธ',
         },
       },
     },

@@ -20,6 +20,22 @@ const en = ctx('en', 'gregorian')
 const thG = ctx('th', 'gregorian')
 const thB = ctx('th', 'buddhist')
 
+describe('entryDateLine dateText years', () => {
+  it('adds 543 in the Thai view with the Buddhist calendar', () => {
+    expect(entryDateLine({ dateText: '2019–2021' }, thB)).toBe('2562–2564')
+    expect(entryDateLine({ dateText: '2010 และ 2011' }, thB)).toBe('2553 และ 2554')
+    expect(entryDateLine({ dateText: 'Jan 1999 – Dec 2100' }, thB)).toBe('Jan 2542 – Dec 2643')
+  })
+  it('leaves other text and other views alone', () => {
+    expect(entryDateLine({ dateText: '2019–2021' }, thG)).toBe('2019–2021')
+    expect(entryDateLine({ dateText: '2019–2021' }, en)).toBe('2019–2021')
+    expect(entryDateLine({ dateText: '2562 · 20 hours · 081-123-4567 · 12019' }, thB)).toBe(
+      '2562 · 20 hours · 081-123-4567 · 12019',
+    )
+    expect(entryDateLine({ dateText: '1899 and 2101' }, thB)).toBe('1899 and 2101')
+  })
+})
+
 describe('entryDateLine', () => {
   it('prefers free text', () => {
     expect(entryDateLine({ dateText: '2025–2027', startYear: 2020 }, en)).toBe('2025–2027')

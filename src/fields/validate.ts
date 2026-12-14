@@ -1,4 +1,5 @@
 import type {
+  CollectionSlug,
   FieldHook,
   NumberFieldSingleValidation,
   PayloadRequest,
@@ -28,8 +29,8 @@ export const validateEndYear: NumberFieldSingleValidation = (value, args) => {
   if (typeof value === 'number' && typeof start === 'number' && value < start) {
     return say(
       args.req,
-      'The end year cannot be earlier than the start year.',
-      'ปีที่สิ้นสุดต้องไม่ก่อนปีที่เริ่มต้น',
+      'The end year is earlier than the start year. Please check both years — the end year should be the same as or later than the start year.',
+      'ปีที่สิ้นสุดอยู่ก่อนปีที่เริ่มต้น กรุณาตรวจสอบปีทั้งสองช่อง ปีที่สิ้นสุดต้องเป็นปีเดียวกับหรือหลังปีที่เริ่มต้น',
     )
   }
   return true
@@ -92,3 +93,48 @@ export const validateContactUrl: TextFieldSingleValidation = (value, args) => {
         'ลิงก์ต้องขึ้นต้นด้วย https:// หรือ mailto: (อีเมล) หรือ tel: (โทรศัพท์)',
       )
 }
+
+const hasText = (value: unknown): boolean => typeof value === 'string' && value.trim() !== ''
+
+/**
+ * A localized text field that must exist in at least ONE language (ADR-025). A plain
+ * `required: true` on a localized field also blocks saving in a language where it is empty, so an
+ * English-only item could not be published from the Thai tab. Order: the incoming value, then the
+ * other language already stored on the document. The field stays `localized`.
+ */
+export const validateInAnyLocale =
+  (
+    collection: CollectionSlug,
+    field: string,
+    what: { en: string; th: string },
+  ): TextFieldSingleValidation =>
+  async (value, args) => {
+    const base = text(value, args)
+    if (base !== true) return base
+    if (hasText(value)) return true
+    const { id, req } = args
+    if (id !== undefined && id !== null && req?.payload) {
+      try {
+        const stored = (await req.payload.findByID({
+          collection,
+          id,
+          locale: 'all',
+          depth: 0,
+          draft: true,
+          req,
+        })) as unknown as Record<string, unknown>
+        const all = stored?.[field]
+        if (all && typeof all === 'object' && Object.values(all).some(hasText)) return true
+      } catch {
+        // Not found (e.g. being created): fall through to the message below.
+      }
+    }
+    return say(
+      args.req,
+      `Please enter ${what.en} in Thai or English (one language is enough).`,
+      `กรุณากรอก${what.th}เป็นภาษาไทยหรือภาษาอังกฤษ (อย่างใดอย่างหนึ่งก็เพียงพอ)`,
+    )
+  }
+
+export const validateTitleInAnyLocale = (collection: CollectionSlug) =>
+  validateInAnyLocale(collection, 'title', { en: 'a title', th: 'ชื่อ' })
