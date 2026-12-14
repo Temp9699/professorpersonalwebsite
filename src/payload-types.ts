@@ -428,11 +428,17 @@ export interface Activity {
       }[]
     | null;
   meta?: {
+    /**
+     * The title shown in Google. "Auto-generate" copies the activity title.
+     */
     title?: string | null;
     /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     * The picture shown when the page is shared. Landscape works best.
      */
     image?: (number | null) | Media;
+    /**
+     * One or two sentences shown under the title in Google.
+     */
     description?: string | null;
   };
   /**

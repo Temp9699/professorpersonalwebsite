@@ -1,4 +1,11 @@
-import type { CollectionConfig, DefaultValue, PayloadRequest } from 'payload'
+import type {
+  CollectionConfig,
+  DefaultValue,
+  PayloadRequest,
+  TextareaField,
+  TextField,
+  UploadField,
+} from 'payload'
 
 import {
   MetaDescriptionField,
@@ -33,6 +40,12 @@ const firstConsultancySection = (async ({ req }: { req: PayloadRequest }) => {
   })
   return docs[0]?.id
 }) as unknown as DefaultValue
+
+/** Adds help text to a plugin field without dropping its custom admin component. */
+const withHelp = <F extends TextField | TextareaField | UploadField>(
+  field: F,
+  description: { en: string; th: string },
+): F => ({ ...field, admin: { ...field.admin, description } })
 
 /** Talks, workshops, keynotes and panels. Each has its own detail page. */
 export const Activities: CollectionConfig<'activities'> = {
@@ -192,9 +205,18 @@ export const Activities: CollectionConfig<'activities'> = {
               descriptionPath: 'meta.description',
               imagePath: 'meta.image',
             }),
-            MetaTitleField({ hasGenerateFn: true }),
-            MetaImageField({ relationTo: 'media' }),
-            MetaDescriptionField({}),
+            withHelp(MetaTitleField({ hasGenerateFn: true }), {
+              en: 'The title shown in Google. "Auto-generate" copies the activity title.',
+              th: 'ชื่อที่แสดงใน Google ปุ่ม "Auto-generate" จะคัดลอกชื่อกิจกรรมมาให้',
+            }),
+            withHelp(MetaImageField({ relationTo: 'media' }), {
+              en: 'The picture shown when the page is shared. Landscape works best.',
+              th: 'รูปที่แสดงเมื่อมีการแชร์หน้านี้ ภาพแนวนอนจะแสดงผลได้ดีที่สุด',
+            }),
+            withHelp(MetaDescriptionField({}), {
+              en: 'One or two sentences shown under the title in Google.',
+              th: 'หนึ่งถึงสองประโยคที่แสดงใต้ชื่อในผลการค้นหาของ Google',
+            }),
             PreviewField({
               hasGenerateFn: true,
               titlePath: 'meta.title',
