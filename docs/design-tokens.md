@@ -14,7 +14,8 @@
 | `--color-fg` | `#33475b` | Body text, nav items |
 | `--color-muted` | `#6b7885` | Meta lines, dates, "Contents" label, affiliation line |
 | `--color-accent` | `#b7cedd` | Active nav item, active language pill, "About Me" button, "Contents" button, portrait frame |
-| `--color-accent-strong` | `#7f9db3` | Active nav left rule, focus ring |
+| `--color-accent-strong` | `#7f9db3` | Active nav left rule (decorative only; ~3:1 on white, not used for focus) |
+| `--color-focus` | `#25394c` (= ink) | Focus ring (2px outline, 2px offset): ~11:1 on white, ~7:1 on `--color-accent` |
 | `--color-border` | `#d9dee3` | Section heading underline, footer rule |
 
 Contrast: `--color-fg` and `--color-ink` on white and on `--color-accent` meet WCAG AA for body text;
@@ -32,7 +33,9 @@ Fonts via `next/font/google` (self-hosted at build time):
 |---|---|---|
 | `font-display` | Tinos, Noto Sans Thai, serif | Noto Sans Thai 300, then Tinos |
 | `font-sans` | Noto Sans, Noto Sans Thai, sans-serif | Noto Sans Thai, Noto Sans |
-| `text-display` (hero name) | 48px / 1.15 / 400 (mobile 34px) | 44px / 1.35 / 300 (mobile 32px) |
+| `text-display` (hero name) | 62px / 1.08 / 400 (mobile 34px / 1.15) | 52px / 1.4 / 300 (mobile 32px / 1.35) |
+| `text-lede` (home intro) | 19px / 1.7, measure 37rem (mobile = body) | 19px / 1.65, measure 32rem (mobile = body) |
+| `--measure-hero-name` | 36rem (mobile none) | 31rem (mobile 18.5rem); caps the hero name width so it wraps like the frame |
 | `text-h1` (page title) | 44px / 1.15 / 400 (mobile 34px) | same font (titles are English) |
 | `text-h2` (section heading) | 26px / 1.25 / 400 serif (mobile 24px) | 24px / 1.4 |
 | `text-item-title` | 17px / 1.45 / 500 sans | 17px / 1.6 / 500 |
@@ -51,6 +54,13 @@ No negative letter-spacing on Thai. Check tone marks are never clipped (line-hei
 | Item spacing | 24px between items; 8px date→title; 4px title→meta |
 | Section heading | 48px above, 12px below, 1px `--color-border` underline |
 | Footer | 40px top margin, 48px × 1px rule, name (600) + email (muted) |
+
+### Portrait sizes
+| Token (Tailwind `w-…`) | Mobile | ≥ 640px | ≥ 1024px |
+|---|---|---|---|
+| `--size-portrait-home` (`w-portrait-home`) | 136px | 200px | 232px |
+| `--size-portrait-about` (`w-portrait-about`) | 130px | 168px | 168px |
+| `--inset-portrait-home` (`mr-portrait-inset-home`) | 0 | 0 | 40px (frame: portrait sits 40px inside the content edge) |
 
 ## Radius, borders, shadows
 | Token | Value |

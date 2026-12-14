@@ -34,5 +34,18 @@
     "skipToContent": "Skip to content",
     "close": "ปิดเมนู",
     "opensInNewTab": "(เปิดในแท็บใหม่)"
+  },
+  "Home": {
+    "selectedWork": "Selected Work",
+    "recentActivity": "Recent Activity",
+    "kind": {
+      "publication": "Publication",
+      "entry": "Project",
+      "activity": "Activity"
+    }
+  },
+  "About": {
+    "biography": "Biography",
+    "contact": "Contact"
   }
 }

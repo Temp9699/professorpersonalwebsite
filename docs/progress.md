@@ -56,3 +56,19 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
   Thai view sans, even for English titles (`html[lang]` variables, not text language).
 - Checked 375/768/1024/1440 in TH and EN with Playwright against the frames; drawer behaviour verified (focus trap, Esc,
   overlay, scroll lock, close on navigation). Minimal Profile + Page Texts data was created in the dev DB via the REST API.
+
+## 2026-12-14 — T-010/T-011 fix round (review Minor items)
+- Anchors are now `id="item-{kind}-{id}"` (kind = entry | publication | activity) via `itemAnchorKey`; selected-work links, docs and tests updated; the T-031 anchor item is removed.
+- Home hero: portrait spans the tagline and button rows on mobile; hero name/lede sized from the frames (TH name 52px, EN 62px, lede 19px) with `--measure-hero-name` / `--measure-lede` tokens; portrait sits 40px inside the content edge on desktop.
+- `NameWords` keeps each name word unbreakable (sidebar and hero). `--color-focus` (ink) replaces accent-strong for focus rings. Portrait widths are tokens (`w-portrait-home`, `w-portrait-about`). About biography uses `type-body`; About portrait raised 16px on desktop.
+- Frame measurement note: the EN hero name measures ~62px in the frame (not 52); it was computed from the ink width of "Kannapa Pongponrat" (521px at 0.986 scale vs 404px at 48px).
+
+## 2026-12-14 — T-010 Home + T-011 About and CV section pages (review)
+- Home (`[locale]/page.tsx`): hero (portrait right; beside the tagline on mobile), Selected Work (label override or
+  "<kind> · <detail>") and Recent Activity columns, each hidden when empty. About (`/about`): title, name, role line,
+  portrait, Biography, Contact. `SectionPage` (`@/components/site`) serves education, experience, research,
+  consultancy, publications, awards (T-012 can reuse it for literature/curating).
+- Pure row formatters in `src/utilities/itemFormat.ts` (tests: `tests/int/itemFormat.int.spec.ts`); page metadata in
+  `src/utilities/pageMetadata.ts`. `ListItem` now treats `mailto:`/`tel:` as plain links (no new tab).
+- Known risk: `id="item-{id}"` uses per-table ids, so an entry and an activity on /consultancy could share an anchor.
+- Screenshots: `.claude/tmp/screenshots/pages/{th,en}-{375,768,1440}-{home,about,education,...}.png`; no horizontal overflow.
