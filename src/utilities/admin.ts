@@ -1,3 +1,5 @@
+import type { Where } from 'payload'
+
 /** Admin sidebar groups (content-model.md → Conventions). */
 export const adminGroups = {
   cv: { en: 'CV Content', th: 'เนื้อหาประวัติผลงาน' },
@@ -17,3 +19,17 @@ export const globalDraftVersions = {
   drafts: { autosave: { interval: 100 } },
   max: 50,
 } as const
+
+/**
+ * Hides "ghost" drafts from the admin lists (T-031, ADR-025). Autosave creates a draft the moment
+ * "Create new" opens; if the professor leaves without typing, that empty draft would clutter the
+ * list. A document is listed when it was published, or has a title in at least one language.
+ * (Payload cannot skip the first autosave, and we never delete data automatically.)
+ */
+export const hideUntitledDrafts = (): Where => ({
+  or: [
+    { _status: { equals: 'published' } },
+    { 'title.th': { exists: true } },
+    { 'title.en': { exists: true } },
+  ],
+})

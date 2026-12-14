@@ -76,9 +76,9 @@ describe('seed', () => {
     expect(en.totalDocs).toBeGreaterThanOrEqual(publications.length)
     expect(th.totalDocs).toBeGreaterThanOrEqual(publications.length)
     // A Thai-only title shows in the English view through the fallback.
-    expect(en.docs.some((p) => /[\u0E00-\u0E7F]/.test(p.title))).toBe(true)
+    expect(en.docs.some((p) => /[\u0E00-\u0E7F]/.test(p.title ?? ''))).toBe(true)
     // An English-only title shows in the Thai view.
-    expect(th.docs.some((p) => p.title.startsWith('Rural community revitalization'))).toBe(true)
+    expect(th.docs.some((p) => p.title?.startsWith('Rural community revitalization'))).toBe(true)
   })
 
   it('makes the three Figma activities the newest ones', async () => {

@@ -254,7 +254,8 @@ export const seed = async (payload: Payload, options: SeedOptions = {}): Promise
           ...(priv?.portrait ? [{ filename: { like: path.parse(priv.portrait).name } }] : []),
         ],
       },
-      context,
+      // The reset replaces the portrait on purpose: skip the "file is in use" guard (ADR-025).
+      context: { ...context, skipMediaInUseCheck: true },
     })
   }
 

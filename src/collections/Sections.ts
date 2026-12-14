@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
+import { validateTitleInAnyLocale } from '@/fields/validate'
 import { revalidateCollection, sectionPagePaths } from '@/hooks/revalidate'
 import type { Section } from '@/payload-types'
 import { adminGroups } from '@/utilities/admin'
@@ -39,13 +40,14 @@ export const Sections: CollectionConfig<'sections'> = {
     {
       name: 'title',
       type: 'text',
-      required: true,
+      validate: validateTitleInAnyLocale('sections'),
       localized: true,
       label: { en: 'Heading', th: 'ชื่อหัวข้อ' },
       admin: {
+        components: { Cell: '@/components/AdminTitleCell' },
         description: {
-          en: 'Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading.',
-          th: 'แสดงเหนือกลุ่มรายการ เช่น "Degrees" ตามแบบของเว็บไซต์ หัวข้อใช้ภาษาอังกฤษทั้งสองภาษา ให้คัดลอกหัวข้อภาษาอังกฤษมาใส่ในฉบับภาษาไทย เว้นแต่ต้องการใช้หัวข้อภาษาไทย',
+          en: 'Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading. Required in Thai or English (one is enough).',
+          th: 'แสดงเหนือกลุ่มรายการ เช่น "Degrees" ตามแบบของเว็บไซต์ หัวข้อใช้ภาษาอังกฤษทั้งสองภาษา ให้คัดลอกหัวข้อภาษาอังกฤษมาใส่ในฉบับภาษาไทย เว้นแต่ต้องการใช้หัวข้อภาษาไทย ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
         },
       },
     },

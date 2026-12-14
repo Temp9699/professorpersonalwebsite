@@ -1,4 +1,4 @@
-import { formatDate, formatYear, type Calendar } from '@/i18n/format'
+import { BUDDHIST_ERA_OFFSET, formatDate, formatYear, type Calendar } from '@/i18n/format'
 import type { Locale } from '@/i18n/locales'
 import type { Activity, Entry, Publication } from '@/payload-types'
 import type { SectionItem } from '@/utilities/getSectionsWithItems'
@@ -18,13 +18,24 @@ export type FormatContext = {
   since: (year: string) => string
 }
 
+/**
+ * Free-text dates ("2019–2021", "2010 and 2011") follow the Thai-calendar setting too: in the Thai
+ * view with the Buddhist calendar, every standalone 4-digit year from 1900 to 2100 gets +543. Other
+ * numbers (phone numbers, "20 hours", already-Buddhist years like 2562) are left alone.
+ */
+const YEAR_IN_TEXT = /(?<!\d)(19\d{2}|20\d{2}|2100)(?!\d)/g
+export const convertYearsInText = (text: string, locale: Locale, calendar: Calendar): string =>
+  locale === 'th' && calendar === 'buddhist'
+    ? text.replace(YEAR_IN_TEXT, (year) => String(Number(year) + BUDDHIST_ERA_OFFSET))
+    : text
+
 /** dateText ‖ "Since {year}" (ongoing) ‖ "{start}–{end}" ‖ "{start}" ‖ "{end}". */
 export const entryDateLine = (
   entry: Pick<Entry, 'dateText' | 'startYear' | 'endYear' | 'ongoing'>,
   { locale, calendar, since }: FormatContext,
 ): string => {
   const text = entry.dateText?.trim()
-  if (text) return text
+  if (text) return convertYearsInText(text, locale, calendar)
   const start = formatYear(entry.startYear, locale, calendar)
   const end = formatYear(entry.endYear, locale, calendar)
   if (entry.ongoing && start) return since(start)
@@ -76,7 +87,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
     case 'entry':
       return {
         id: itemAnchorKey(item.kind, item.doc.id),
-        title: item.doc.title,
+        title: item.doc.title ?? '',
         dateLine: entryDateLine(item.doc, ctx) || null,
         meta: item.doc.details || null,
         href: item.doc.link?.trim() || null,
@@ -84,7 +95,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
     case 'publication':
       return {
         id: itemAnchorKey(item.kind, item.doc.id),
-        title: item.doc.title,
+        title: item.doc.title ?? '',
         dateLine: publicationDateLine(item.doc, ctx) || null,
         meta: publicationMeta(item.doc) || null,
         href: publicationHref(item.doc),
@@ -92,7 +103,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
     case 'activity':
       return {
         id: itemAnchorKey(item.kind, item.doc.id),
-        title: item.doc.title,
+        title: item.doc.title ?? '',
         dateLine: activityDateLine(item.doc, ctx) || null,
         meta: item.doc.summary || null,
         href: activityPath(item.doc.slug),

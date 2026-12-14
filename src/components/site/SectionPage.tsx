@@ -46,7 +46,7 @@ export async function SectionPage({
         <div className="max-w-content">
           {groups.map(({ section, items }) => (
             <section aria-labelledby={`section-${section.id}`} key={section.id}>
-              <SectionHeading id={`section-${section.id}`}>{section.title}</SectionHeading>
+              <SectionHeading id={`section-${section.id}`}>{section.title ?? ''}</SectionHeading>
               <ItemList>
                 {items.map((item) => {
                   const view = sectionItemView(item, ctx)

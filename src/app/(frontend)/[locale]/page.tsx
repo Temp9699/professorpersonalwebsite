@@ -107,7 +107,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
                     href={item.href}
                     key={`${item.kind}-${item.doc.id}`}
                     meta={selectedWorkMeta(item, kindLabels)}
-                    title={item.doc.title}
+                    title={item.doc.title ?? ""}
                   />
                 ))}
               </ItemList>
@@ -123,7 +123,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
                     href={activityPath(activity.slug)}
                     key={activity.id}
                     meta={activity.summary}
-                    title={activity.title}
+                    title={activity.title ?? ""}
                   />
                 ))}
               </ItemList>

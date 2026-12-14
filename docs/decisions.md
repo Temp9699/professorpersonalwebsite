@@ -214,3 +214,29 @@ The portrait is reused through the Profile's current portrait (an on-disk name c
 run). Extra CV items were added to the fixed section list rather than inventing new sections: advisory roles and committee
 work live under Consultancy → "Consultancy", older research projects under Research → "Selected Projects".
 
+
+**ADR-025 · Title in one language, media-in-use guard, ghost drafts (T-031)** — (1) `required: true` on a localized
+field also blocks saving in a locale where it is empty, so an English-only item could not be published from the Thai
+tab. `title` of entries/publications/activities/sections and publication `authors` now use `validateInAnyLocale`: it
+passes when the incoming value, or the other language already stored (`findByID` with `locale: 'all'`, `draft: true`), has
+text. `localized` is unchanged; the NOT NULL constraint was dropped by Payload's push without a prompt. Admin lists use a
+custom `AdminTitleCell` because Payload's list view hard-codes `fallbackLocale: false` (it would show `<No Title>`).
+The ADR-024 seed workaround (storing the same title in both locales) can now be dropped, but seed data was not touched in
+this task. Other required localized fields (Profile `name`, Media `alt`) still need both languages — decide separately.
+(2) Media `beforeDelete` (`src/hooks/mediaInUse.ts`) blocks deleting a file referenced by any upload field (explicit
+list `MEDIA_REFERENCE_SOURCES`; add new upload fields there). Published and draft versions are checked; rich text has no
+upload feature. The seed reset passes `context.skipMediaInUseCheck`. (3) "Create new" with autosave creates a draft
+immediately and Payload has no option to prevent it; lists hide never-published documents without a title in either
+language via `baseListFilter` (`hideUntitledDrafts`) instead of deleting data. (4) The sidebar is ordered by a thin
+`AdminNav` that re-sorts Payload's own groups (Payload lists collection groups before global-only groups). (5) Payload's
+Thai "locale" wording and the publish buttons are overridden through `i18n.translations`.
+
+**ADR-025 addendum (T-031 fix round)** — (a) The media-in-use check counts the published pass only for documents whose
+`_status` is `published` (a never-published document's main row is stale, its draft lives in the versions table); the
+latest draft is always checked. (b) Media `alt` also needs text in one language only (`validateInAnyLocale`). Profile
+`name` stays required in both. (c) `context.skipMediaInUseCheck` is set only by server code (seed): Payload builds the
+REST request with `context: {}` and ignores a `context` query parameter (verified: a REST delete with the parameter is still
+blocked). (d) Sections have no drafts, so they have no `baseListFilter`. (e) Known Payload behaviour, not changed:
+publishing one language writes a "snapshot" version with `_status: draft` and `publishedLocale`, so the admin list shows
+"Draft (has a published version)" / "Changed" for an item published per language (also in the other language's list),
+while the document's API `_status` and the public site are published.

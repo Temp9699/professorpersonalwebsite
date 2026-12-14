@@ -18,9 +18,10 @@ import {
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { asciiSlugField } from '@/fields/slug'
+import { validateTitleInAnyLocale } from '@/fields/validate'
 import { revalidateCollection } from '@/hooks/revalidate'
 import type { Activity } from '@/payload-types'
-import { adminGroups, draftVersions } from '@/utilities/admin'
+import { adminGroups, draftVersions, hideUntitledDrafts } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
 import { activityPath, pagePath } from '@/utilities/pages'
 
@@ -64,6 +65,7 @@ export const Activities: CollectionConfig<'activities'> = {
   admin: {
     group: adminGroups.cv,
     useAsTitle: 'title',
+    baseListFilter: hideUntitledDrafts,
     defaultColumns: ['title', 'date', '_status'],
     description: {
       en: 'Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".',
@@ -83,13 +85,14 @@ export const Activities: CollectionConfig<'activities'> = {
             {
               name: 'title',
               type: 'text',
-              required: true,
+              validate: validateTitleInAnyLocale('activities'),
               localized: true,
               label: { en: 'Title', th: 'ชื่อกิจกรรม' },
               admin: {
+                components: { Cell: '@/components/AdminTitleCell' },
                 description: {
-                  en: 'e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there.',
-                  th: 'เช่น "Safe City Innovator" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน',
+                  en: 'e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).',
+                  th: 'เช่น "Safe City Innovator" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
                 },
               },
             },

@@ -103,7 +103,7 @@ owner: `agent` (default) | `human`
 - acceptance: `/activities/[slug]` (date, title, subtitle, rich text body, images, Back to Home, fallback note — ADR-016, `generateStaticParams` for both locales, 404 for unknown/draft); Gallery grid with captions/credits + lightbox-free accessible layout + empty state; HopefullyHope rich text + empty state; localized 404
 
 ### T-031 · Admin polish (QA follow-ups) — depends: T-013
-- status: todo · model: sonnet · ui: none
+- status: review · model: sonnet · ui: none
 - acceptance: an item can be saved/published in one language without typing a title in the other (title required in at least one locale — custom validate, no `localized` change); friendly bilingual message for an invalid year range; admin nav groups ordered as in content-model.md; media in use cannot be deleted silently (warn or block); opening "Create new" and leaving does not leave empty drafts visible as clutter; clearer labels/descriptions for "Publish in ไทย" vs "Publish all locales"; no duplicate required-field messages; `dateText` years follow the Thai-calendar setting in the Thai view
 
 ## Phase 4 — Quality

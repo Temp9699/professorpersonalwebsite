@@ -28,6 +28,7 @@ export default buildConfig({
   admin: {
     components: {
       beforeDashboard: ['@/components/AdminWelcome'],
+      Nav: '@/components/AdminNav',
     },
     importMap: {
       baseDir: path.resolve(dirname),
