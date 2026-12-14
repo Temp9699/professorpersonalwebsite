@@ -151,7 +151,7 @@ bypasses access control by default and would return never-published drafts), `Li
 `formatDate`/`formatYear` (Bangkok time zone; calendar only affects Thai), `localizePath`,
 `generatePreviewPath({ locale, path })` (replaces the template helper; Pages/Posts updated to compile),
 `revalidateLocalized(path, type)` (paths, not tags: data comes from the Local API, not `fetch`). Admin UI
-languages come from `payload/i18n/{en,th}` (no extra package); admin fallback language English.
+languages come from `payload/i18n/{th,en}` (no extra package); Thai is the admin fallback language.
 `LivePreviewListener` is mounted in the locale layout whenever draft mode is on → pages never wire live
 preview themselves; `generateStaticParams` in the layout pre-renders both locales.
 Known issue: a 404 from `notFound()` returns status 404 and the localized not-found UI renders in the
@@ -240,3 +240,11 @@ blocked). (d) Sections have no drafts, so they have no `baseListFilter`. (e) Kno
 publishing one language writes a "snapshot" version with `_status: draft` and `publishedLocale`, so the admin list shows
 "Draft (has a published version)" / "Changed" for an item published per language (also in the other language's list),
 while the document's API `_status` and the public site are published.
+
+**ADR-026 · Individual detail pages for publications and creative entries** — The professor requested
+individual pages for every Academic Publication, Literature entry and Curating entry. Use stable numeric IDs in
+paths (`/publications/[id]`, `/creative-projects/literature/[id]`,
+`/creative-projects/curating/[id]`), validate the entry's section page before rendering, and generate static
+params for published records. These pages currently show the title and "Content coming soon"; their
+`generateMetadata` still uses the CMS title/details. Selected Work points to these detail paths for publications,
+Selected Projects, Literature and Curating; entries on pages without detail routes keep their list anchors.

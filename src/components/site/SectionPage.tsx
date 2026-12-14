@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import { BackLink } from '@/components/site/BackLink'
 import { ItemList, ListItem } from '@/components/site/ItemList'
 import { EmptyState } from '@/components/site/EmptyState'
 import { PageHeader } from '@/components/site/PageHeader'
@@ -9,7 +10,14 @@ import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
 import { sectionItemView } from '@/utilities/itemFormat'
 import { getPageTexts } from '@/utilities/pageMetadata'
-import type { SectionPageKey, TextPageKey } from '@/utilities/pages'
+import {
+  creativeProjectEntryPath,
+  publicationPath,
+  researchProjectPath,
+  researchProjectSectionSortOrder,
+  type SectionPageKey,
+  type TextPageKey,
+} from '@/utilities/pages'
 
 /**
  * Generic CV page: title + intro (Page Texts), then each non-empty section with its items.
@@ -20,10 +28,12 @@ export async function SectionPage({
   pageKey,
   locale,
   draft,
+  backHref,
 }: {
   pageKey: SectionPageKey & TextPageKey
   locale: Locale
   draft: boolean
+  backHref?: string
 }) {
   const [texts, groups, settings, t] = await Promise.all([
     getPageTexts(pageKey, locale, draft),
@@ -50,10 +60,21 @@ export async function SectionPage({
               <ItemList>
                 {items.map((item) => {
                   const view = sectionItemView(item, ctx)
+                  const href =
+                    pageKey === 'publications' && item.kind === 'publication'
+                      ? publicationPath(item.doc.id)
+                      : pageKey === 'research' &&
+                          section.sortOrder === researchProjectSectionSortOrder &&
+                          item.kind === 'entry'
+                        ? researchProjectPath(item.doc.id)
+                        : (pageKey === 'literature' || pageKey === 'curating') &&
+                            item.kind === 'entry'
+                          ? creativeProjectEntryPath(pageKey, item.doc.id)
+                          : view.href
                   return (
                     <ListItem
                       dateLine={view.dateLine}
-                      href={view.href}
+                      href={href}
                       id={view.id}
                       key={`${item.kind}-${view.id}`}
                       meta={view.meta}
@@ -66,6 +87,7 @@ export async function SectionPage({
           ))}
         </div>
       )}
+      {backHref && <BackLink className="mt-10" href={backHref} label={t('back')} />}
     </>
   )
 }

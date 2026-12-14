@@ -3,8 +3,16 @@ import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/utilities/ui'
 
-/** "← Back to Home" (label: `Common.backToHome`). `href` is a path without locale. */
-export function BackLink({ href = '/', className }: { href?: string; className?: string }) {
+/** A locale-aware back link. `href` is a path without locale. */
+export function BackLink({
+  href = '/',
+  label,
+  className,
+}: {
+  href?: string
+  label?: string
+  className?: string
+}) {
   const t = useTranslations('Common')
   return (
     <Link
@@ -12,7 +20,7 @@ export function BackLink({ href = '/', className }: { href?: string; className?:
       href={href}
     >
       <span aria-hidden="true">←</span>
-      {t('backToHome')}
+      {label ?? t('backToHome')}
     </Link>
   )
 }

@@ -11,7 +11,8 @@
 - The site is a **CV-style academic site**: a sticky left "Contents" sidebar (drawer on mobile), one page per CV
   area, and every list item has the same shape: *date line → title → meta line → optional arrow link*.
 - Lists are grouped under **section headings** (e.g. Education → "Degrees", "Professional Development").
-- **Activities** ("Recent Activity", "Lectures & Workshops") are the only items with their own detail page.
+- **Activities** ("Recent Activity", "Lectures & Workshops"), **publications**, **Selected Projects**,
+  **Literature**, and **Curating** entries have their own detail pages.
 - Handoff note: *"Use English for navigation, page titles and section headings. In the Thai view, keep each
   work in its source language and show Thai body copy where available. In the English view, use the
   translated copy."* → titles/headings are still **localized fields**, but the Thai values default to the
@@ -42,16 +43,19 @@
 | `research` | `/research` | Sections of **entries** (Research Interests, Selected Projects) |
 | `consultancy` | `/consultancy` | Sections of **activities** (Lectures & Workshops) and **entries** (Consultancy) |
 | `publications` | `/publications` | Sections of **publications** (Journal Articles, Books & Chapters) |
+| — | `/publications/[id]` | Publication detail (content coming soon) |
 | `creative-projects` | `/creative-projects` | Overview: intro + the Literature and Curating sections (preview + links) |
 | `literature` | `/creative-projects/literature` | Sections of **entries** (Original Writing, Translations) |
-| `curating` | `/creative-projects/curating` | Sections of **entries** (empty at launch → empty state) |
-| `awards` | `/awards` | Sections of **entries** (Research, Literature) |
+| — | `/creative-projects/literature/[id]` | Literature entry detail (content coming soon) |
+| `curating` | `/creative-projects/curating` | Sections of **entries** (sample curating entries) |
+| — | `/creative-projects/curating/[id]` | Curating entry detail (content coming soon) |
+| `awards` | `/awards` | Sections of **entries** (Research, Awarded Literature) |
 | `gallery` | `/gallery` | Gallery global |
 | `hopefullyhope` | `/hopefullyhope` | HopefullyHope global |
 | — | `/activities/[slug]` | Activity detail (sidebar highlights `consultancy`) |
 
 Sidebar order: Home · About Me · Education · Academic Experience · Research & Projects · Consultancy & Public
-Lectures · Academic Publications · **Creative Projects** (sub-items: Literature, Curating) · Awards & Honors ·
+Lectures · Academic Publications · **Creative Projects** · Awards & Honors ·
 Gallery · HopefullyHope Project.
 
 ## Collections
@@ -174,8 +178,10 @@ default gregorian).
   the "Content coming soon" empty state.
 - Item date line: entries → `dateText` ‖ "Since {startYear}" (ongoing) ‖ "{startYear}–{endYear}" ‖
   "{startYear}"; publications → year; activities → `formatDate(date)` ("4 Aug 2026" / "4 ส.ค. 2026").
-- Arrow link: entries/publications → their `link` / DOI / url (external, new tab); activities → detail page.
-- Selected Work links: activities → detail; publications/entries → `/{page}#item-{kind}-{id}` (kind = entry | publication | activity) anchor on their page.
+- Arrow link: publications, Selected Projects, Literature and Curating entries → their own detail page;
+  other entries → their `link` (external, new tab); activities → detail page.
+- Selected Work links: activities, publications, Selected Projects, Literature and Curating entries → detail
+  pages; other entries keep the list anchor.
 - Fallback: every query passes `locale` + the opposite `fallbackLocale`. Fallback text gets the `lang` of its
   source language. A small "Available in Thai only" note shows **only on the activity detail page** when the
   body is fallback content (ADR-016). List items never show badges (the design keeps works in their source

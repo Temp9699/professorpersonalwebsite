@@ -35,6 +35,9 @@ import {
 type Loc = 'en' | 'th'
 const other = (l: Loc): Loc => (l === 'en' ? 'th' : 'en')
 const context = { disableRevalidate: true }
+const legacySectionTitles: Record<string, string> = {
+  'awards:Awarded Literature': 'Literature',
+}
 
 type PrivateContact = { label: Required<Bi>; value: string; url?: string }
 export type PrivateData = {
@@ -293,6 +296,38 @@ export const seed = async (payload: Payload, options: SeedOptions = {}): Promise
   /* ----------------------------------------------------------- sections */
   const sectionIds = new Map<string, number>()
   for (const s of sections) {
+    const key = sectionKey(s.page, s.title)
+    const legacyTitle = legacySectionTitles[key]
+    if (legacyTitle) {
+      const old = await payload.find({
+        collection: 'sections',
+        where: {
+          and: [{ page: { equals: s.page } }, { title: { equals: legacyTitle } }],
+        },
+        locale: 'en',
+        fallbackLocale: false,
+        limit: 1,
+        depth: 0,
+        pagination: false,
+      })
+      const oldSection = old.docs[0]
+      if (oldSection) {
+        await payload.update({
+          collection: 'sections',
+          id: oldSection.id,
+          locale: 'en',
+          data: { title: s.title },
+          context,
+        })
+        await payload.update({
+          collection: 'sections',
+          id: oldSection.id,
+          locale: 'th',
+          data: { title: s.title },
+          context,
+        })
+      }
+    }
     const { id } = await upsert(payload, 'sections', {
       where: { and: [{ page: { equals: s.page } }, { title: { equals: s.title } }] },
       matchLocale: 'en',
@@ -301,7 +336,7 @@ export const seed = async (payload: Payload, options: SeedOptions = {}): Promise
       localized: { en: { title: s.title }, th: { title: s.title } },
       drafts: false,
     })
-    sectionIds.set(sectionKey(s.page, s.title), id)
+    sectionIds.set(key, id)
   }
   const sectionId = (key: string) => {
     const id = sectionIds.get(key)

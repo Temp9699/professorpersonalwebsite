@@ -10,5 +10,12 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
   const { isEnabled: draft } = await draftMode()
-  return <SectionPage draft={draft} locale={locale} pageKey="curating" />
+  return (
+    <SectionPage
+      backHref="/creative-projects"
+      draft={draft}
+      locale={locale}
+      pageKey="curating"
+    />
+  )
 }
