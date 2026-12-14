@@ -20,3 +20,15 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude Code
+.claude/tmp/*
+!.claude/tmp/.gitkeep
+.claude/settings.local.json
+CLAUDE.local.md
+# Figma snapshot (ADR-013) — raw API data stays local
+design/figma/file.json
+design/figma/images.cache.json
+
+# CV import data (ADR-014) — public repo, keep out of git
+content-import/
