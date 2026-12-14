@@ -111,3 +111,16 @@ portrait photo are NOT committed (public repo): the seed reads them from the git
 `content-import/private.json` if present (developer fills it locally), otherwise uses
 placeholders the professor replaces in the admin. Supersedes the "data file out of git" part
 of ADR-014.
+
+**ADR-018 · Scaffold verified (T-000)** — Versions: Next.js 16.4.6 (Turbopack), Payload 3.96.0
+(+ all `@payloadcms/*` 3.96.0), React / React DOM 19.2.9, Node v26.15.0 locally, Postgres 16
+(Docker, host port 5433). `tsc --noEmit`, `generate:types`, `test:int` (1 test), `build` and
+`dev` (`/` and `/admin` return 200) all work. Lint had 3 errors only in helper scripts
+(`.claude/tmp/*.cjs`, `scripts/figma/crop-export.cjs`: `require()` imports) → these are now
+ignored in `eslint.config.mjs`; `tsconfig.tsbuildinfo` added to `.gitignore`. Remaining lint
+output is warnings only (unused vars in template files/migration/e2e stubs).
+**Request interceptor: Next.js 16 renamed `middleware.ts` to `proxy.ts`** (named export
+`proxy`, Node.js runtime only, no edge; `middleware.ts` is deprecated but still works for the
+edge runtime). The repo has neither file yet → T-001 must create `src/proxy.ts` (not
+`src/middleware.ts`) for the next-intl locale redirect. `npm run dev` refuses to start a
+second dev server for the same directory, so stop an existing one before starting another.

@@ -59,7 +59,7 @@ npm run i18n:check                       # en/th message key parity (added in T-
 src/app/(frontend)/[locale]/   public site routes (all pages under [locale])
 src/app/(frontend)/next/       preview/exit-preview routes from template
 src/app/(payload)/             admin + API — generated, DO NOT EDIT
-src/middleware.ts              locale redirect (proxy.ts in Next.js 16 — verify)
+src/proxy.ts                   locale redirect (Next.js 16 renamed middleware → proxy; ADR-018)
 src/i18n/                      routing config, request config, helpers
 src/i18n/messages/en.json      UI strings (English)
 src/i18n/messages/th.json      UI strings (Thai) — identical keys
