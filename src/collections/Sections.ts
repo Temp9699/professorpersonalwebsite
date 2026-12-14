@@ -5,7 +5,7 @@ import { authenticated } from '@/access/authenticated'
 import { validateTitleInAnyLocale } from '@/fields/validate'
 import { revalidateCollection, sectionPagePaths } from '@/hooks/revalidate'
 import type { Section } from '@/payload-types'
-import { adminGroups, hideUntitledDrafts } from '@/utilities/admin'
+import { adminGroups } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
 import { pageLabels, pagePath, sectionPageKeys, type SectionPageKey } from '@/utilities/pages'
 
@@ -29,7 +29,6 @@ export const Sections: CollectionConfig<'sections'> = {
   admin: {
     group: adminGroups.cv,
     useAsTitle: 'title',
-    baseListFilter: hideUntitledDrafts,
     defaultColumns: ['title', 'page', 'sortOrder'],
     description: {
       en: 'The headings that group items on a page, e.g. "Degrees" on Education. Every entry, publication and activity belongs to one section. A section with no published items is hidden on the website.',

@@ -106,3 +106,7 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
 - Duplicate required messages: NOT reproducible on :3100 (publications, entries, activities incl. array rows, gallery; EN+TH admin) — one bubble per field; the toast lists field names only. No change made.
 - `dateText` years +543 in the Thai view with the Buddhist calendar (`convertYearsInText`, 1900–2100 only); unit tests added.
 - Tests: `tests/int/adminPolish.int.spec.ts`, `mediaInUse.int.spec.ts`, extended `itemFormat.int.spec.ts`.
+
+### T-031 fix round
+- Media delete no longer blocked by a photo removed from a never-published draft (published pass requires `_status: published`); int test added; checked in EN and TH admin. Media `alt` is now one-language-enough. `skipMediaInUseCheck` cannot be set over REST (verified). Sections list loads (its `baseListFilter` removed: no drafts). QA test media id 10 deleted; only the portrait remains.
+- Admin-guide note: after "Publish [language] version only" the list may still say "Draft (has a published version)"/"ร่าง (มีรุ่นที่เผยแพร่แล้ว)"; this is Payload's per-language version snapshot, the page is live (see ADR-025 addendum).

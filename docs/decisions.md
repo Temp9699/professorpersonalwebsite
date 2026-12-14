@@ -230,3 +230,13 @@ immediately and Payload has no option to prevent it; lists hide never-published 
 language via `baseListFilter` (`hideUntitledDrafts`) instead of deleting data. (4) The sidebar is ordered by a thin
 `AdminNav` that re-sorts Payload's own groups (Payload lists collection groups before global-only groups). (5) Payload's
 Thai "locale" wording and the publish buttons are overridden through `i18n.translations`.
+
+**ADR-025 addendum (T-031 fix round)** — (a) The media-in-use check counts the published pass only for documents whose
+`_status` is `published` (a never-published document's main row is stale, its draft lives in the versions table); the
+latest draft is always checked. (b) Media `alt` also needs text in one language only (`validateInAnyLocale`). Profile
+`name` stays required in both. (c) `context.skipMediaInUseCheck` is set only by server code (seed): Payload builds the
+REST request with `context: {}` and ignores a `context` query parameter (verified: a REST delete with the parameter is still
+blocked). (d) Sections have no drafts, so they have no `baseListFilter`. (e) Known Payload behaviour, not changed:
+publishing one language writes a "snapshot" version with `_status: draft` and `publishedLocale`, so the admin list shows
+"Draft (has a published version)" / "Changed" for an item published per language (also in the other language's list),
+while the document's API `_status` and the public site are published.

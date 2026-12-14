@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
+import { validateInAnyLocale } from '@/fields/validate'
 import { blockDeleteWhenInUse } from '@/hooks/mediaInUse'
 import { adminGroups } from '@/utilities/admin'
 
@@ -39,13 +40,16 @@ export const Media: CollectionConfig<'media'> = {
     {
       name: 'alt',
       type: 'text',
-      required: true,
+      validate: validateInAnyLocale('media', 'alt', {
+        en: 'a description of the image',
+        th: 'คำอธิบายภาพ',
+      }),
       localized: true,
       label: { en: 'Image description (alt text)', th: 'คำอธิบายภาพ (alt text)' },
       admin: {
         description: {
-          en: 'Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title.',
-          th: 'อธิบายสิ่งที่อยู่ในภาพหนึ่งประโยค เช่น "กาญจน์นภาบรรยายในเวิร์กช็อปที่กรุงเทพฯ" โปรแกรมอ่านหน้าจอจะอ่านข้อความนี้ให้ผู้พิการทางสายตาฟัง หากเป็นไฟล์ PDF ให้ใส่ชื่อเอกสาร',
+          en: 'Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title. Required in Thai or English (one is enough); the website shows it in the other language if one is empty.',
+          th: 'อธิบายสิ่งที่อยู่ในภาพหนึ่งประโยค เช่น "กาญจน์นภาบรรยายในเวิร์กช็อปที่กรุงเทพฯ" โปรแกรมอ่านหน้าจอจะอ่านข้อความนี้ให้ผู้พิการทางสายตาฟัง หากเป็นไฟล์ PDF ให้ใส่ชื่อเอกสาร ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ) หากเว้นว่างอีกภาษา เว็บไซต์จะแสดงข้อความของอีกภาษาแทน',
         },
       },
     },

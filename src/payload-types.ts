@@ -285,9 +285,9 @@ export interface Publication {
 export interface Media {
   id: number;
   /**
-   * Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title.
+   * Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title. Required in Thai or English (one is enough); the website shows it in the other language if one is empty.
    */
-  alt: string;
+  alt?: string | null;
   /**
    * Shown under the photo, e.g. in the Gallery.
    */

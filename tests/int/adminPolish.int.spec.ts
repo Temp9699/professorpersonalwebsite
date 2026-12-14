@@ -138,4 +138,51 @@ describe('media in use cannot be deleted', () => {
     await expect(payload.delete({ collection: 'media', id: media.id })).resolves.toBeTruthy()
     cleanup.splice(cleanup.findIndex((c) => c.collection === 'media'), 1)
   })
+
+  it('ignores a photo already removed from a never-published draft (stale main row)', async () => {
+    const filePath = path.join(os.tmpdir(), 'zzt031-draft.png')
+    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#707070' } })
+      .png()
+      .toFile(filePath)
+    const media = await payload.create({
+      locale: 'en',
+      collection: 'media',
+      data: { alt: 'T031 draft test image' },
+      context: { disableRevalidate: true },
+      filePath,
+    })
+    cleanup.push({ collection: 'media', id: media.id })
+    const lectures = await payload.create({
+      collection: 'sections',
+      locale: 'en',
+      data: { title: 'T031 Lectures 2', page: 'consultancy', sortOrder: 2 },
+    })
+    cleanup.push({ collection: 'sections', id: lectures.id })
+    const activity = await payload.create({
+      collection: 'activities',
+      locale: 'en',
+      draft: true,
+      data: {
+        title: 'T031 draft activity',
+        slug: 't031-draft-activity',
+        date: '2026-01-01',
+        section: lectures.id,
+        images: [{ image: media.id }],
+      },
+    })
+    cleanup.push({ collection: 'activities', id: activity.id })
+    // The draft uses the file: blocked.
+    await expect(payload.delete({ collection: 'media', id: media.id })).rejects.toThrow(/still used in/)
+    // Autosave removes the photo; a never-published doc only writes the versions table.
+    await payload.update({
+      collection: 'activities',
+      id: activity.id,
+      locale: 'en',
+      draft: true,
+      autosave: true,
+      data: { images: [] },
+    })
+    await expect(payload.delete({ collection: 'media', id: media.id })).resolves.toBeTruthy()
+    cleanup.splice(cleanup.findIndex((c) => c.collection === 'media' && c.id === media.id), 1)
+  })
 })

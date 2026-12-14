@@ -79,6 +79,14 @@ export const usesMedia = (data: unknown, paths: string[], id: number | string): 
   return paths.some((path) => walk(data, path.split('.')))
 }
 
+/**
+ * The published pass (`draft: false`) reads the main row. A never-published document only has its
+ * draft in the versions table, so its main row is stale (it may still list a photo the professor
+ * already removed): count it only when it really is published. The draft pass reads the latest version.
+ */
+const countsAsLive = (doc: unknown, draft: boolean): boolean =>
+  draft || (doc as { _status?: string } | null)?._status === 'published'
+
 /** Names of the places (in the admin language) that use media `id`. */
 export const findMediaUsage = async (
   id: number | string,
@@ -94,7 +102,7 @@ export const findMediaUsage = async (
       const base = { depth: 0, draft, locale: 'all' as const, req, overrideAccess: true }
       if (source.kind === 'global') {
         const doc = await req.payload.findGlobal({ slug: source.slug, ...base })
-        used = usesMedia(doc, source.paths, id)
+        used = countsAsLive(doc, draft) && usesMedia(doc, source.paths, id)
       } else {
         const { docs } = await req.payload.find({
           collection: source.slug,
@@ -102,7 +110,7 @@ export const findMediaUsage = async (
           ...base,
         })
         for (const doc of docs) {
-          if (usesMedia(doc, source.paths, id)) {
+          if (countsAsLive(doc, draft) && usesMedia(doc, source.paths, id)) {
             used = true
             const t = (doc as { title?: unknown }).title
             const values = t && typeof t === 'object' ? Object.values(t) : [t]
