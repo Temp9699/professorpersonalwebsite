@@ -109,7 +109,7 @@ owner: `agent` (default) | `human`
 ## Phase 4 — Quality
 
 ### T-020 · SEO & metadata
-- status: review · depends: T-010–T-013 · model: sonnet · ui: none
+- status: done (merged 2026-12-14) · depends: T-010–T-013 · model: sonnet · ui: none
 - acceptance: per-page metadata from CMS, `alternates.languages` (th, en, x-default → `/`), canonical, OG per locale (th_TH/en_US), sitemap (both locales), robots
 - progress: `src/utilities/seo.ts` (alternates, OG/Twitter builder, image pick) used by Home, text pages, activity detail; `app/sitemap.ts` + `app/robots.ts` replace `next-sitemap` (removed with its config, postbuild script and template OG image); sitemap refreshed by the activity hooks (`revalidatePath("/sitemap.xml")`).
 
