@@ -175,7 +175,7 @@ default gregorian).
 - Item date line: entries → `dateText` ‖ "Since {startYear}" (ongoing) ‖ "{startYear}–{endYear}" ‖
   "{startYear}"; publications → year; activities → `formatDate(date)` ("4 Aug 2026" / "4 ส.ค. 2026").
 - Arrow link: entries/publications → their `link` / DOI / url (external, new tab); activities → detail page.
-- Selected Work links: activities → detail; publications/entries → `/{page}#item-{id}` anchor on their page.
+- Selected Work links: activities → detail; publications/entries → `/{page}#item-{kind}-{id}` (kind = entry | publication | activity) anchor on their page.
 - Fallback: every query passes `locale` + the opposite `fallbackLocale`. Fallback text gets the `lang` of its
   source language. A small "Available in Thai only" note shows **only on the activity detail page** when the
   body is fallback content (ADR-016). List items never show badges (the design keeps works in their source

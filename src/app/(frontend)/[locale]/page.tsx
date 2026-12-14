@@ -2,7 +2,15 @@ import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 
-import { Button, EmptyState, ItemList, ListItem, Portrait, SectionHeading } from '@/components/site'
+import {
+  Button,
+  EmptyState,
+  ItemList,
+  ListItem,
+  NameWords,
+  Portrait,
+  SectionHeading,
+} from '@/components/site'
 import { formatDate } from '@/i18n/format'
 import { isLocale } from '@/i18n/locales'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
@@ -40,8 +48,6 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
     getTranslations('Common'),
   ])
   const recent = await getRecentActivities(locale, draft, home?.recentActivityCount ?? 3)
-  const [firstName, ...restWords] = (profile?.name ?? '').split(' ')
-  const rest = restWords.join(' ')
   const calendar = settings?.thaiCalendar ?? 'gregorian'
   const kindLabels = {
     publication: t('kind.publication'),
@@ -52,36 +58,35 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
   return (
     <>
       {profile ? (
-        <section className="grid grid-cols-[1fr_auto] gap-x-6 lg:grid-cols-[minmax(0,1fr)_232px] lg:gap-x-10">
+        <section className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 lg:gap-x-10">
           <div className="col-span-2 lg:col-span-1 lg:row-start-1">
             {profile.honorific && (
               <p className="type-body" lang={textLang(profile.honorific, locale)}>
                 {profile.honorific}
               </p>
             )}
-            <h1 className="type-display mt-2">
-              {/* The design breaks the name after the first word. */}
-              <span className="block">{firstName}</span>
-              {rest && (
-                <>
-                  {' '}
-                  <span className="block">{rest}</span>
-                </>
-              )}
+            <h1
+              className="type-display measure-hero-name mt-2"
+              lang={textLang(profile.name, locale)}
+            >
+              <NameWords name={profile.name} />
             </h1>
           </div>
-          <div className="mt-6 lg:col-start-1 lg:row-start-2">
-            {profile.tagline && (
-              <p className="type-body max-w-[34rem]" lang={textLang(profile.tagline, locale)}>
-                {profile.tagline}
-              </p>
-            )}
-            <Button arrow className="mt-4" href="/about">
+          {profile.tagline && (
+            <p
+              className="type-lede col-start-1 row-start-2 mt-6 lg:row-start-2"
+              lang={textLang(profile.tagline, locale)}
+            >
+              {profile.tagline}
+            </p>
+          )}
+          <div className="col-start-1 row-start-3 mt-4 self-start">
+            <Button arrow href="/about">
               {tc('aboutMe')}
             </Button>
           </div>
           <Portrait
-            className="mt-6 w-[136px] self-start sm:w-[200px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-7 lg:w-[232px]"
+            className="col-start-2 row-span-2 row-start-2 mt-6 w-portrait-home self-start lg:row-span-3 lg:row-start-1 lg:mt-7 lg:mr-portrait-inset-home"
             image={profile.portrait}
             priority
             sizes="(min-width: 1024px) 232px, 200px"

@@ -92,7 +92,7 @@ owner: `agent` (default) | `human`
 
 ### T-011 · About + CV section pages — depends: T-007, T-006
 - status: review (2026-12-14)
-- acceptance: About (name, role line, portrait, Biography, Contact); one generic SectionPage used by Education, Academic Experience, Research & Projects, Consultancy & Public Lectures, Academic Publications, Awards & Honors; anchors `#item-{id}`; external links open in a new tab with rel; empty states
+- acceptance: About (name, role line, portrait, Biography, Contact); one generic SectionPage used by Education, Academic Experience, Research & Projects, Consultancy & Public Lectures, Academic Publications, Awards & Honors; anchors `#item-{kind}-{id}` (kind = entry|publication|activity); external links open in a new tab with rel; empty states
 
 ### T-012 · Creative Projects, Literature, Curating — depends: T-011
 - acceptance: `/creative-projects` overview (intro + Literature and Curating previews with "View all" links), `/creative-projects/literature` (matches `desktop-th-literature`), `/creative-projects/curating` (same layout, empty state); sidebar sub-items active correctly
@@ -102,7 +102,7 @@ owner: `agent` (default) | `human`
 
 ### T-031 · Admin polish (QA follow-ups) — depends: T-013
 - status: todo · model: sonnet · ui: none
-- acceptance: an item can be saved/published in one language without typing a title in the other (title required in at least one locale — custom validate, no `localized` change); friendly bilingual message for an invalid year range; admin nav groups ordered as in content-model.md; media in use cannot be deleted silently (warn or block); opening "Create new" and leaving does not leave empty drafts visible as clutter; clearer labels/descriptions for "Publish in ไทย" vs "Publish all locales"; no duplicate required-field messages; `dateText` years follow the Thai-calendar setting in the Thai view; anchor ids prefixed by kind (`#entry-12`, `#publication-12`, `#activity-12`) everywhere they are generated and linked, if not already fixed in T-011
+- acceptance: an item can be saved/published in one language without typing a title in the other (title required in at least one locale — custom validate, no `localized` change); friendly bilingual message for an invalid year range; admin nav groups ordered as in content-model.md; media in use cannot be deleted silently (warn or block); opening "Create new" and leaving does not leave empty drafts visible as clutter; clearer labels/descriptions for "Publish in ไทย" vs "Publish all locales"; no duplicate required-field messages; `dateText` years follow the Thai-calendar setting in the Thai view
 
 ## Phase 4 — Quality
 

@@ -9,7 +9,7 @@ import {
   sectionItemView,
   type FormatContext,
 } from '@/utilities/itemFormat'
-import type { Entry } from '@/payload-types'
+import type { Activity, Entry } from '@/payload-types'
 
 const ctx = (locale: 'en' | 'th', calendar: 'gregorian' | 'buddhist'): FormatContext => ({
   locale,
@@ -61,11 +61,13 @@ describe('publications and activities', () => {
   it('sectionItemView builds rows', () => {
     const entry = { id: 3, title: 'T', details: 'D', startYear: 2020, link: null } as Entry
     expect(sectionItemView({ kind: 'entry', doc: entry }, en)).toEqual({
-      id: 3,
+      id: 'entry-3',
       title: 'T',
       dateLine: '2020',
       meta: 'D',
       href: null,
     })
+    const activity = { id: 3, title: 'A', slug: 'a', date: '2026-01-01' } as Activity
+    expect(sectionItemView({ kind: 'activity', doc: activity }, en).id).toBe('activity-3')
   })
 })

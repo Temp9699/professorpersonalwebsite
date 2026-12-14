@@ -56,6 +56,7 @@
   --color-accent: #b7cedd;
   --color-accent-strong: #7f9db3;
   --color-border: #d9dee3;
+  --color-focus: #25394c;
 
   --radius-token: 2px;
   --spacing-sidebar: 260px;
@@ -63,6 +64,9 @@
 }
 
 @theme inline {
+  --spacing-portrait-home: var(--size-portrait-home);
+  --spacing-portrait-about: var(--size-portrait-about);
+  --spacing-portrait-inset-home: var(--inset-portrait-home);
   --font-sans: var(--font-noto-sans), var(--font-noto-sans-thai), sans-serif;
   --font-serif: var(--font-tinos), var(--font-noto-sans-thai), serif;
   --font-thai: var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif;
@@ -76,8 +80,12 @@
   --ff-sans: var(--font-noto-sans), var(--font-noto-sans-thai), sans-serif;
   --ff-display: var(--font-tinos), var(--font-noto-sans-thai), serif;
   --fw-display: 400;
-  --fs-display: 3rem;
-  --lh-display: 1.15;
+  --fs-display: 3.875rem;
+  --lh-display: 1.08;
+  --fs-lede: 1.1875rem;
+  --lh-lede: 1.7;
+  --measure-lede: 37rem;
+  --measure-hero-name: 36rem;
   --fs-h1: 2.75rem;
   --lh-h1: 1.15;
   --fs-h2: 1.625rem;
@@ -98,8 +106,12 @@
   --ff-sans: var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif;
   --ff-display: var(--font-noto-sans-thai), var(--font-tinos), sans-serif;
   --fw-display: 300;
-  --fs-display: 2.75rem;
-  --lh-display: 1.35;
+  --fs-display: 3.25rem;
+  --lh-display: 1.4;
+  --fs-lede: 1.1875rem;
+  --lh-lede: 1.65;
+  --measure-lede: 32rem;
+  --measure-hero-name: 31rem;
   --fs-h1: 2.75rem;
   --lh-h1: 1.35;
   --fs-h2: 1.5rem;
@@ -131,16 +143,55 @@ html[lang='en'] {
   :root,
   :lang(en) {
     --fs-display: 2.125rem;
+    --lh-display: 1.15;
+    --fs-lede: var(--fs-body);
+    --lh-lede: var(--lh-body);
+    --measure-lede: none;
+    --measure-hero-name: none;
     --fs-h1: 2.125rem;
     --fs-h2: 1.5rem;
   }
   :lang(th) {
     --fs-display: 2rem;
+    --lh-display: 1.35;
+    --fs-lede: var(--fs-body);
+    --lh-lede: var(--lh-body);
+    --measure-lede: none;
+    --measure-hero-name: 18.5rem;
     --fs-h1: 2.125rem;
   }
 }
 
+/* Portrait widths (Profile.portrait): home hero and About page; wider from 640px, desktop from 1024px */
+:root {
+  --size-portrait-home: 8.5rem;
+  --size-portrait-about: 8.125rem;
+  --inset-portrait-home: 0px;
+}
+@media (width >= 40rem) {
+  :root {
+    --size-portrait-home: 12.5rem;
+    --size-portrait-about: 10.5rem;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --size-portrait-home: 14.5rem;
+    --size-portrait-about: 10.5rem;
+    --inset-portrait-home: 2.5rem;
+  }
+}
+
 @layer components {
+  .type-lede {
+    font-size: var(--fs-lede);
+    line-height: var(--lh-lede);
+    color: var(--color-fg);
+    max-width: var(--measure-lede);
+  }
+  .measure-hero-name {
+    max-width: var(--measure-hero-name);
+  }
   .type-display {
     font-family: var(--ff-display);
     font-weight: var(--fw-display);
@@ -253,7 +304,7 @@ html[lang='en'] {
   --destructive: oklch(57.7% 0.245 27.325deg);
   --destructive-foreground: oklch(98.5% 0 0deg);
   --input: var(--color-border);
-  --ring: var(--color-accent-strong);
+  --ring: var(--color-focus);
   --radius: 2px;
   --success: oklch(78% 0.08 200deg);
   --warning: oklch(89% 0.1 75deg);
@@ -295,7 +346,7 @@ html[lang='en'] {
   }
   a:focus-visible,
   button:focus-visible {
-    outline: 2px solid var(--color-accent-strong);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }

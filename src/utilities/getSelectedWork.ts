@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import type { Locale } from '@/i18n/locales'
 import { localizedQuery } from '@/i18n/query'
 import type { Activity, Entry, HomePage, Publication } from '@/payload-types'
+import { itemAnchorKey } from '@/utilities/itemFormat'
 import { activityPath, pagePath, type SectionPageKey } from '@/utilities/pages'
 
 type Common = {
@@ -42,22 +43,22 @@ const resolve = (row: Row): SelectedWorkItem | null => {
         doc,
         label,
         page: 'publications',
-        href: `${pagePath('publications')}#item-${doc.id}`,
+        href: `${pagePath('publications')}#item-${itemAnchorKey('publication', doc.id)}`,
       }
     }
     case 'entries': {
       const doc = value as Entry
       if (typeof doc.section !== 'object') return null
       const page = doc.section.page
-      return { kind: 'entry', doc, label, page, href: `${pagePath(page)}#item-${doc.id}` }
+      return { kind: 'entry', doc, label, page, href: `${pagePath(page)}#item-${itemAnchorKey('entry', doc.id)}` }
     }
   }
 }
 
 /**
  * Home → "Selected Work": the ordered items of the Home Page global, resolved to their page and
- * link target (activities → detail page; publications/entries → `/{page}#item-{id}` — list items
- * must render `id="item-{id}"`). Items that are not visible (unpublished, deleted) are skipped.
+ * link target (activities → detail page; publications/entries → `/{page}#item-{kind}-{id}` — list items
+ * render `id="item-{kind}-{id}"`). Items that are not visible (unpublished, deleted) are skipped.
  *
  *   const work = await getSelectedWork(locale, draft)
  *   work.map((item) => <Link href={item.href}>{item.doc.title}</Link>)

@@ -56,8 +56,13 @@ export const publicationHref = (
   return publication.url?.trim() || null
 }
 
+/** Anchor key for a list row. Ids are per-table, so the kind keeps entry 5 and activity 5 apart. */
+export const itemAnchorKey = (kind: 'entry' | 'publication' | 'activity', id: number | string) =>
+  `${kind}-${id}`
+
 export type ItemView = {
-  id: number
+  /** Namespaced anchor key `{kind}-{docId}` → rendered as `id="item-{kind}-{docId}"`. */
+  id: string
   title: string
   dateLine: string | null
   meta: string | null
@@ -70,7 +75,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
   switch (item.kind) {
     case 'entry':
       return {
-        id: item.doc.id,
+        id: itemAnchorKey(item.kind, item.doc.id),
         title: item.doc.title,
         dateLine: entryDateLine(item.doc, ctx) || null,
         meta: item.doc.details || null,
@@ -78,7 +83,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
       }
     case 'publication':
       return {
-        id: item.doc.id,
+        id: itemAnchorKey(item.kind, item.doc.id),
         title: item.doc.title,
         dateLine: publicationDateLine(item.doc, ctx) || null,
         meta: publicationMeta(item.doc) || null,
@@ -86,7 +91,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
       }
     case 'activity':
       return {
-        id: item.doc.id,
+        id: itemAnchorKey(item.kind, item.doc.id),
         title: item.doc.title,
         dateLine: activityDateLine(item.doc, ctx) || null,
         meta: item.doc.summary || null,

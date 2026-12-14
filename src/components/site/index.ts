@@ -1,6 +1,7 @@
 export { BackLink } from './BackLink'
 export { Button } from './Button'
 export { EmptyState } from './EmptyState'
+export { NameWords } from './NameWords'
 export { ItemList, ListItem } from './ItemList'
 export { PageHeader } from './PageHeader'
 export { Portrait } from './Portrait'

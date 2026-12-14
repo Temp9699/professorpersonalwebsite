@@ -44,7 +44,7 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
         )}
       </div>
       <Portrait
-        className="mt-8 w-[130px] sm:w-[168px] lg:col-start-2 lg:row-start-1 lg:mt-0 lg:w-[168px]"
+        className="mt-8 w-portrait-about lg:col-start-2 lg:row-start-1 lg:-mt-4"
         image={profile.portrait}
         priority
         sizes="168px"
@@ -63,7 +63,7 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
                   )}
                   {part.text && (
                     <p
-                      className="type-meta mt-1 whitespace-pre-line break-words"
+                      className="type-body mt-1 whitespace-pre-line break-words"
                       lang={textLang(part.text, locale)}
                     >
                       {part.text}

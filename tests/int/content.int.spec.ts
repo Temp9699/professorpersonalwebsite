@@ -284,13 +284,13 @@ describe('getSelectedWork', () => {
     expect(work.map(({ kind, href, page, label }) => ({ kind, href, page, label }))).toEqual([
       {
         kind: 'publication',
-        href: `/publications#item-${pub.id}`,
+        href: `/publications#item-publication-${pub.id}`,
         page: 'publications',
         label: null,
       },
       {
         kind: 'entry',
-        href: `/creative-projects/literature#item-${e.book.id}`,
+        href: `/creative-projects/literature#item-entry-${e.book.id}`,
         page: 'literature',
         label: 'Literature · Baan Nangsu',
       },

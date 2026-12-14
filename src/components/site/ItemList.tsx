@@ -28,8 +28,8 @@ export function ListItem({
   href,
   className,
 }: {
-  /** Document id → `id="item-{id}"` for anchors. */
-  id?: string | number
+  /** Document id → `id="item-{id}"` for anchors; pass `{kind}-{docId}` (see `itemAnchorId`). */
+  id?: string
   title: string
   dateLine?: string | null
   meta?: string | null
