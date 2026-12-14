@@ -4,13 +4,18 @@ import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
-import { Categories } from './collections/Categories'
+import { Activities } from './collections/Activities'
+import { Entries } from './collections/Entries'
 import { Media } from './collections/Media'
-import { Pages } from './collections/Pages'
-import { Posts } from './collections/Posts'
+import { Publications } from './collections/Publications'
+import { Sections } from './collections/Sections'
 import { Users } from './collections/Users'
-import { Footer } from './Footer/config'
-import { Header } from './Header/config'
+import { Gallery } from './globals/Gallery'
+import { HomePage } from './globals/HomePage'
+import { HopefullyHope } from './globals/HopefullyHope'
+import { PageTexts } from './globals/PageTexts'
+import { Profile } from './globals/Profile'
+import { SiteSettings } from './globals/SiteSettings'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -22,12 +27,7 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeLogin: ['@/components/BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      beforeDashboard: ['@/components/AdminWelcome'],
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -62,10 +62,12 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL,
     },
+    // Integration tests run in their own Postgres schema (ADR-021); the site always uses `public`.
+    ...(process.env.PAYLOAD_DB_SCHEMA ? { schemaName: process.env.PAYLOAD_DB_SCHEMA } : {}),
   }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  collections: [Entries, Publications, Activities, Sections, Media, Users],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Profile, HomePage, PageTexts, Gallery, HopefullyHope, SiteSettings],
   i18n,
   localization,
   plugins,

@@ -1,21 +1,22 @@
 import type { CollectionConfig } from 'payload'
 
-import {
-  FixedToolbarFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { anyone } from '../access/anyone'
-import { authenticated } from '../access/authenticated'
+import { anyone } from '@/access/anyone'
+import { authenticated } from '@/access/authenticated'
+import { adminGroups } from '@/utilities/admin'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export const Media: CollectionConfig = {
+/** Photos and PDF files. Files are public once uploaded (no drafts). */
+export const Media: CollectionConfig<'media'> = {
   slug: 'media',
+  labels: {
+    singular: { en: 'Media file', th: 'ไฟล์สื่อ' },
+    plural: { en: 'Media', th: 'คลังสื่อ' },
+  },
   folders: true,
   access: {
     create: authenticated,
@@ -23,59 +24,68 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  admin: {
+    group: adminGroups.library,
+    useAsTitle: 'filename',
+    defaultColumns: ['filename', 'alt', 'credit', 'updatedAt'],
+    description: {
+      en: 'All photos and PDF files used on the website. Every photo needs a short description for people who cannot see it.',
+      th: 'รูปภาพและไฟล์ PDF ทั้งหมดที่ใช้บนเว็บไซต์ ทุกรูปต้องมีคำอธิบายสั้น ๆ สำหรับผู้ที่มองไม่เห็นภาพ',
+    },
+  },
   fields: [
     {
       name: 'alt',
       type: 'text',
-      //required: true,
+      required: true,
+      localized: true,
+      label: { en: 'Image description (alt text)', th: 'คำอธิบายภาพ (alt text)' },
+      admin: {
+        description: {
+          en: 'Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title.',
+          th: 'อธิบายสิ่งที่อยู่ในภาพหนึ่งประโยค เช่น "กาญจน์นภาบรรยายในเวิร์กช็อปที่กรุงเทพฯ" โปรแกรมอ่านหน้าจอจะอ่านข้อความนี้ให้ผู้พิการทางสายตาฟัง หากเป็นไฟล์ PDF ให้ใส่ชื่อเอกสาร',
+        },
+      },
     },
     {
       name: 'caption',
-      type: 'richText',
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]
+      type: 'text',
+      localized: true,
+      label: { en: 'Caption (optional)', th: 'คำบรรยายภาพ (ไม่บังคับ)' },
+      admin: {
+        description: {
+          en: 'Shown under the photo, e.g. in the Gallery.',
+          th: 'แสดงใต้ภาพ เช่น ในหน้าแกลเลอรี',
         },
-      }),
+      },
+    },
+    {
+      name: 'credit',
+      type: 'text',
+      label: { en: 'Photo credit (optional)', th: 'เครดิตภาพ (ไม่บังคับ)' },
+      admin: {
+        description: {
+          en: 'Who took the photo or owns it, e.g. "Photo: Thammasat University". Same in both languages.',
+          th: 'ผู้ถ่ายหรือเจ้าของภาพ เช่น "Photo: Thammasat University" ใช้ข้อความเดียวกันทั้งสองภาษา',
+        },
+      },
     },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
+    // Files go to public/media (served by Next.js).
     staticDir: path.resolve(dirname, '../../public/media'),
-    adminThumbnail: 'thumbnail',
+    mimeTypes: ['image/*', 'application/pdf'],
+    adminThumbnail: 'thumb',
     focalPoint: true,
     imageSizes: [
-      {
-        name: 'thumbnail',
-        width: 300,
-      },
-      {
-        name: 'square',
-        width: 500,
-        height: 500,
-      },
-      {
-        name: 'small',
-        width: 600,
-      },
-      {
-        name: 'medium',
-        width: 900,
-      },
-      {
-        name: 'large',
-        width: 1400,
-      },
-      {
-        name: 'xlarge',
-        width: 1920,
-      },
-      {
-        name: 'og',
-        width: 1200,
-        height: 630,
-        crop: 'center',
-      },
+      // Home + About portrait (the design frames it, no crop).
+      { name: 'portrait', width: 800 },
+      // Gallery grid and admin thumbnails.
+      { name: 'thumb', width: 480 },
+      // Gallery / activity photos at full width.
+      { name: 'large', width: 1600 },
+      // Social sharing image (Open Graph).
+      { name: 'og', width: 1200, height: 630, crop: 'center' },
     ],
   },
 }

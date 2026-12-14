@@ -167,3 +167,36 @@ test deletes its documents). Enabling localization adds version columns that mak
 interactive "create or rename column?" question → the local DB was reset (`DROP SCHEMA public CASCADE`,
 ADR-009; no data worth keeping). A `next dev` started before this change may be stuck on that prompt and
 must be restarted.
+
+**ADR-022 · Template cleanup (T-002)** — The v2 content model (ADR-015) needs none of the template's
+Posts/Pages/Categories, layout blocks, heros, Header/Footer globals, search, form builder, redirects or
+nested docs → all removed, with their frontend components, utilities, seed endpoint + demo images and
+sitemap routes; the unused packages (`@payloadcms/plugin-form-builder`, `-nested-docs`, `-redirects`,
+`-search`, `@radix-ui/react-checkbox|label|select`, `prism-react-renderer`, `react-hook-form`,
+`@types/escape-html`) were uninstalled (lockfile: deletions only). Kept: Media, Users, the SEO plugin
+(only for the "generate" buttons; SEO fields are added by hand to activities), `LivePreviewListener`,
+`RichText` (no blocks), `Media` component, `cn`, `ui/button` (base for T-007), the theme provider (T-007
+decides on dark mode) and the admin bar, which now shows only the admin link, user and "Exit preview
+mode" (no per-document edit link: pages are built from many documents). Rich text links are external
+URLs only (`LinkFeature({ enabledCollections: [] })`): an internal document has no locale-free URL. The
+template IE redirect (`redirects.ts`) is gone; `next-sitemap` only writes robots.txt until T-020. The
+template migration stays until T-023 (ADR-009).
+
+**ADR-023 · Schema v2 implementation choices (T-003)** — Implementing content-model v2 raised details the
+model left open → (1) collections/globals without drafts (`sections`, `media`, `site-settings`) are read by
+`anyone`, because `authenticatedOrPublished` filters on `_status`, which they do not have; (2) revalidation
+skips never-published drafts — Payload's admin creates the first draft of an autosave collection *while
+rendering* the create page, where `revalidatePath` throws (verified: blank create page on the agent server);
+drafts saved over a published document still revalidate (cheap, path-based); (3) the `lang` attribute of CMS
+text is detected from the script (`textLang`: Thai characters → `th`) instead of tracking which fields used
+the fallback: one query instead of two, and it is also right when the professor types an English heading into
+the Thai field, which the handoff note asks for; the activity "available in … only" note uses the same check;
+(4) activity slugs come from the English title, Thai edits never change them, Thai-only drafts get
+`activity-YYYY-MM-DD`; (5) the activity `section` default uses an async `defaultValue` (Payload awaits it,
+`payload/dist/fields/getDefaultValue.js`, but types it as sync → one cast); (6) data helpers in
+`src/utilities/get*.ts` are the only way pages read content (usage: `docs/i18n.md`); (7) integration tests use
+the real config in Postgres schema `cms_test` (env `PAYLOAD_DB_SCHEMA`, set only by `vitest.config.mts`),
+dropped by `tests/int/globalSetup.ts` before each run so Drizzle never prompts, files run one at a time;
+(8) the admin dashboard shows a short bilingual welcome (`src/components/AdminWelcome`) linking to the main
+content types → consequences: the seed (T-006) must pass `locale` on every write (default `th`; required
+localized fields empty in Thai fail) and `context: { disableRevalidate: true }`.

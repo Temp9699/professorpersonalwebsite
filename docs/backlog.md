@@ -49,21 +49,21 @@ owner: `agent` (default) | `human`
   - [x] Unit tests for helpers; (verify) items in i18n.md resolved; "Helper usage" section filled in
 
 ### T-002 · Template cleanup
-- status: todo · depends: T-001 · model: sonnet · ui: none
+- status: done · depends: T-001 · model: sonnet · ui: none
 - acceptance:
-  - [ ] Removed: Posts, Pages (layout builder), Categories, search plugin + page, form builder, redirects, nested docs, heros, blocks, template seed endpoint, sitemap routes for removed collections, template demo images
-  - [ ] Kept: Media, Users, SEO plugin (for activities), live preview plumbing, admin bar if still useful
-  - [ ] Build, typecheck, lint pass; no dead imports; admin loads
+  - [x] Removed: Posts, Pages (layout builder), Categories, search plugin + page, form builder, redirects, nested docs, heros, blocks, template seed endpoint, sitemap routes for removed collections, template demo images
+  - [x] Kept: Media, Users, SEO plugin (for activities), live preview plumbing, admin bar if still useful
+  - [x] Build, typecheck, lint pass; no dead imports; admin loads
 
 ### T-003 · Schema v2 + live preview + revalidation
-- status: todo · depends: T-002 · model: opus · ui: none
+- status: done · depends: T-002 · model: opus · ui: none
 - acceptance:
-  - [ ] All collections/globals exactly as `docs/content-model.md` v2, incl. `localized` flags, validation (DOI, years), bilingual labels + plain-language descriptions, admin groups, useAsTitle, defaultColumns
-  - [ ] Drafts + autosave + versions where specified; access: read = authenticatedOrPublished (globals: published), writes = authenticated
-  - [ ] Live preview for every collection/global with locale-prefixed URLs (table in content-model.md)
-  - [ ] `afterChange` + `afterDelete` revalidation for both locales (table in content-model.md)
-  - [ ] Typed data-access helpers in `src/utilities/` (e.g. `getSectionsWithItems(pageKey, locale, draft)`, `getRecentActivities`, `getGlobal`)
-  - [ ] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
+  - [x] All collections/globals exactly as `docs/content-model.md` v2, incl. `localized` flags, validation (DOI, years), bilingual labels + plain-language descriptions, admin groups, useAsTitle, defaultColumns
+  - [x] Drafts + autosave + versions where specified; access: read = authenticatedOrPublished (globals: published), writes = authenticated
+  - [x] Live preview for every collection/global with locale-prefixed URLs (table in content-model.md)
+  - [x] `afterChange` + `afterDelete` revalidation for both locales (table in content-model.md)
+  - [x] Typed data-access helpers in `src/utilities/` (e.g. `getSectionsWithItems(pageKey, locale, draft)`, `getRecentActivities`, `getGlobal`)
+  - [x] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
 
 ### T-006 · Seed real CV content
 - status: todo · depends: T-003 · model: sonnet · ui: none

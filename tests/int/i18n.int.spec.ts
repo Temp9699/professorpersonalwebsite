@@ -18,6 +18,9 @@ import { defaultLocale, isLocale, otherLocale } from '@/i18n/locales'
 import { generatePreviewPath, localizePath } from '@/i18n/paths'
 import { localizedQuery } from '@/i18n/query'
 import { revalidateLocalized } from '@/i18n/revalidate'
+import { textLang } from '@/i18n/textLang'
+import { toAsciiSlug } from '@/fields/slug'
+import { pagePath, pageTextsField } from '@/utilities/pages'
 import proxy, { config as proxyConfig } from '@/proxy'
 
 const revalidatePath = vi.hoisted(() => vi.fn())
@@ -202,5 +205,30 @@ describe('i18n:check script', () => {
   it('fails on mismatched placeholders', () => {
     const dir = fixture({ since: 'Since {year}' }, { since: 'ตั้งแต่' })
     expect(() => runCheck(dir)).toThrow()
+  })
+})
+
+describe('textLang (T-003)', () => {
+  it('detects Thai script, otherwise English; empty → fallback', () => {
+    expect(textLang('ปริญญาเอก')).toBe('th')
+    expect(textLang('Let Hope Guide Us (ให้ความหวังนำทางเรา)')).toBe('th')
+    expect(textLang('Degrees', 'th')).toBe('en')
+    expect(textLang('', 'th')).toBe('th')
+    expect(textLang(null)).toBe('en')
+  })
+})
+
+describe('page and slug helpers (T-003)', () => {
+  it('maps page keys to paths and Page Texts fields', () => {
+    expect(pagePath('home')).toBe('/')
+    expect(pagePath('literature')).toBe('/creative-projects/literature')
+    expect(pagePath('awards')).toBe('/awards')
+    expect(pageTextsField('creative-projects')).toBe('creativeProjects')
+  })
+
+  it('makes ASCII slugs', () => {
+    expect(toAsciiSlug('Safe City Innovators Workshop')).toBe('safe-city-innovators-workshop')
+    expect(toAsciiSlug('  Café — Résumé! ')).toBe('cafe-resume')
+    expect(toAsciiSlug('งานเสวนา')).toBe('')
   })
 })

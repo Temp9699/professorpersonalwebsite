@@ -67,17 +67,13 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    pages: Page;
-    posts: Post;
+    entries: Entry;
+    publications: Publication;
+    activities: Activity;
+    sections: Section;
     media: Media;
-    categories: Category;
     users: User;
-    redirects: Redirect;
-    forms: Form;
-    'form-submissions': FormSubmission;
-    search: Search;
     'payload-kv': PayloadKv;
-    'payload-jobs': PayloadJob;
     'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -89,17 +85,13 @@ export interface Config {
     };
   };
   collectionsSelect: {
-    pages: PagesSelect<false> | PagesSelect<true>;
-    posts: PostsSelect<false> | PostsSelect<true>;
+    entries: EntriesSelect<false> | EntriesSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
+    sections: SectionsSelect<false> | SectionsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
-    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
-    forms: FormsSelect<false> | FormsSelect<true>;
-    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
-    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -110,12 +102,20 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('th' | 'en') | ('th' | 'en')[];
   globals: {
-    header: Header;
-    footer: Footer;
+    profile: Profile;
+    'home-page': HomePage;
+    'page-texts': PageText;
+    gallery: Gallery;
+    hopefullyhope: Hopefullyhope;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
-    header: HeaderSelect<false> | HeaderSelect<true>;
-    footer: FooterSelect<false> | FooterSelect<true>;
+    profile: ProfileSelect<false> | ProfileSelect<true>;
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'page-texts': PageTextsSelect<false> | PageTextsSelect<true>;
+    gallery: GallerySelect<false> | GallerySelect<true>;
+    hopefullyhope: HopefullyhopeSelect<false> | HopefullyhopeSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'th' | 'en';
   widgets: {
@@ -123,13 +123,7 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: {
-      schedulePublish: TaskSchedulePublish;
-      inline: {
-        input: unknown;
-        output: unknown;
-      };
-    };
+    tasks: unknown;
     workflows: unknown;
   };
 }
@@ -152,146 +146,156 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * One line of your CV: a degree, a position, a research interest, a project, a consultancy, a book, a translation or an award. Choose its section to decide which page it appears on.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages".
+ * via the `definition` "entries".
  */
-export interface Page {
+export interface Entry {
   id: number;
-  title: string;
-  hero: {
-    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    links?:
-      | {
-          link: {
-            type?: ('reference' | 'custom') | null;
-            newTab?: boolean | null;
-            reference?:
-              | ({
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null)
-              | ({
-                  relationTo: 'posts';
-                  value: number | Post;
-                } | null);
-            url?: string | null;
-            label: string;
-            /**
-             * Choose how the link should be rendered.
-             */
-            appearance?: ('default' | 'outline') | null;
-          };
-          id?: string | null;
-        }[]
-      | null;
-    media?: (number | null) | Media;
-  };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  publishedAt?: string | null;
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * The heading this item is listed under; it also decides the page (e.g. "Degrees" → Education). Publications and activities have their own lists.
    */
-  generateSlug?: boolean | null;
-  slug: string;
+  section: number | Section;
+  /**
+   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there.
+   */
+  title: string;
+  /**
+   * The small grey line under the title, e.g. institution and place. Up to 300 characters.
+   */
+  details?: string | null;
+  /**
+   * Western (A.D.) year, e.g. 2019. Leave empty for items without a date, such as research interests.
+   */
+  startYear?: number | null;
+  /**
+   * Western (A.D.) year. Leave empty for a single year.
+   */
+  endYear?: number | null;
+  /**
+   * Tick to show "Since 2019" instead of a year range.
+   */
+  ongoing?: boolean | null;
+  /**
+   * Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website.
+   */
+  dateText?: string | null;
+  /**
+   * A web page about this item, starting with https://. Adds an arrow → that opens it in a new tab.
+   */
+  link?: string | null;
+  /**
+   * Items are sorted newest year first. Use this number only to change the order of items with the same year (smaller first).
+   */
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * The headings that group items on a page, e.g. "Degrees" on Education. Every entry, publication and activity belongs to one section. A section with no published items is hidden on the website.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
+ * via the `definition` "sections".
  */
-export interface Post {
+export interface Section {
   id: number;
-  title: string;
-  heroImage?: (number | null) | Media;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  relatedPosts?: (number | Post)[] | null;
-  categories?: (number | Category)[] | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  publishedAt?: string | null;
-  authors?: (number | User)[] | null;
-  populatedAuthors?:
-    | {
-        id?: string | null;
-        name?: string | null;
-      }[]
-    | null;
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading.
    */
-  generateSlug?: boolean | null;
-  slug: string;
+  title: string;
+  /**
+   * The page this heading appears on.
+   */
+  page: 'education' | 'experience' | 'research' | 'consultancy' | 'publications' | 'literature' | 'curating' | 'awards';
+  /**
+   * Smaller numbers are shown first. Use steps of 10 (10, 20, 30) so you can add a section in between later.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Your journal articles, books and book chapters. They are listed on Academic Publications, newest year first.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  /**
+   * The heading on the Publications page, e.g. "Journal Articles" or "Books & Chapters".
+   */
+  section: number | Section;
+  /**
+   * The title as published. If you leave the other language empty, the website shows this title there.
+   */
+  title: string;
+  /**
+   * As in the citation, e.g. "Pongponrat, K., & Ishii, K."
+   */
+  authors: string;
+  /**
+   * Where it was published, with volume and pages, e.g. "Discover Sustainability, 7, 1421".
+   */
+  citation?: string | null;
+  /**
+   * Western (A.D.) year, e.g. 2026.
+   */
+  year: number;
+  /**
+   * The language the work itself is written in.
+   */
+  language: 'th' | 'en' | 'other';
+  /**
+   * For your own records; not shown on the website for now.
+   */
+  indexing?: ('q1' | 'q2' | 'q3' | 'q4' | 'tci1' | 'tci2' | 'other') | null;
+  /**
+   * For example 10.1007/s43621-026-01421-9. You can paste the full doi.org link; it is shortened automatically. Adds an arrow → to the article.
+   */
+  doi?: string | null;
+  /**
+   * Only needed when there is no DOI: the page of the work, starting with https://.
+   */
+  url?: string | null;
+  /**
+   * Upload only if you are allowed to share the file publicly.
+   */
+  pdf?: (number | null) | Media;
+  /**
+   * Kept for later; not shown on the website for now.
+   */
+  abstract?: string | null;
+  /**
+   * Publications are sorted newest year first. Use this number only to change the order within the same year (smaller first).
+   */
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * All photos and PDF files used on the website. Every photo needs a short description for people who cannot see it.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
-  alt?: string | null;
-  caption?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  /**
+   * Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title.
+   */
+  alt: string;
+  /**
+   * Shown under the photo, e.g. in the Gallery.
+   */
+  caption?: string | null;
+  /**
+   * Who took the photo or owns it, e.g. "Photo: Thammasat University". Same in both languages.
+   */
+  credit?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -305,7 +309,7 @@ export interface Media {
   focalX?: number | null;
   focalY?: number | null;
   sizes?: {
-    thumbnail?: {
+    portrait?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -313,23 +317,7 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
-    square?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    small?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    medium?: {
+    thumb?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -338,14 +326,6 @@ export interface Media {
       filename?: string | null;
     };
     large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    xlarge?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -390,35 +370,104 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
+ * Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
+ * via the `definition` "activities".
  */
-export interface Category {
+export interface Activity {
   id: number;
+  /**
+   * e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there.
+   */
   title: string;
+  /**
+   * The day the activity took place. Lists are ordered by this date.
+   */
+  date: string;
+  /**
+   * The heading on the Consultancy & Public Lectures page, normally "Lectures & Workshops".
+   */
+  section: number | Section;
+  /**
+   * One line shown under the title in lists, e.g. "LEGO® SERIOUS PLAY® workshop". Up to 160 characters.
+   */
+  summary?: string | null;
+  /**
+   * The line under the title on the activity page, e.g. "Panel at the Japanese Film Festival 2026". Up to 200 characters.
+   */
+  subtitle?: string | null;
+  /**
+   * What happened, who organised it and where. If you leave the other language empty, the website shows this text with a short "available in … only" note.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Shown on the activity page in this order. Drag to reorder.
+   */
+  images?:
+    | {
+        /**
+         * Choose or upload a photo. Its description, caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    /**
+     * The title shown in Google. "Auto-generate" copies the activity title.
+     */
+    title?: string | null;
+    /**
+     * The picture shown when the page is shared. Landscape works best.
+     */
+    image?: (number | null) | Media;
+    /**
+     * One or two sentences shown under the title in Google.
+     */
+    description?: string | null;
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
+  /**
+   * The last part of the page link, e.g. /activities/safe-city-innovator. Made automatically from the English title; only letters a–z, numbers and "-". Changing it after publishing breaks links that people have shared.
+   */
   slug: string;
-  parent?: (number | null) | Category;
-  breadcrumbs?:
-    | {
-        doc?: (number | null) | Category;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  /**
+   * Filled in automatically when you first publish. The Home page shows the most recently published activities.
+   */
+  publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
+ * Accounts that can log in to this admin panel. You can change the admin language (English / ไทย) in your account settings.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Shown in the admin only.
+   */
   name?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -442,413 +491,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
- */
-export interface CallToActionBlock {
-  richText?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cta';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock".
- */
-export interface ContentBlock {
-  columns?:
-    | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'content';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock".
- */
-export interface MediaBlock {
-  media: number | Media;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'mediaBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock".
- */
-export interface ArchiveBlock {
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  populateBy?: ('collection' | 'selection') | null;
-  relationTo?: 'posts' | null;
-  categories?: (number | Category)[] | null;
-  limit?: number | null;
-  selectedDocs?:
-    | {
-        relationTo: 'posts';
-        value: number | Post;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'archive';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock".
- */
-export interface FormBlock {
-  form: number | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'formBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "forms".
- */
-export interface Form {
-  id: number;
-  title: string;
-  fields?:
-    | (
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            defaultValue?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'checkbox';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'country';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'email';
-          }
-        | {
-            message?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'message';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'number';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            placeholder?: string | null;
-            options?:
-              | {
-                  label: string;
-                  value: string;
-                  id?: string | null;
-                }[]
-              | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'select';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'state';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'text';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'textarea';
-          }
-      )[]
-    | null;
-  submitButtonLabel?: string | null;
-  confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  redirect?: {
-    url: string;
-  };
-  emails?:
-    | {
-        emailTo?: string | null;
-        cc?: string | null;
-        bcc?: string | null;
-        replyTo?: string | null;
-        emailFrom?: string | null;
-        subject: string;
-        message?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects".
- */
-export interface Redirect {
-  id: number;
-  /**
-   * You will need to rebuild the website when changing this field.
-   */
-  from: string;
-  to?: {
-    type?: ('reference' | 'custom') | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions".
- */
-export interface FormSubmission {
-  id: number;
-  form: number | Form;
-  submissionData?:
-    | {
-        field: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search".
- */
-export interface Search {
-  id: number;
-  title?: string | null;
-  priority?: number | null;
-  doc: {
-    relationTo: 'posts';
-    value: number | Post;
-  };
-  slug?: string | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    image?: (number | null) | Media;
-  };
-  categories?:
-    | {
-        relationTo?: string | null;
-        categoryID?: string | null;
-        title?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -866,138 +508,34 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-jobs".
- */
-export interface PayloadJob {
-  id: number;
-  /**
-   * Input data provided to the job
-   */
-  input?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  taskStatus?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  completedAt?: string | null;
-  totalTried?: number | null;
-  /**
-   * If hasError is true this job will not be retried
-   */
-  hasError?: boolean | null;
-  /**
-   * If hasError is true, this is the error that caused it
-   */
-  error?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Task execution log
-   */
-  log?:
-    | {
-        executedAt: string;
-        completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
-        taskID: string;
-        input?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-        output?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-        state: 'failed' | 'succeeded';
-        error?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
-  queue?: string | null;
-  waitUntil?: string | null;
-  processing?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'pages';
-        value: number | Page;
+        relationTo: 'entries';
+        value: number | Entry;
       } | null)
     | ({
-        relationTo: 'posts';
-        value: number | Post;
+        relationTo: 'publications';
+        value: number | Publication;
+      } | null)
+    | ({
+        relationTo: 'activities';
+        value: number | Activity;
+      } | null)
+    | ({
+        relationTo: 'sections';
+        value: number | Section;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: number | Category;
-      } | null)
-    | ({
         relationTo: 'users';
         value: number | User;
-      } | null)
-    | ({
-        relationTo: 'redirects';
-        value: number | Redirect;
-      } | null)
-    | ({
-        relationTo: 'forms';
-        value: number | Form;
-      } | null)
-    | ({
-        relationTo: 'form-submissions';
-        value: number | FormSubmission;
-      } | null)
-    | ({
-        relationTo: 'search';
-        value: number | Search;
       } | null)
     | ({
         relationTo: 'payload-folders';
@@ -1047,169 +585,84 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages_select".
+ * via the `definition` "entries_select".
  */
-export interface PagesSelect<T extends boolean = true> {
+export interface EntriesSelect<T extends boolean = true> {
+  section?: T;
   title?: T;
-  hero?:
-    | T
-    | {
-        type?: T;
-        richText?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                    appearance?: T;
-                  };
-              id?: T;
-            };
-        media?: T;
-      };
-  layout?:
-    | T
-    | {
-        cta?: T | CallToActionBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        mediaBlock?: T | MediaBlockSelect<T>;
-        archive?: T | ArchiveBlockSelect<T>;
-        formBlock?: T | FormBlockSelect<T>;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  publishedAt?: T;
-  generateSlug?: T;
-  slug?: T;
+  details?: T;
+  startYear?: T;
+  endYear?: T;
+  ongoing?: T;
+  dateText?: T;
+  link?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
+ * via the `definition` "publications_select".
  */
-export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
-  links?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock_select".
- */
-export interface ContentBlockSelect<T extends boolean = true> {
-  columns?:
-    | T
-    | {
-        size?: T;
-        richText?: T;
-        enableLink?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock_select".
- */
-export interface MediaBlockSelect<T extends boolean = true> {
-  media?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock_select".
- */
-export interface ArchiveBlockSelect<T extends boolean = true> {
-  introContent?: T;
-  populateBy?: T;
-  relationTo?: T;
-  categories?: T;
-  limit?: T;
-  selectedDocs?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock_select".
- */
-export interface FormBlockSelect<T extends boolean = true> {
-  form?: T;
-  enableIntro?: T;
-  introContent?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts_select".
- */
-export interface PostsSelect<T extends boolean = true> {
+export interface PublicationsSelect<T extends boolean = true> {
+  section?: T;
   title?: T;
-  heroImage?: T;
-  content?: T;
-  relatedPosts?: T;
-  categories?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  publishedAt?: T;
   authors?: T;
-  populatedAuthors?:
-    | T
-    | {
-        id?: T;
-        name?: T;
-      };
-  generateSlug?: T;
-  slug?: T;
+  citation?: T;
+  year?: T;
+  language?: T;
+  indexing?: T;
+  doi?: T;
+  url?: T;
+  pdf?: T;
+  abstract?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities_select".
+ */
+export interface ActivitiesSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  section?: T;
+  summary?: T;
+  subtitle?: T;
+  body?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections_select".
+ */
+export interface SectionsSelect<T extends boolean = true> {
+  title?: T;
+  page?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1218,6 +671,7 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  credit?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1233,7 +687,7 @@ export interface MediaSelect<T extends boolean = true> {
   sizes?:
     | T
     | {
-        thumbnail?:
+        portrait?:
           | T
           | {
               url?: T;
@@ -1243,27 +697,7 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
-        square?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        small?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        medium?:
+        thumb?:
           | T
           | {
               url?: T;
@@ -1274,16 +708,6 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
         large?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        xlarge?:
           | T
           | {
               url?: T;
@@ -1304,26 +728,6 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  generateSlug?: T;
-  slug?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1351,234 +755,11 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects_select".
- */
-export interface RedirectsSelect<T extends boolean = true> {
-  from?: T;
-  to?:
-    | T
-    | {
-        type?: T;
-        reference?: T;
-        url?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "forms_select".
- */
-export interface FormsSelect<T extends boolean = true> {
-  title?: T;
-  fields?:
-    | T
-    | {
-        checkbox?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              required?: T;
-              defaultValue?: T;
-              id?: T;
-              blockName?: T;
-            };
-        country?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        email?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        message?:
-          | T
-          | {
-              message?: T;
-              id?: T;
-              blockName?: T;
-            };
-        number?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              defaultValue?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        select?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              defaultValue?: T;
-              placeholder?: T;
-              options?:
-                | T
-                | {
-                    label?: T;
-                    value?: T;
-                    id?: T;
-                  };
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        state?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        text?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              defaultValue?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-        textarea?:
-          | T
-          | {
-              name?: T;
-              label?: T;
-              width?: T;
-              defaultValue?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-      };
-  submitButtonLabel?: T;
-  confirmationType?: T;
-  confirmationMessage?: T;
-  redirect?:
-    | T
-    | {
-        url?: T;
-      };
-  emails?:
-    | T
-    | {
-        emailTo?: T;
-        cc?: T;
-        bcc?: T;
-        replyTo?: T;
-        emailFrom?: T;
-        subject?: T;
-        message?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions_select".
- */
-export interface FormSubmissionsSelect<T extends boolean = true> {
-  form?: T;
-  submissionData?:
-    | T
-    | {
-        field?: T;
-        value?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search_select".
- */
-export interface SearchSelect<T extends boolean = true> {
-  title?: T;
-  priority?: T;
-  doc?: T;
-  slug?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
-  categories?:
-    | T
-    | {
-        relationTo?: T;
-        categoryID?: T;
-        title?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-jobs_select".
- */
-export interface PayloadJobsSelect<T extends boolean = true> {
-  input?: T;
-  taskStatus?: T;
-  completedAt?: T;
-  totalTried?: T;
-  hasError?: T;
-  error?: T;
-  log?:
-    | T
-    | {
-        executedAt?: T;
-        completedAt?: T;
-        taskSlug?: T;
-        taskID?: T;
-        input?: T;
-        output?: T;
-        state?: T;
-        error?: T;
-        id?: T;
-      };
-  taskSlug?: T;
-  queue?: T;
-  waitUntil?: T;
-  processing?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1625,151 +806,345 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Your name, photo, short introduction, biography and contact details. Used on every page, the Home page and About Me.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "header".
+ * via the `definition` "profile".
  */
-export interface Header {
+export interface Profile {
   id: number;
-  navItems?:
+  /**
+   * Shown in the sidebar, on Home, About Me and in the footer.
+   */
+  name: string;
+  /**
+   * The small line above your name on Home, e.g. "Associate Professor, Ph.D."
+   */
+  honorific?: string | null;
+  /**
+   * The line at the top of every page, e.g. "College of Innovation · Thammasat University".
+   */
+  affiliation?: string | null;
+  /**
+   * One or two sentences under your name on the Home page. Up to 220 characters.
+   */
+  tagline?: string | null;
+  /**
+   * Shown on Home and About Me. A portrait-shaped photo works best.
+   */
+  portrait: number | Media;
+  /**
+   * The line under your name on About Me, e.g. your position and college. Up to 200 characters.
+   */
+  roleLine?: string | null;
+  /**
+   * The Biography part of About Me: up to 8 short parts, each with an optional heading. Drag to reorder.
+   */
+  biography?:
     | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
+        /**
+         * A short heading for this part.
+         */
+        heading?: string | null;
+        /**
+         * One paragraph.
+         */
+        text?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * The Contact part of About Me, e.g. email, office, ORCID, Google Scholar.
+   */
+  contacts?:
+    | {
+        /**
+         * e.g. "Email" or "Google Scholar".
+         */
+        label?: string | null;
+        /**
+         * What visitors read, e.g. the email address. Same in both languages.
+         */
+        value: string;
+        /**
+         * Makes the text clickable: mailto:name@example.com for email, https://… for a website.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The email address under your name at the bottom of every page.
+   */
+  footerEmail?: string | null;
+  /**
+   * A PDF of your CV, one per language. Kept for later; not shown on the website yet.
+   */
+  cv?: (number | null) | Media;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Choose the works highlighted on the Home page. Your name, photo and introduction are edited in Profile.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer".
+ * via the `definition` "home-page".
  */
-export interface Footer {
+export interface HomePage {
   id: number;
-  navItems?:
+  /**
+   * Up to 6 items, shown in this order. Drag to reorder. Each links to its place on the website.
+   */
+  selectedWork?:
     | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
+        /**
+         * Pick a publication, a CV entry (e.g. a project or a book) or an activity. Only published items appear on the website.
+         */
+        item:
+          | {
+              relationTo: 'publications';
+              value: number | Publication;
+            }
+          | {
+              relationTo: 'entries';
+              value: number | Entry;
+            }
+          | {
+              relationTo: 'activities';
+              value: number | Activity;
+            };
+        /**
+         * Replaces the automatic grey line under the title, e.g. "Publication · Discover Sustainability, 2026". Leave empty to use the automatic one.
+         */
+        label?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * How many of the newest published activities to list under "Recent Activity" (1–6).
+   */
+  recentActivityCount: number;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * The title and short introduction of each page. The menu uses these titles. Choose a page tab below.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "header_select".
+ * via the `definition` "page-texts".
  */
-export interface HeaderSelect<T extends boolean = true> {
-  navItems?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
- */
-export interface FooterSelect<T extends boolean = true> {
-  navItems?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "collections_widget".
- */
-export interface CollectionsWidget {
-  data?: {
-    [k: string]: unknown;
+export interface PageText {
+  id: number;
+  about?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
   };
-  width: 'full';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskSchedulePublish".
- */
-export interface TaskSchedulePublish {
-  input: {
-    type?: ('publish' | 'unpublish') | null;
-    locale?: string | null;
-    doc?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    global?: string | null;
-    user?: {
-      relationTo: 'users';
-      value: number | User;
-    } | null;
+  education?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
   };
-  output?: unknown;
+  experience?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  research?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  consultancy?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  publications?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  creativeProjects?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  literature?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  curating?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  awards?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  gallery?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  hopefullyhope?: {
+    /**
+     * The big heading of the page; also used in the menu. By design, titles are in English in both languages: copy the English title into the Thai version unless you want a Thai title.
+     */
+    title?: string | null;
+    /**
+     * The short line under the page title.
+     */
+    intro?: string | null;
+    /**
+     * Untick to hide this page from the Contents menu (the page itself stays online).
+     */
+    showInMenu?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
+ * The photos on the Gallery page. While the list is empty, the page says that no photos have been published yet.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BannerBlock".
+ * via the `definition` "gallery".
  */
-export interface BannerBlock {
-  style: 'info' | 'warning' | 'error' | 'success';
-  content: {
+export interface Gallery {
+  id: number;
+  /**
+   * Shown in this order. Drag to reorder.
+   */
+  photos?:
+    | {
+        /**
+         * Choose or upload a photo. Its caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The HopefullyHope Project page. While the text is empty, the page says that project details are forthcoming.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hopefullyhope".
+ */
+export interface Hopefullyhope {
+  id: number;
+  /**
+   * About the project. If you leave the other language empty, the website shows this text there.
+   */
+  body?: {
     root: {
       type: string;
       children: {
@@ -1783,21 +1158,250 @@ export interface BannerBlock {
       version: number;
     };
     [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'banner';
+  } | null;
+  /**
+   * Shown on the page in this order. Drag to reorder.
+   */
+  images?:
+    | {
+        /**
+         * Choose or upload a photo. Its caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Website name, description for Google, sharing image and how years are shown in Thai. Changes go live as soon as you save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Shown in the browser tab and in Google results after the page title.
+   */
+  siteTitle?: string | null;
+  /**
+   * One or two sentences about the website, shown in Google results when a page has no description of its own.
+   */
+  siteDescription?: string | null;
+  /**
+   * Shown when a page is shared on social media or in chat apps. Landscape, ideally 1200 × 630 pixels.
+   */
+  ogImage?: (number | null) | Media;
+  /**
+   * How dates and years are shown on the Thai pages. The English pages always use Western years. You always type years as Western (A.D.).
+   */
+  thaiCalendar: 'gregorian' | 'buddhist';
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CodeBlock".
+ * via the `definition` "profile_select".
  */
-export interface CodeBlock {
-  language?: ('typescript' | 'javascript' | 'css') | null;
-  code: string;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'code';
+export interface ProfileSelect<T extends boolean = true> {
+  name?: T;
+  honorific?: T;
+  affiliation?: T;
+  tagline?: T;
+  portrait?: T;
+  roleLine?: T;
+  biography?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        id?: T;
+      };
+  contacts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        url?: T;
+        id?: T;
+      };
+  footerEmail?: T;
+  cv?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  selectedWork?:
+    | T
+    | {
+        item?: T;
+        label?: T;
+        id?: T;
+      };
+  recentActivityCount?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-texts_select".
+ */
+export interface PageTextsSelect<T extends boolean = true> {
+  about?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  education?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  experience?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  research?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  consultancy?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  publications?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  creativeProjects?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  literature?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  curating?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  awards?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  gallery?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  hopefullyhope?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        showInMenu?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery_select".
+ */
+export interface GallerySelect<T extends boolean = true> {
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hopefullyhope_select".
+ */
+export interface HopefullyhopeSelect<T extends boolean = true> {
+  body?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteTitle?: T;
+  siteDescription?: T;
+  ogImage?: T;
+  thaiCalendar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections_widget".
+ */
+export interface CollectionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
