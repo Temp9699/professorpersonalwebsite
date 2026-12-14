@@ -37,3 +37,4 @@ content-import/
 # Regenerate crops locally with: node scripts/figma/crop-export.cjs
 figmadesign/
 design/frames/
+tsconfig.tsbuildinfo
