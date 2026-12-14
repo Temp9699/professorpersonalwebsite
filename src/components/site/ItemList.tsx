@@ -10,7 +10,10 @@ export function ItemList({ children, className }: { children: ReactNode; classNa
   return <ul className={cn('flex flex-col gap-6 pt-4', className)}>{children}</ul>
 }
 
-const isExternal = (href: string) => /^(https?:)?\/\//.test(href)
+/** Anything with a scheme (`https:`, `mailto:`, `tel:`) or `//` is not a site path. */
+const isExternal = (href: string) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)
+/** Only web links open in a new tab; `mailto:` / `tel:` stay in the same tab. */
+const opensNewTab = (href: string) => /^(https?:)?\/\//i.test(href)
 
 /**
  * date line · title · meta · optional → arrow. With `href` the whole row is clickable (title is the
@@ -54,11 +57,10 @@ export function ListItem({
               <a
                 className="after:absolute after:inset-0 hover:underline"
                 href={href}
-                rel="noopener noreferrer"
-                target="_blank"
+                {...(opensNewTab(href) ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
               >
                 {titleNode}
-                <span className="sr-only"> {t('opensInNewTab')}</span>
+                {opensNewTab(href) && <span className="sr-only"> {t('opensInNewTab')}</span>}
               </a>
             ) : (
               <Link className="after:absolute after:inset-0 hover:underline" href={href}>

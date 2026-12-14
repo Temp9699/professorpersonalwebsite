@@ -87,9 +87,11 @@ owner: `agent` (default) | `human`
 ## Phase 3 — Pages (each: ui: page-complete, model: sonnet)
 
 ### T-010 · Home page — depends: T-007, T-006
+- status: review (2026-12-14)
 - acceptance: hero (honorific, name, tagline, About Me button, portrait), Selected Work (ordered, label override, anchors/detail links), Recent Activity (N newest by publishedAt); matches `desktop-th-home`, `desktop-en-home`, mobile frames
 
 ### T-011 · About + CV section pages — depends: T-007, T-006
+- status: review (2026-12-14)
 - acceptance: About (name, role line, portrait, Biography, Contact); one generic SectionPage used by Education, Academic Experience, Research & Projects, Consultancy & Public Lectures, Academic Publications, Awards & Honors; anchors `#item-{id}`; external links open in a new tab with rel; empty states
 
 ### T-012 · Creative Projects, Literature, Curating — depends: T-011

@@ -56,3 +56,13 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
   Thai view sans, even for English titles (`html[lang]` variables, not text language).
 - Checked 375/768/1024/1440 in TH and EN with Playwright against the frames; drawer behaviour verified (focus trap, Esc,
   overlay, scroll lock, close on navigation). Minimal Profile + Page Texts data was created in the dev DB via the REST API.
+
+## 2026-12-14 — T-010 Home + T-011 About and CV section pages (review)
+- Home (`[locale]/page.tsx`): hero (portrait right; beside the tagline on mobile), Selected Work (label override or
+  "<kind> · <detail>") and Recent Activity columns, each hidden when empty. About (`/about`): title, name, role line,
+  portrait, Biography, Contact. `SectionPage` (`@/components/site`) serves education, experience, research,
+  consultancy, publications, awards (T-012 can reuse it for literature/curating).
+- Pure row formatters in `src/utilities/itemFormat.ts` (tests: `tests/int/itemFormat.int.spec.ts`); page metadata in
+  `src/utilities/pageMetadata.ts`. `ListItem` now treats `mailto:`/`tel:` as plain links (no new tab).
+- Known risk: `id="item-{id}"` uses per-table ids, so an entry and an activity on /consultancy could share an anchor.
+- Screenshots: `.claude/tmp/screenshots/pages/{th,en}-{375,768,1440}-{home,about,education,...}.png`; no horizontal overflow.
