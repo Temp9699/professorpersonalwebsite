@@ -59,7 +59,7 @@ export default async function ActivityPage({ params }: { params: Params }) {
   return (
     <article className="max-w-content">
       <header>
-        <p className="type-eyebrow mb-2">
+        <p className="type-article-date mb-2">
           <time dateTime={activity.date.slice(0, 10)}>
             {formatDate(activity.date, locale, settings?.thaiCalendar ?? 'gregorian')}
           </time>
@@ -79,9 +79,9 @@ export default async function ActivityPage({ params }: { params: Params }) {
       )}
 
       {hasRichText(activity.body) && activity.body && (
-        <div className="mt-8" lang={textLang(JSON.stringify(activity.body), locale)}>
+        <div className="mt-8 max-w-[var(--measure-article)]" lang={textLang(JSON.stringify(activity.body), locale)}>
           <RichText
-            className="richtext type-body"
+            className="richtext type-article-body"
             data={activity.body}
             enableGutter={false}
             enableProse={false}

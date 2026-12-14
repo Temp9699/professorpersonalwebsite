@@ -5,7 +5,7 @@ import RichText from '@/components/RichText'
 import { EmptyState, MediaFigure, PageHeader } from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
-import { fallbackBodySource, hasRichText } from '@/utilities/fallbackNote'
+import { hasRichText } from '@/utilities/fallbackNote'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
 

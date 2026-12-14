@@ -89,3 +89,10 @@ The backlog (`docs/backlog.md`) holds status; this file holds the story.
   is correct after hydration. Tried in dev and `next start`; fixing it needs the experimental `global-not-found` (no locale
   available there), so it is documented, not fixed.
 - Screenshots: `.claude/tmp/screenshots/t012-013/{th,en}-{375,768,1440}-*.png`; no horizontal overflow.
+
+## T-012/T-013 fix round (2026-12-14)
+- Re-measured headings against desktop TH frames: h1 now 52px (was 44), h2 31px EN / 29px TH (was 26/24); mobile unchanged. Rendered "Tohoku beyond the Screen" = 555px, identical to the frame; "Research Interests" 226px vs 223px.
+- Activity detail desktop: body 18px / lh 1.9 (TH 2.0) / 43rem measure, date 14px ink (`type-article-*`, `--measure-article`); mobile unchanged.
+- `.richtext` now uses spacing/border tokens; BackLink is medium weight; unused import removed.
+- Creative-projects "Curating" empty state already used the same EmptyState component as Gallery, so no change.
+- Note: frame dates show the Buddhist year (2569) while the render follows the site-settings calendar (Gregorian by default).

@@ -8,7 +8,7 @@ export function BackLink({ href = '/', className }: { href?: string; className?:
   const t = useTranslations('Common')
   return (
     <Link
-      className={cn('type-nav inline-flex gap-2 text-ink hover:underline', className)}
+      className={cn('type-nav inline-flex gap-2 font-medium text-ink hover:underline', className)}
       href={href}
     >
       <span aria-hidden="true">←</span>
