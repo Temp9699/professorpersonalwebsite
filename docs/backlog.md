@@ -66,7 +66,7 @@ owner: `agent` (default) | `human`
   - [x] Types generated; no migrations created (ADR-009); integration tests for access rules + per-locale publish
 
 ### T-006 · Seed real CV content
-- status: review · depends: T-003 · model: sonnet · ui: none
+- status: done (merged 2026-12-14) · depends: T-003 · model: sonnet · ui: none
 - acceptance:
   - [x] `npm run seed` (idempotent; safe to re-run; `--reset` option) creates an admin user from env or prints instructions
   - [x] Real content from the CV / Figma: profile, page texts, all sections, entries, 15+ publications, activities (3 in Figma + more from the CV), awards, literature, home selected work (3 items in Figma order)
@@ -99,6 +99,10 @@ owner: `agent` (default) | `human`
 
 ### T-013 · Activity detail, Gallery, HopefullyHope, 404 — depends: T-011
 - acceptance: `/activities/[slug]` (date, title, subtitle, rich text body, images, Back to Home, fallback note — ADR-016, `generateStaticParams` for both locales, 404 for unknown/draft); Gallery grid with captions/credits + lightbox-free accessible layout + empty state; HopefullyHope rich text + empty state; localized 404
+
+### T-031 · Admin polish (QA follow-ups) — depends: T-013
+- status: todo · model: sonnet · ui: none
+- acceptance: an item can be saved/published in one language without typing a title in the other (title required in at least one locale — custom validate, no `localized` change); friendly bilingual message for an invalid year range; admin nav groups ordered as in content-model.md; media in use cannot be deleted silently (warn or block); opening "Create new" and leaving does not leave empty drafts visible as clutter; clearer labels/descriptions for "Publish in ไทย" vs "Publish all locales"; no duplicate required-field messages; `dateText` years follow the Thai-calendar setting in the Thai view; anchor ids prefixed by kind (`#entry-12`, `#publication-12`, `#activity-12`) everywhere they are generated and linked, if not already fixed in T-011
 
 ## Phase 4 — Quality
 
