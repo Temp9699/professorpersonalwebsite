@@ -80,7 +80,6 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
             <ItemList>
               {contacts.map((contact) => (
                 <ListItem
-                  href={contact.url}
                   key={contact.id}
                   meta={contact.value}
                   title={contact.label || contact.value}

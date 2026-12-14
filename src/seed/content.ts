@@ -31,9 +31,9 @@ export const sections: SectionSeed[] = [
   { page: 'publications', title: 'Books & Chapters', sortOrder: 20 },
   { page: 'literature', title: 'Original Writing', sortOrder: 10 },
   { page: 'literature', title: 'Translations', sortOrder: 20 },
+  { page: 'curating', title: 'Selected Curating', sortOrder: 10 },
   { page: 'awards', title: 'Research', sortOrder: 10 },
-  { page: 'awards', title: 'Literature', sortOrder: 20 },
-  // `curating` has no sections on purpose: the page shows its empty state.
+  { page: 'awards', title: 'Awarded Literature', sortOrder: 20 },
 ]
 
 /** Key used to point at a section: `page:Title`. */
@@ -79,6 +79,7 @@ const muic = sectionKey('experience', 'Mahidol University International College'
 const projects = sectionKey('research', 'Selected Projects')
 const interests = sectionKey('research', 'Research Interests')
 const consultancy = sectionKey('consultancy', 'Consultancy')
+const curating = sectionKey('curating', 'Selected Curating')
 
 export const entries: EntrySeed[] = [
   /* Education → Degrees (Figma wording) */
@@ -677,6 +678,34 @@ export const entries: EntrySeed[] = [
     startYear: 2020,
   },
 
+  /* Curating */
+  {
+    section: curating,
+    title: {
+      en: 'Community Memory Exhibition',
+      th: 'นิทรรศการความทรงจำชุมชน',
+    },
+    details: {
+      en: 'Curated exhibition about local memory and disaster recovery',
+      th: 'นิทรรศการเรื่องความทรงจำท้องถิ่นและการฟื้นตัวจากภัยพิบัติ',
+    },
+    startYear: 2025,
+    sortOrder: 10,
+  },
+  {
+    section: curating,
+    title: {
+      en: 'Living Heritage and Tourism',
+      th: 'มรดกวัฒนธรรมและการท่องเที่ยว',
+    },
+    details: {
+      en: 'Curated programme connecting cultural heritage with sustainable tourism',
+      th: 'กิจกรรมภัณฑารักษ์เชื่อมโยงมรดกวัฒนธรรมกับการท่องเที่ยวอย่างยั่งยืน',
+    },
+    startYear: 2024,
+    sortOrder: 20,
+  },
+
   /* Awards */
   {
     section: sectionKey('awards', 'Research'),
@@ -703,7 +732,7 @@ export const entries: EntrySeed[] = [
     sortOrder: 20,
   },
   {
-    section: sectionKey('awards', 'Literature'),
+    section: sectionKey('awards', 'Awarded Literature'),
     title: { en: 'Let Hope Guide Us (ให้ความหวังนำทางเรา)', th: 'ให้ความหวังนำทางเรา' },
     details: {
       en: 'Recommended book, general non-fiction · Seven Book Award',
@@ -712,7 +741,7 @@ export const entries: EntrySeed[] = [
     startYear: 2020,
   },
   {
-    section: sectionKey('awards', 'Literature'),
+    section: sectionKey('awards', 'Awarded Literature'),
     title: { th: 'กระต่ายในพระจันทร์' },
     details: {
       en: 'First runner-up, Seven Book Award; Commendation Award (teen category), National Outstanding Book Awards',

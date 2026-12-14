@@ -5,7 +5,7 @@
  * date/year formatting and message-key parity.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -15,12 +15,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { formatDate, formatYear } from '@/i18n/format'
 import { defaultLocale, isLocale, otherLocale } from '@/i18n/locales'
+import { i18n, localization } from '@/i18n/payload'
 import { generatePreviewPath, localizePath } from '@/i18n/paths'
 import { localizedQuery } from '@/i18n/query'
 import { revalidateLocalized } from '@/i18n/revalidate'
 import { textLang } from '@/i18n/textLang'
 import { toAsciiSlug } from '@/fields/slug'
-import { pagePath, pageTextsField } from '@/utilities/pages'
+import {
+  creativeProjectEntryPath,
+  pagePath,
+  pageTextsField,
+  publicationPath,
+  researchProjectPath,
+} from '@/utilities/pages'
 import proxy, { config as proxyConfig } from '@/proxy'
 
 const revalidatePath = vi.hoisted(() => vi.fn())
@@ -33,6 +40,13 @@ describe('locales', () => {
     expect(otherLocale('en')).toBe('th')
     expect(isLocale('en')).toBe(true)
     expect(isLocale('fr')).toBe(false)
+  })
+
+  it('uses Thai as the Payload admin and content default', () => {
+    expect(localization && localization.defaultLocale).toBe('th')
+    expect(localization && localization.defaultLocalePublishOption).toBe('active')
+    expect(Object.keys(i18n?.supportedLanguages ?? {})).toEqual(['th', 'en'])
+    expect(i18n?.fallbackLanguage).toBe('th')
   })
 })
 
@@ -197,6 +211,14 @@ describe('i18n:check script', () => {
     expect(runCheck()).toContain('i18n:check ok')
   })
 
+  it('keeps English UI text English and Thai UI text Thai', () => {
+    const messagesDir = path.resolve(__dirname, '../../src/i18n/messages')
+    const en = readFileSync(path.join(messagesDir, 'en.json'), 'utf8')
+    const th = readFileSync(path.join(messagesDir, 'th.json'), 'utf8')
+    expect(en).not.toMatch(/[\u0E00-\u0E7F]/)
+    expect(th).toMatch(/[\u0E00-\u0E7F]/)
+  })
+
   it('fails on a missing key', () => {
     const dir = fixture({ A: { b: 'x', c: 'y' } }, { A: { b: 'x' } })
     expect(() => runCheck(dir)).toThrow()
@@ -223,6 +245,11 @@ describe('page and slug helpers (T-003)', () => {
     expect(pagePath('home')).toBe('/')
     expect(pagePath('literature')).toBe('/creative-projects/literature')
     expect(pagePath('awards')).toBe('/awards')
+    expect(researchProjectPath(42)).toBe('/research/projects/42')
+    expect(publicationPath(42)).toBe('/publications/42')
+    expect(creativeProjectEntryPath('literature', 42)).toBe(
+      '/creative-projects/literature/42',
+    )
     expect(pageTextsField('creative-projects')).toBe('creativeProjects')
   })
 

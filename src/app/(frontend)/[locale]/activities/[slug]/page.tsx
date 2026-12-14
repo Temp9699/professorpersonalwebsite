@@ -62,10 +62,11 @@ export default async function ActivityPage({ params }: { params: Params }) {
   const activity = await getActivityBySlug(slug, locale, draft)
   if (!activity) notFound()
 
-  const [settings, t, tl] = await Promise.all([
+  const [settings, t, tl, tc] = await Promise.all([
     getGlobalLocalized('site-settings', locale, draft),
     getTranslations('ActivityDetail'),
     getTranslations('Languages'),
+    getTranslations('Common'),
   ])
   const ownBody = hasRichText(activity.body) ? await getActivityOwnBody(activity.id, locale, draft) : null
   const noteSource = fallbackBodySource(locale, ownBody, activity.body)
@@ -116,7 +117,7 @@ export default async function ActivityPage({ params }: { params: Params }) {
         </div>
       )}
 
-      <BackLink className="mt-10" />
+      <BackLink className="mt-10" href="/consultancy" label={tc('back')} />
     </article>
   )
 }

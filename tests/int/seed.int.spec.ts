@@ -50,6 +50,31 @@ describe('seed', () => {
     })
   }, 120_000)
 
+  it('renames the legacy Awards Literature section without duplicating it', async () => {
+    const old = await payload.create({
+      collection: 'sections',
+      locale: 'en',
+      data: { title: 'Literature', page: 'awards', sortOrder: 20 },
+      context: { disableRevalidate: true },
+    })
+    await seed(payload, quiet)
+    const { docs } = await payload.find({
+      collection: 'sections',
+      where: {
+        and: [
+          { page: { equals: 'awards' } },
+          { title: { equals: 'Awarded Literature' } },
+        ],
+      },
+      locale: 'en',
+      fallbackLocale: false,
+      limit: 10,
+      depth: 0,
+    })
+    expect(docs.map((section) => section.id)).toContain(old.id)
+    expect(docs).toHaveLength(1)
+  })
+
   it('creates the CV content and does not duplicate it on a second run', async () => {
     const first = await seed(payload, quiet)
     expect(first.sections).toBeGreaterThanOrEqual(sections.length)

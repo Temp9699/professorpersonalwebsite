@@ -4,11 +4,10 @@ import {
   pagePath,
   pageTextsField,
   type PageKey,
-  type TextPageKey,
 } from '@/utilities/pages'
 
-/** Sidebar order (docs/content-model.md). `children` are the indented sub-items. */
-export const navConfig: { key: PageKey; children?: TextPageKey[] }[] = [
+/** Sidebar order (docs/content-model.md). */
+export const navConfig: { key: PageKey }[] = [
   { key: 'home' },
   { key: 'about' },
   { key: 'education' },
@@ -16,7 +15,7 @@ export const navConfig: { key: PageKey; children?: TextPageKey[] }[] = [
   { key: 'research' },
   { key: 'consultancy' },
   { key: 'publications' },
-  { key: 'creative-projects', children: ['literature', 'curating'] },
+  { key: 'creative-projects' },
   { key: 'awards' },
   { key: 'gallery' },
   { key: 'hopefullyhope' },
@@ -50,9 +49,8 @@ export const buildNavItems = (pageTexts: PageText | null, homeLabel: string): Na
       level,
     })
   }
-  for (const { key, children } of navConfig) {
+  for (const { key } of navConfig) {
     push(key, 0)
-    children?.forEach((child) => push(child, 1))
   }
   return items
 }
@@ -69,9 +67,9 @@ export const getActiveKeys = (
   if (path === '/') return { current: 'home', parent: null }
   if (path.startsWith('/activities/')) return { current: 'consultancy', parent: null }
   if (path === '/creative-projects/literature')
-    return { current: 'literature', parent: 'creative-projects' }
+    return { current: 'creative-projects', parent: null }
   if (path === '/creative-projects/curating')
-    return { current: 'curating', parent: 'creative-projects' }
+    return { current: 'creative-projects', parent: null }
   const match = navConfig.find(({ key }) => key !== 'home' && pagePath(key) === path)
   return { current: match?.key ?? null, parent: null }
 }

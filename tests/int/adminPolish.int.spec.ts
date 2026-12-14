@@ -71,11 +71,13 @@ describe('title in one language is enough', () => {
   it('still rejects an item with no title in any language, in the admin language', async () => {
     await expect(
       payload.create({ collection: 'entries', locale: 'th', data: { section: degrees } }),
-    ).rejects.toThrow('The following field is invalid: Title')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: ชื่อรายการ')
     const result = await payload
       .create({ collection: 'entries', locale: 'th', data: { section: degrees } })
       .catch((error) => error)
-    expect(JSON.stringify(result.data)).toContain('Please enter a title in Thai or English')
+    expect(JSON.stringify(result.data)).toContain(
+      'กรุณากรอกชื่อเป็นภาษาไทยหรือภาษาอังกฤษ',
+    )
   })
 
   it('gives a friendly message for an end year before the start year', async () => {
@@ -86,7 +88,7 @@ describe('title in one language is enough', () => {
         data: { section: degrees, title: 'Bad range', startYear: 2020, endYear: 2010 },
       })
       .catch((error) => error)
-    expect(JSON.stringify(result.data)).toContain('Please check both years')
+    expect(JSON.stringify(result.data)).toContain('กรุณาตรวจสอบปีทั้งสองช่อง')
   })
 })
 
@@ -126,7 +128,7 @@ describe('media in use cannot be deleted', () => {
     cleanup.push({ collection: 'activities', id: activity.id })
 
     await expect(payload.delete({ collection: 'media', id: media.id })).rejects.toThrow(
-      /still used in: Activity "T031 activity"/,
+      /ยังถูกใช้อยู่ใน: กิจกรรม "T031 activity"/,
     )
     await payload.update({
       collection: 'activities',
@@ -172,7 +174,9 @@ describe('media in use cannot be deleted', () => {
     })
     cleanup.push({ collection: 'activities', id: activity.id })
     // The draft uses the file: blocked.
-    await expect(payload.delete({ collection: 'media', id: media.id })).rejects.toThrow(/still used in/)
+    await expect(payload.delete({ collection: 'media', id: media.id })).rejects.toThrow(
+      /ยังถูกใช้อยู่ใน/,
+    )
     // Autosave removes the photo; a never-published doc only writes the versions table.
     await payload.update({
       collection: 'activities',

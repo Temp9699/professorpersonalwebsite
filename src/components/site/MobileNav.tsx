@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { usePathname } from '@/i18n/navigation'
+import { cn } from '@/utilities/ui'
 
 import { NavList } from './NavList'
 import type { NavItem } from './nav'
@@ -28,15 +29,17 @@ export function MobileNav({
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   const pathname = usePathname()
+  const previousPathnameRef = useRef(pathname)
 
   const close = useCallback(() => {
     setOpen(false)
     buttonRef.current?.focus()
   }, [])
 
-  // Close on navigation (focus stays where the new page puts it).
+  // Close on navigation, but do not reset a click that races the initial effect.
   useEffect(() => {
-    setOpen(false)
+    if (previousPathnameRef.current !== pathname) setOpen(false)
+    previousPathnameRef.current = pathname
   }, [pathname])
 
   useEffect(() => {
@@ -91,38 +94,50 @@ export function MobileNav({
         {t('Common.contents')}
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50">
-          <div aria-hidden="true" className="absolute inset-0 bg-ink/40" onClick={close} />
-          <div
-            aria-labelledby={titleId}
-            aria-modal="true"
-            className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-bg px-6 py-5"
-            id="mobile-nav-panel"
-            ref={panelRef}
-            role="dialog"
-          >
-            <div className="mb-6 flex items-center justify-between">
-              <p className="type-h2" id={titleId} lang="en">
-                {t('Common.contents')}
-              </p>
-              <button
-                aria-label={t('Shell.close')}
-                className="inline-flex size-[44px] items-center justify-center rounded-(--radius-token) bg-accent text-ink"
-                onClick={close}
-                ref={closeRef}
-                type="button"
-              >
-                <span aria-hidden="true">✕</span>
-              </button>
-            </div>
-            <nav aria-label={t('Common.contents')}>
-              <NavList items={items} onNavigate={() => setOpen(false)} />
-            </nav>
-            <SiteFooter email={email} name={name} />
+      <div
+        aria-hidden={!open}
+        className={cn(
+          'fixed inset-0 z-50 transition-opacity duration-200',
+          open ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-ink/40"
+          onClick={open ? close : undefined}
+        />
+        <div
+          aria-labelledby={titleId}
+          aria-modal={open ? true : undefined}
+          className={cn(
+            'absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto bg-bg px-6 py-5 transition-transform duration-300 ease-out',
+            open ? 'translate-x-0' : '-translate-x-full',
+          )}
+          id="mobile-nav-panel"
+          inert={!open}
+          ref={panelRef}
+          role="dialog"
+        >
+          <div className="mb-6 flex items-center justify-between">
+            <p className="type-h2" id={titleId} lang="en">
+              {t('Common.contents')}
+            </p>
+            <button
+              aria-label={t('Shell.close')}
+              className="inline-flex size-[44px] items-center justify-center rounded-(--radius-token) bg-accent text-ink"
+              onClick={close}
+              ref={closeRef}
+              type="button"
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
           </div>
+          <nav aria-label={t('Common.contents')}>
+            <NavList items={items} onNavigate={() => setOpen(false)} />
+          </nav>
+          <SiteFooter email={email} name={name} />
         </div>
-      )}
+      </div>
     </>
   )
 }

@@ -2,6 +2,7 @@
   "Common": {
     "contents": "Contents",
     "aboutMe": "About Me",
+    "back": "Back",
     "backToHome": "Back to Home",
     "since": "ตั้งแต่ {year}",
     "comingSoon": "Content coming soon"

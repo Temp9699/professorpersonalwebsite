@@ -100,8 +100,15 @@ publishing, and a non-technical admin experience.
 - Page titles and structural labels follow the Figma design.
 - List items have date, title, meta, and optional external/detail arrow.
 - Empty sections and empty pages have explicit empty states.
-- Activity detail pages are the only content with their own detail route.
-- Publications have no detail route in the Figma; they link out through DOI or URL.
+- Activity, publication, Selected Projects, Literature, and Curating entries have individual detail routes.
+- Publication list rows open `/publications/[id]`; the detail page currently shows the CMS title and
+  “Content coming soon.”
+- Selected Projects, Literature, and Curating entries open their own detail routes; their pages also
+  currently show “Content coming soon.”
+- The Literature and Curating pages have a Back button to Creative Projects.
+- The Creative Projects overview keeps “View all” links to Literature and Curating; those sub-pages
+  are intentionally absent from the Contents sidebar.
+- The Curating seed has two sample entries.
 - Creative Projects is the menu label for:
   - Literature;
   - Curating.
@@ -130,7 +137,7 @@ The Figma and project requirements do not include:
 - e-commerce;
 - contact form;
 - search;
-- publication detail pages;
+- publication detail pages with full content (only the content-coming-soon shell is implemented);
 - teaching/lab collections;
 - a blog or template posts/pages system.
 
@@ -241,13 +248,16 @@ Public routes live under `src/app/(frontend)/[locale]/`.
 - `research/page.tsx`: Research & Projects.
 - `consultancy/page.tsx`: Consultancy & Public Lectures.
 - `publications/page.tsx`: Academic Publications.
+- `publications/[id]/page.tsx`: Publication detail.
 - `creative-projects/page.tsx`: Creative Projects overview.
 - `creative-projects/literature/page.tsx`: Literature.
 - `creative-projects/curating/page.tsx`: Curating.
+- `creative-projects/[page]/[id]/page.tsx`: Literature/Curating entry detail.
 - `awards/page.tsx`: Awards & Honors.
 - `gallery/page.tsx`: Gallery.
 - `hopefullyhope/page.tsx`: HopefullyHope.
 - `activities/[slug]/page.tsx`: Activity detail.
+- `research/projects/[id]/page.tsx`: Selected Projects detail.
 - `not-found.tsx`: localized 404 UI.
 - `[...rest]/page.tsx`: unknown localized paths → 404.
 
@@ -280,6 +290,9 @@ Important helpers:
 - `src/i18n/textLang.ts`: determine the language of CMS text.
 - `src/utilities/getSectionsWithItems.ts`: CV page data.
 - `src/utilities/getActivities.ts`: recent activities/detail lookup.
+- `src/utilities/getPublications.ts`: publication detail lookup and static IDs.
+- `src/utilities/getCreativeEntries.ts`: Literature/Curating detail lookup and static IDs.
+- `src/utilities/getResearchProjects.ts`: Selected Projects detail lookup and static IDs.
 - `src/utilities/getGlobalLocalized.ts`: localized globals.
 - `src/utilities/getSelectedWork.ts`: ordered home-page selected work.
 - `src/utilities/itemFormat.ts`: date/meta/link/anchor formatters.
@@ -584,7 +597,8 @@ Important admin UX:
 The current workspace at `D:\professorpersonalwebsite` is a Git repository.
 
 - `origin` is `https://github.com/Temp9699/professorpersonalwebsite.git`.
-- `main` and `origin/main` were synchronized at commit `eeb61a7` before this handoff commit.
+- `main` was the current branch for this handoff.
+- The current session added the project overview update and the requested frontend/detail-page changes.
 - The task branches `task/T-010-011-pages`, `task/T-012-013-pages`,
   `task/T-020-seo`, and `task/T-031-admin-polish` have no unique commits beyond `main`;
   their work is already merged.
@@ -633,9 +647,9 @@ These production items are deferred and require human/account decisions.
 Verified on 2026-12-14:
 
 - `npx tsc --noEmit`: passed.
-- `npm run i18n:check`: passed; 30 keys in both catalogs.
-- `npm run test:int`: 11 files, 104 tests passed.
-- `npm run test:e2e`: 6 tests passed.
+- `npm run i18n:check`: passed; 31 keys in both catalogs.
+- `npm run test:int`: 11 files, 110 tests passed.
+- `npm run test:e2e`: 17 tests passed.
 - `npm run build`: passed.
 - `npm run lint`: 0 errors, 4 warnings in the existing template migration.
 
@@ -661,6 +675,8 @@ Completed from the backlog:
 - T-013: Activity detail, Gallery, HopefullyHope, localized 404.
 - T-031: admin polish follow-ups.
 - T-020: SEO and metadata.
+- 2026-12-14 follow-up: Thai-first admin priority, detail routes for publications/creative entries,
+  Selected Work detail links, sample Curating entries, and animated mobile Contents drawer.
 
 The implementation is substantially complete for localhost use.
 

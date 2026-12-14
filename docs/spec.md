@@ -27,11 +27,14 @@
 | Academic Experience | `/experience` | `desktop-th-experience` | `mobile-th-experience` | Thammasat University, Visiting Research |
 | Research & Projects | `/research` | `desktop-th-research` | `mobile-th-research` | Research Interests, Selected Projects |
 | Consultancy & Public Lectures | `/consultancy` | `desktop-th-consultancy` | `mobile-th-consultancy` | Lectures & Workshops (activities), Consultancy |
-| Academic Publications | `/publications` | `desktop-th-publications` | `mobile-th-publications` | Journal Articles, Books & Chapters. No detail pages in Figma (answer 5) |
+| Academic Publications | `/publications` | `desktop-th-publications` | `mobile-th-publications` | Journal Articles, Books & Chapters |
+| Publication detail | `/publications/[id]` | — | — | Individual publication page; content coming soon |
 | **Creative Projects** | `/creative-projects` | — (not in Figma; professor feedback) | — | Overview of Literature + Curating, built from the same components |
 | Literature | `/creative-projects/literature` | `desktop-th-literature` | `mobile-th-literature` | Original Writing, Translations |
-| Curating | `/creative-projects/curating` | — (not in Figma) | — | Same layout; empty state until content exists |
-| Awards & Honors | `/awards` | `desktop-th-awards` | `mobile-th-awards` | Research, Literature |
+| Literature detail | `/creative-projects/literature/[id]` | — | — | Individual Literature entry page; content coming soon |
+| Curating | `/creative-projects/curating` | — (not in Figma) | — | Same layout; sample curating entries |
+| Curating detail | `/creative-projects/curating/[id]` | — | — | Individual Curating entry page; content coming soon |
+| Awards & Honors | `/awards` | `desktop-th-awards` | `mobile-th-awards` | Research, Awarded Literature |
 | Gallery | `/gallery` | `desktop-th-gallery` | `mobile-th-gallery` | Empty state in Figma ("No photos have been published yet.") |
 | HopefullyHope Project | `/hopefullyhope` | `desktop-th-hopefullyhope` | `mobile-th-hopefullyhope` | "Project details are forthcoming." |
 | Activity detail | `/activities/[slug]` | `desktop-th-activity-*` (3) | `mobile-th-activity-*` (3) | Date, title, subtitle, body, "← Back to Home" |
@@ -44,7 +47,8 @@
 - Drafts and version history; nothing is public until published
 - Each language version of an item is published **independently**; visitors switch versions with the language toggle
 - Fallback to the other language when a translation is missing — the item is still shown in its source language (badge only on activity detail pages — ADR-016)
-- **Creative Projects** replaces "Literature" in the menu, with sub-pages **Literature** and **Curating** (professor's final feedback, 2026-12-14)
+- **Creative Projects** replaces "Literature" in the menu. Its overview links to the **Literature** and
+  **Curating** sub-pages with "View all" buttons; those sub-pages stay off the side navigation.
 - Everything works locally (`npm run dev`) with seeded real content from the CV; deployment comes later (developer, 2026-12-14)
 
 ## Non-goals
@@ -57,7 +61,7 @@
 | 2 | Thai date format | **Gregorian** (ค.ศ.) in both languages — `th-TH-u-ca-gregory` | 2026-12-14 |
 | 3 | Publish per language? | **Yes, separately** — one document holds both language versions; each version is published on its own; the language toggle switches between them | 2026-12-14 |
 | 4 | Thai-only posts on EN blog | **Show anyway**, both directions. (There is no blog in the Figma; applies to activities and all CV items) | 2026-12-14 |
-| 5 | Publication detail pages | **Follow Figma** → the Figma has **none**; publications link out via DOI/URL. Scholar meta tags are therefore out of scope (ADR-015) | 2026-12-14 |
+| 5 | Publication detail pages | **Yes** → every publication has an individual page; list arrows open that page. DOI/URL remain available on the publication record for later use. | 2026-12-14 |
 | 6 | Extra collections | **Follow Figma** → no teaching/lab collections. Figma adds Gallery and HopefullyHope Project | 2026-12-14 |
 | 7 | Contact form / search | **Follow Figma** → neither is in the Figma; About shows email contacts. Search + form builder removed | 2026-12-14 |
 | 8 | Bulk import | Delegated to the developer → **no BibTeX/ORCID integration**. The seed script loads the real CV content (ADR-014, ADR-017) | 2026-12-14 |

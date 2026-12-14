@@ -18,8 +18,17 @@ import type { Locale } from '@/i18n/locales'
 import { localizedQuery } from '@/i18n/query'
 import type { Activity, Entry, Publication, Section } from '@/payload-types'
 import { getActivityBySlug, getRecentActivities } from '@/utilities/getActivities'
+import {
+  getCreativeEntryById,
+  getPublishedCreativeEntryIds,
+} from '@/utilities/getCreativeEntries'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
+import { getPublicationById, getPublishedPublicationIds } from '@/utilities/getPublications'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
+import {
+  getPublishedResearchProjectIds,
+  getResearchProjectById,
+} from '@/utilities/getResearchProjects'
 import { getSelectedWork } from '@/utilities/getSelectedWork'
 
 let payload: Payload
@@ -59,6 +68,8 @@ beforeAll(async () => {
   s.journals = await section('Journal Articles', 'publications', 10)
   s.lectures = await section('Lectures & Workshops', 'consultancy', 10)
   s.consultancy = await section('Consultancy', 'consultancy', 20)
+  s.projects = await section('Selected Projects', 'research', 20)
+  s.curating = await section('Selected Curating', 'curating', 10)
 
   e.phd = await entry({ section: s.degrees.id, title: 'Ph.D.', startYear: 2010 })
   e.ma = await entry({ section: s.degrees.id, title: 'M.A.', startYear: 2015 })
@@ -76,6 +87,16 @@ beforeAll(async () => {
     title: 'Music Industry Nexus',
     startYear: 2025,
     ongoing: true,
+  })
+  e.project = await entry({
+    section: s.projects.id,
+    title: 'Research project',
+    startYear: 2025,
+  })
+  e.curating = await entry({
+    section: s.curating.id,
+    title: 'Curating sample',
+    startYear: 2025,
   })
 
   pub = await payload.create({
@@ -129,6 +150,7 @@ describe('access', () => {
       ...localizedQuery('en', true),
       where: { id: { equals: e.draftOnly.id } },
     })
+
     expect(docs[0]).toMatchObject({ title: 'Secret draft' })
   })
 
@@ -156,6 +178,33 @@ describe('access', () => {
 
     await payload.updateGlobal({ slug: 'gallery', data: { photos: [], _status: 'published' } })
     expect(await getGlobalLocalized('gallery', 'en', false)).not.toBeNull()
+  })
+})
+
+describe('research project details', () => {
+  it('loads only entries from the Selected Projects section', async () => {
+    expect(await getResearchProjectById(e.project.id, 'en', false)).toMatchObject({
+      id: e.project.id,
+      title: 'Research project',
+    })
+    expect(await getResearchProjectById(e.phd.id, 'en', false)).toBeNull()
+    expect(await getPublishedResearchProjectIds()).toContain(e.project.id)
+  })
+})
+
+describe('publication and creative detail helpers', () => {
+  it('loads publications and only entries from the requested Creative Projects page', async () => {
+    expect(await getPublicationById(pub.id, 'en', false)).toMatchObject({
+      id: pub.id,
+      title: 'Rural community revitalization',
+    })
+    expect(await getPublishedPublicationIds()).toContain(pub.id)
+    expect(await getCreativeEntryById(e.curating.id, 'curating', 'en', false)).toMatchObject({
+      id: e.curating.id,
+      title: 'Curating sample',
+    })
+    expect(await getCreativeEntryById(e.book.id, 'curating', 'en', false)).toBeNull()
+    expect(await getPublishedCreativeEntryIds('curating')).toContain(e.curating.id)
   })
 })
 
@@ -211,8 +260,11 @@ describe('getSectionsWithItems', () => {
     expect(result[1].items).toEqual([expect.objectContaining({ kind: 'entry' })])
   })
 
-  it('a page with nothing published returns [] (empty state)', async () => {
-    expect(await getSectionsWithItems('curating', 'en', false)).toEqual([])
+  it('curating shows its sample entries', async () => {
+    const result = await getSectionsWithItems('curating', 'en', false)
+    expect(result).toHaveLength(1)
+    expect(result[0].section.title).toBe('Selected Curating')
+    expect(result[0].items[0].doc.id).toBe(e.curating.id)
   })
 })
 
@@ -284,13 +336,13 @@ describe('getSelectedWork', () => {
     expect(work.map(({ kind, href, page, label }) => ({ kind, href, page, label }))).toEqual([
       {
         kind: 'publication',
-        href: `/publications#item-publication-${pub.id}`,
+        href: `/publications/${pub.id}`,
         page: 'publications',
         label: null,
       },
       {
         kind: 'entry',
-        href: `/creative-projects/literature#item-entry-${e.book.id}`,
+        href: `/creative-projects/literature/${e.book.id}`,
         page: 'literature',
         label: 'Literature · Baan Nangsu',
       },
@@ -317,7 +369,7 @@ describe('validation', () => {
         locale: 'en',
         data: { doi: 'not-a-doi' },
       }),
-    ).rejects.toThrow('The following field is invalid: DOI (optional)')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: DOI (ไม่บังคับ)')
   })
 
   it('rejects an end year before the start year and years out of range', async () => {
@@ -342,7 +394,7 @@ describe('validation', () => {
           language: 'en',
         },
       }),
-    ).rejects.toThrow('The following field is invalid: Section')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: หัวข้อย่อย')
   })
 })
 

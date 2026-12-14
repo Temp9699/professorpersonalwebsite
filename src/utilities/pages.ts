@@ -17,6 +17,8 @@ export const sectionPageKeys = [
 
 export type SectionPageKey = (typeof sectionPageKeys)[number]
 
+export type CreativePageKey = 'literature' | 'curating'
+
 /** Every page that has a Page Texts entry (title + intro). */
 export const textPageKeys = [
   'about',
@@ -52,6 +54,19 @@ export const pagePath = (key: PageKey): string => {
 
 /** Path of an activity detail page (its sidebar highlights `consultancy`). */
 export const activityPath = (slug: string) => `/activities/${slug}`
+
+/** Path of a Research & Projects detail page. */
+export const researchProjectPath = (id: number | string) => `/research/projects/${id}`
+
+/** Path of an Academic Publication detail page. */
+export const publicationPath = (id: number | string) => `/publications/${id}`
+
+/** Path of a Literature or Curating detail page. */
+export const creativeProjectEntryPath = (page: CreativePageKey, id: number | string) =>
+  `/creative-projects/${page}/${id}`
+
+/** Selected Projects section sort order (stable seed convention). */
+export const researchProjectSectionSortOrder = 20
 
 /** Sections on these pages hold entries (all section pages except publications). */
 export const entryPageKeys = sectionPageKeys.filter((key) => key !== 'publications')
