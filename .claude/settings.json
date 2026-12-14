@@ -1,13 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(pnpm lint)",
-      "Bash(pnpm tsc --noEmit)",
-      "Bash(pnpm generate:types)",
-      "Bash(pnpm generate:importmap)",
-      "Bash(pnpm i18n:check)",
-      "Bash(pnpm test:int:*)",
-      "Bash(pnpm test:e2e:*)",
+      "Bash(npm run lint)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npm run generate:types)",
+      "Bash(npm run generate:importmap)",
+      "Bash(npm run i18n:check)",
+      "Bash(npm run test:int:*)",
+      "Bash(npm run test:e2e:*)",
       "Bash(git status)",
       "Bash(git diff:*)",
       "Bash(git log:*)",

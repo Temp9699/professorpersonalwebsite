@@ -10,11 +10,11 @@ Bash: checks and read-only git only (`git diff`, `git log`, `git status`).
 
 ## 1. Automated checks
 ```bash
-pnpm tsc --noEmit
-pnpm lint
-pnpm i18n:check
+npx tsc --noEmit
+npm run lint
+npm run i18n:check
 ```
-Plus relevant tests. Run `pnpm build` at milestones or when asked.
+Plus relevant tests. Run `npm run build` at milestones or when asked.
 Report only failing output excerpts, not full logs.
 
 ## 2. Code review (`git diff main...HEAD`)

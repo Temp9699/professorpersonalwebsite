@@ -19,7 +19,7 @@ Your output becomes the pattern every later task copies, so make it simple and c
 - Add tests that lock the behaviour in (redirects, fallback, preview path).
 
 ## Before finishing
-- `pnpm tsc --noEmit`, `pnpm lint`, relevant tests pass.
+- `npx tsc --noEmit`, `npm run lint`, relevant tests pass.
 - Append decisions to `docs/decisions.md` (context → decision → consequences).
 - Commit on the task branch.
 

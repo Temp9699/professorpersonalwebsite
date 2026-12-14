@@ -20,7 +20,7 @@
 ## 2. Actual project state (snapshot)
 | Item | Found | Guide assumes | Impact |
 |---|---|---|---|
-| Package manager | **npm** (`package-lock.json`, `.npmrc` with `legacy-peer-deps`, Docker + Playwright `webServer` run `npm`). pnpm is **not installed** | pnpm only | Every `pnpm …` command in CLAUDE.md, agents and `.claude/settings.json` will fail → **DECISION NEEDED (Q1)** |
+| Package manager | **npm** (`package-lock.json`, `.npmrc` with `legacy-peer-deps`, Docker + Playwright `webServer` run `npm`). pnpm is **not installed** | pnpm only | **RESOLVED (Q1): keep npm** — ADR-008; CLAUDE.md, agents, settings allow-list, backlog and i18n.md updated to `npm run …` / `npx tsc --noEmit` |
 | Node | Local `v26.15.0`; Docker image `node:24.22.3`; `engines` allows 22 / 24 / ≥26 | Node 22 | **DECISION NEEDED (Q2)** |
 | Next.js | `16.4.6` → request interceptor is `proxy.ts` (verify in T-000 via `node_modules/next/dist/docs/`). Neither `src/middleware.ts` nor `src/proxy.ts` exists yet | "middleware.ts (proxy.ts in 16 — verify)" | T-000 / T-001 |
 | Payload | `3.96.0` (all `@payloadcms/*` pinned) | Payload 3 | OK |
@@ -47,7 +47,7 @@ Copilot's note was partly right: the Payload/Lexical/drizzle chains have no safe
 they just need a manual version bump in `package.json` (**DECISION NEEDED (Q8)**).
 
 ## 4. Proposed amendments (NOT applied — guide rule B1 says files must stay verbatim)
-1. **Package manager commands** — after Q1, update CLAUDE.md "Commands", `.claude/settings.json` allow-list,
+1. **Package manager commands** — ✅ APPLIED after Q1 (npm). Originally: after Q1, update CLAUDE.md "Commands", `.claude/settings.json` allow-list,
    `implementer.md`, `qa-reviewer.md` and `architect.md` (`pnpm …` → `npm run …` / `npx tsc --noEmit`) — or switch the repo to pnpm.
    T-000 is already meant to correct CLAUDE.md commands; the agent files and settings need the same change.
 2. **Load AGENTS.md into Claude's context** — add a line `@AGENTS.md` near the top of `CLAUDE.md`.
@@ -57,7 +57,7 @@ they just need a manual version bump in `package.json` (**DECISION NEEDED (Q8)**
 5. **Figma**: fill `[FIGMA FILE URL]` in `docs/spec.md`; optionally a `haiku` chore to collect per-page EN/TH frame links via Figma MCP into the spec table.
 
 ## 5. Open questions for the human (see final chat report for the full list)
-Q1 npm vs pnpm · Q2 Node version · Q3 professor details · Q4 Figma seat/plan + frame links + fonts ·
+Q1 npm vs pnpm (✅ npm) · Q2 Node version · Q3 professor details · Q4 Figma seat/plan + frame links + fonts ·
 Q5 professor answers 1–8 (`docs/spec.md`) · Q6 approve amendments in §4 · Q7 `.gitattributes` ·
 Q8 dependency bumps · Q9 migration strategy (keep the initial migration + add incremental ones, or regenerate once before T-003 since no real data exists) ·
 Q10 hosting target (affects T-023 adapters).

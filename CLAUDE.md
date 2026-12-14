@@ -17,21 +17,23 @@ preview, and never needs a developer after handover.
 - PostgreSQL via `@payloadcms/db-postgres`
 - Tailwind CSS + shadcn/ui (from template), Lexical rich text
 - Payload localization (`en`, `th`) + next-intl for routing and UI strings (see `docs/i18n.md`)
-- Package manager: **pnpm** only. Node 22. Exact versions: `package.json`
+- Package manager: **npm** only (`package-lock.json`, `.npmrc` sets `legacy-peer-deps`). Never use pnpm or yarn. See ADR-008.
+- Node: 22 (confirm — local machine has 26, Docker image uses 24). Exact versions: `package.json`
+- Local database: Postgres 16 via `docker compose up -d postgres` (host port 5433)
 
 ## Commands (verified/updated in task T-000)
 ```bash
-pnpm dev                       # http://localhost:3000 → redirects to /en or /th; admin at /admin
-pnpm build
-pnpm lint
-pnpm tsc --noEmit
-pnpm generate:types            # REQUIRED after any collection/global/field change
-pnpm generate:importmap        # REQUIRED after adding custom admin components
-pnpm payload migrate:create <name>
-pnpm payload migrate
-pnpm test:e2e                  # verify script name
-pnpm test:int                  # verify script name
-pnpm i18n:check                # en/th message key parity (added in T-001)
+npm run dev                              # http://localhost:3000 → redirects to /en or /th; admin at /admin
+npm run build
+npm run lint
+npx tsc --noEmit
+npm run generate:types                   # REQUIRED after any collection/global/field change
+npm run generate:importmap               # REQUIRED after adding custom admin components
+npm run payload -- migrate:create <name>
+npm run payload -- migrate
+npm run test:e2e                         # Playwright, tests/e2e (script name confirmed)
+npm run test:int                         # Vitest, tests/int (script name confirmed)
+npm run i18n:check                       # en/th message key parity (added in T-001)
 ```
 
 ## Docs — read before working (only the sections your task needs)
@@ -79,7 +81,7 @@ src/payload-types.ts           GENERATED — never edit
 - Live preview URLs include the locale prefix.
 - `afterChange` + `afterDelete` revalidation hooks as listed in content-model.md.
 - All uploads require `alt` (localized).
-- After schema changes run `pnpm generate:types`.
+- After schema changes run `npm run generate:types`.
 - **Renaming/removing fields or changing `localized` on an existing field can lose data.** STOP and flag for human review.
 - No new plugins/dependencies without approval; log approved ones in `docs/decisions.md`.
 
@@ -108,7 +110,7 @@ src/payload-types.ts           GENERATED — never edit
 
 ## Definition of Done
 - [ ] Acceptance criteria all met
-- [ ] `pnpm tsc --noEmit`, `pnpm lint`, `pnpm i18n:check` pass
+- [ ] `npx tsc --noEmit`, `npm run lint`, `npm run i18n:check` pass
 - [ ] Relevant tests added/updated and passing
 - [ ] Works in BOTH `/en` and `/th`
 - [ ] UI tasks: design-reviewer reports no Blocker/Major issues

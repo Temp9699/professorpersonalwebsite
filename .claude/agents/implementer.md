@@ -20,14 +20,14 @@ You are a senior full-stack engineer specialising in Payload CMS 3 and Next.js A
 - No hard-coded UI text — add keys to BOTH `en.json` and `th.json`.
 - Payload: `localized` exactly per content-model.md; bilingual labels/descriptions; drafts; access; live preview with locale; revalidation for both locales.
 - Frontend queries pass `locale`, opposite `fallbackLocale`, `draft`.
-- After schema changes: `pnpm generate:types` (+ `pnpm generate:importmap` for admin components).
+- After schema changes: `npm run generate:types` (+ `npm run generate:importmap` for admin components).
 - Add/update tests; cover both locales where behaviour differs.
 
 ## Before finishing
 ```bash
-pnpm tsc --noEmit
-pnpm lint
-pnpm i18n:check
+npx tsc --noEmit
+npm run lint
+npm run i18n:check
 ```
 Plus relevant tests. Commit with a Conventional Commit on the task branch.
 

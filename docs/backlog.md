@@ -12,7 +12,7 @@ owner: `agent` (default) | `human`
 ### T-000 · Verify scaffold and commands
 - status: todo · depends: — · model: sonnet · ui: none
 - acceptance:
-  - [ ] `pnpm dev`, `build`, `lint`, `tsc --noEmit`, `generate:types` work
+  - [ ] `npm run dev`, `build`, `lint`, `tsc --noEmit`, `generate:types` work
   - [ ] Test script names confirmed; CLAUDE.md "Commands" section corrected
   - [ ] Template Next.js/Payload versions recorded in decisions.md
   - [ ] Note whether middleware file is `middleware.ts` or `proxy.ts`
@@ -22,7 +22,7 @@ owner: `agent` (default) | `human`
 - acceptance:
   - [ ] Payload localization (en, th) + admin i18n (en, th)
   - [ ] Routes under `[locale]`; `/` redirects; matcher excludes admin/api/next/_next/media/files
-  - [ ] next-intl messages + `pnpm i18n:check` script
+  - [ ] next-intl messages + `npm run i18n:check` script
   - [ ] Helpers: revalidateLocalized, formatDate, locale-aware Link, query helper with fallbackLocale
   - [ ] Language switcher keeps current path; `<html lang>` correct
   - [ ] Live preview opens the correct locale

@@ -25,3 +25,10 @@ small tasks, `/clear` between tasks, design review only on complete pages.
 
 **ADR-007 · Ownership** — Developer must not be needed after handover → all production
 accounts in the professor's name; email adapter mandatory for password resets.
+
+**ADR-008 · npm, not pnpm** — The repo was scaffolded with npm (`package-lock.json`,
+`.npmrc` with `legacy-peer-deps`, Docker and Playwright `webServer` run npm) and pnpm is not
+installed; the setup guide assumed pnpm → keep **npm** (decided by the developer, 2026-12-14).
+All agent docs/settings use `npm run <script>`, `npx tsc --noEmit` and
+`npm run payload -- <cmd>` → never add a pnpm/yarn lockfile; new scripts go in `package.json`
+and are run with `npm run`.
