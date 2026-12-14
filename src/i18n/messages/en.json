@@ -1,0 +1,30 @@
+{
+  "Common": {
+    "contents": "Contents",
+    "aboutMe": "About Me",
+    "backToHome": "Back to Home",
+    "since": "Since {year}",
+    "comingSoon": "Content coming soon"
+  },
+  "EmptyState": {
+    "gallery": "No photos have been published yet.",
+    "hopefullyhope": "Project details are forthcoming."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "th": "TH",
+    "en": "EN",
+    "switchTo": "Switch to {language}"
+  },
+  "Languages": {
+    "th": "Thai",
+    "en": "English"
+  },
+  "Home": {
+    "placeholder": "The site is being built."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved."
+  }
+}

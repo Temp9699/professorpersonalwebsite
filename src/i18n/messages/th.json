@@ -1,0 +1,30 @@
+{
+  "Common": {
+    "contents": "Contents",
+    "aboutMe": "About Me",
+    "backToHome": "Back to Home",
+    "since": "ตั้งแต่ {year}",
+    "comingSoon": "Content coming soon"
+  },
+  "EmptyState": {
+    "gallery": "No photos have been published yet.",
+    "hopefullyhope": "Project details are forthcoming."
+  },
+  "LocaleSwitcher": {
+    "label": "เลือกภาษา",
+    "th": "TH",
+    "en": "EN",
+    "switchTo": "เปลี่ยนเป็น{language}"
+  },
+  "Languages": {
+    "th": "ภาษาไทย",
+    "en": "ภาษาอังกฤษ"
+  },
+  "Home": {
+    "placeholder": "เว็บไซต์อยู่ระหว่างการจัดทำ"
+  },
+  "NotFound": {
+    "title": "ไม่พบหน้าที่ต้องการ",
+    "description": "หน้าที่คุณค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว"
+  }
+}

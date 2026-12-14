@@ -26,7 +26,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  globalIgnores(['.next/', '.claude/tmp/', 'scripts/**/*.cjs', 'src/payload-types.ts', 'src/payload-generated-schema.ts']),
+  globalIgnores(['.next/', '.next-agent/', '.claude/tmp/', 'scripts/**/*.cjs', 'src/payload-types.ts', 'src/payload-generated-schema.ts']),
 ])
 
 export default eslintConfig

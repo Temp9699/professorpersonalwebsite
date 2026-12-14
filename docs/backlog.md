@@ -37,16 +37,16 @@ owner: `agent` (default) | `human`
 ## Phase 1 — CMS backend
 
 ### T-001 · i18n foundation
-- status: todo · depends: T-000 · model: opus · ui: none
+- status: done · depends: T-000 · model: opus · ui: none
 - acceptance:
-  - [ ] Payload localization (`th` default, `en`) + admin i18n (en, th)
-  - [ ] Routes under `src/app/(frontend)/[locale]/`; `/` redirects (cookie → Accept-Language → `th`); matcher excludes admin/api/next/_next/media/files
-  - [ ] next-intl messages (`en.json`, `th.json`) + `npm run i18n:check` script (key parity)
-  - [ ] Helpers: `revalidateLocalized`, `formatDate`/`formatYear` (Gregorian default, Buddhist-Era option — ADR-016), locale-aware `Link`, query helper that always passes `locale` + opposite `fallbackLocale` + `draft`
-  - [ ] Language switcher keeps the current path; `<html lang>` correct
-  - [ ] **Per-locale publishing** verified in Payload 3.96 (ADR-012) — working config or documented options
-  - [ ] Live preview URL includes the locale
-  - [ ] Unit tests for helpers; (verify) items in i18n.md resolved; "Helper usage" section filled in
+  - [x] Payload localization (`th` default, `en`) + admin i18n (en, th)
+  - [x] Routes under `src/app/(frontend)/[locale]/`; `/` redirects (cookie → Accept-Language → `th`); matcher excludes admin/api/next/_next/media/files
+  - [x] next-intl messages (`en.json`, `th.json`) + `npm run i18n:check` script (key parity)
+  - [x] Helpers: `revalidateLocalized`, `formatDate`/`formatYear` (Gregorian default, Buddhist-Era option — ADR-016), locale-aware `Link`, query helper that always passes `locale` + opposite `fallbackLocale` + `draft`
+  - [x] Language switcher keeps the current path; `<html lang>` correct
+  - [x] **Per-locale publishing** verified in Payload 3.96 (ADR-012) — working config or documented options
+  - [x] Live preview URL includes the locale
+  - [x] Unit tests for helpers; (verify) items in i18n.md resolved; "Helper usage" section filled in
 
 ### T-002 · Template cleanup
 - status: todo · depends: T-001 · model: sonnet · ui: none

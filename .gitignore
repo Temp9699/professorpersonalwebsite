@@ -38,3 +38,6 @@ content-import/
 figmadesign/
 design/frames/
 tsconfig.tsbuildinfo
+
+# Second dev server output (agents)
+.next-agent/

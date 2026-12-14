@@ -10,7 +10,7 @@ import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
-import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { generatePreviewPath } from '@/i18n/paths'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 
 import {
@@ -39,19 +39,18 @@ export const Pages: CollectionConfig<'pages'> = {
   admin: {
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
-      url: ({ data, req }) =>
-        generatePreviewPath({
-          slug: data?.slug,
-          collection: 'pages',
-          req,
-        }),
+      url: ({ data, locale }) =>
+        data?.slug
+          ? generatePreviewPath({
+              locale: locale.code,
+              path: `/${data.slug === 'home' ? '' : data.slug}`,
+            })
+          : null,
     },
-    preview: (data, { req }) =>
-      generatePreviewPath({
-        slug: data?.slug as string,
-        collection: 'pages',
-        req,
-      }),
+    preview: (data, { locale }) =>
+      data?.slug
+        ? generatePreviewPath({ locale, path: `/${data.slug === 'home' ? '' : data.slug}` })
+        : null,
     useAsTitle: 'title',
   },
   fields: [

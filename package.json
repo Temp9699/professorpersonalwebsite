@@ -19,7 +19,8 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "npm run test:int && npm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.96.0",
@@ -45,6 +46,7 @@
     "graphql": "^16.8.2",
     "lucide-react": "0.563.0",
     "next": "16.4.6",
+    "next-intl": "4.17.2",
     "next-sitemap": "^4.2.3",
     "payload": "3.96.0",
     "prism-react-renderer": "^2.3.1",
