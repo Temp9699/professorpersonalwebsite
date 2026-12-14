@@ -37,14 +37,164 @@
 @source inline("border-warning");
 @source inline("bg-warning/30");
 
+/*
+ * Design tokens (docs/design-tokens.md, measured from the Figma export).
+ * Raw values live in :root / :lang(); `@theme inline` exposes them as Tailwind utilities.
+ */
 @theme {
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
-  --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+
+  --color-bg: #ffffff;
+  --color-canvas: #f5f5f5;
+  --color-ink: #25394c;
+  --color-fg: #33475b;
+  --color-muted: #6b7885;
+  --color-accent: #b7cedd;
+  --color-accent-strong: #7f9db3;
+  --color-border: #d9dee3;
+
+  --radius-token: 2px;
+  --spacing-sidebar: 260px;
+  --container-content: 730px;
+}
+
+@theme inline {
+  --font-sans: var(--font-noto-sans), var(--font-noto-sans-thai), sans-serif;
+  --font-serif: var(--font-tinos), var(--font-noto-sans-thai), serif;
+  --font-thai: var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif;
+  --font-display: var(--ff-display);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* English (and any element marked lang="en", even inside a Thai page) */
+:root,
+:lang(en) {
+  --ff-sans: var(--font-noto-sans), var(--font-noto-sans-thai), sans-serif;
+  --ff-display: var(--font-tinos), var(--font-noto-sans-thai), serif;
+  --fw-display: 400;
+  --fs-display: 3rem;
+  --lh-display: 1.15;
+  --fs-h1: 2.75rem;
+  --lh-h1: 1.15;
+  --fs-h2: 1.625rem;
+  --lh-h2: 1.25;
+  --lh-item-title: 1.45;
+  --fs-body: 1rem;
+  --lh-body: 1.6;
+  --fs-meta: 0.8125rem;
+  --lh-meta: 1.5;
+  --fs-nav: 0.9375rem;
+  --lh-nav: 1.35;
+  --fs-eyebrow: 0.8125rem;
+  --lh-eyebrow: 1.4;
+}
+
+/* Thai: its own font and taller line-heights so tone marks are never clipped */
+:lang(th) {
+  --ff-sans: var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif;
+  --ff-display: var(--font-noto-sans-thai), var(--font-tinos), sans-serif;
+  --fw-display: 300;
+  --fs-display: 2.75rem;
+  --lh-display: 1.35;
+  --fs-h1: 2.75rem;
+  --lh-h1: 1.35;
+  --fs-h2: 1.5rem;
+  --lh-h2: 1.4;
+  --lh-item-title: 1.6;
+  --lh-body: 1.75;
+  --lh-meta: 1.65;
+  --lh-nav: 1.5;
+  --lh-eyebrow: 1.6;
+}
+
+/*
+ * Page-locale (not text-language) choices: in the English view the Figma sets item titles and the
+ * sidebar name in the serif; in the Thai view they are the sans, even for English titles.
+ */
+html {
+  --ff-page-heading: var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif;
+  --fw-item: 500;
+  --fs-item-title: 1.0625rem;
+}
+html[lang='en'] {
+  --ff-page-heading: var(--font-tinos), var(--font-noto-sans-thai), serif;
+  --fw-item: 400;
+  --fs-item-title: 1.25rem;
+}
+
+/* Mobile and tablet (the drawer layout) use smaller display sizes */
+@media (width < 64rem) {
+  :root,
+  :lang(en) {
+    --fs-display: 2.125rem;
+    --fs-h1: 2.125rem;
+    --fs-h2: 1.5rem;
+  }
+  :lang(th) {
+    --fs-display: 2rem;
+    --fs-h1: 2.125rem;
+  }
+}
+
+@layer components {
+  .type-display {
+    font-family: var(--ff-display);
+    font-weight: var(--fw-display);
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
+    color: var(--color-ink);
+  }
+  .type-h1 {
+    font-family: var(--ff-display);
+    font-weight: var(--fw-display);
+    font-size: var(--fs-h1);
+    line-height: var(--lh-h1);
+    color: var(--color-ink);
+  }
+  .type-h2 {
+    font-family: var(--ff-display);
+    font-weight: var(--fw-display);
+    font-size: var(--fs-h2);
+    line-height: var(--lh-h2);
+    color: var(--color-ink);
+  }
+  .type-name {
+    text-wrap: balance;
+    font-family: var(--ff-page-heading);
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .type-item-title {
+    font-family: var(--ff-page-heading);
+    font-weight: var(--fw-item);
+    font-size: var(--fs-item-title);
+    line-height: var(--lh-item-title);
+    color: var(--color-ink);
+  }
+  .type-body {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-fg);
+  }
+  .type-meta {
+    font-size: var(--fs-meta);
+    line-height: var(--lh-meta);
+    color: var(--color-muted);
+  }
+  .type-nav {
+    font-size: var(--fs-nav);
+    line-height: var(--lh-nav);
+  }
+  .type-eyebrow {
+    font-size: var(--fs-eyebrow);
+    line-height: var(--lh-eyebrow);
+    color: var(--color-muted);
+  }
 }
 
 @layer utilities {
@@ -86,81 +236,28 @@
   }
 }
 
+/*
+ * shadcn / admin-bar / RichText still read these names; they alias the design tokens.
+ * The design has no dark mode (T-007), so there is no [data-theme='dark'] block.
+ */
 :root {
-  --background: oklch(100% 0 0deg);
-  --foreground: oklch(14.5% 0 0deg);
-  --card: oklch(96.5% 0.005 265deg);
-  --card-foreground: oklch(14.5% 0 0deg);
-  --popover: oklch(100% 0 0deg);
-  --popover-foreground: oklch(14.5% 0 0deg);
-  --primary: oklch(20.5% 0 0deg);
-  --primary-foreground: oklch(98.5% 0 0deg);
-  --secondary: oklch(97% 0 0deg);
-  --secondary-foreground: oklch(20.5% 0 0deg);
-  --muted: oklch(97% 0 0deg);
-  --muted-foreground: oklch(55.6% 0 0deg);
-  --accent: oklch(97% 0 0deg);
-  --accent-foreground: oklch(20.5% 0 0deg);
+  --background: var(--color-bg);
+  --foreground: var(--color-fg);
+  --card: var(--color-canvas);
+  --card-foreground: var(--color-fg);
+  --primary: var(--color-ink);
+  --primary-foreground: var(--color-bg);
+  --secondary: var(--color-accent);
+  --secondary-foreground: var(--color-ink);
+  --accent-foreground: var(--color-ink);
   --destructive: oklch(57.7% 0.245 27.325deg);
-  --destructive-foreground: oklch(57.7% 0.245 27.325deg);
-  --border: oklch(92.2% 0 0deg);
-  --input: oklch(92.2% 0 0deg);
-  --ring: oklch(70.8% 0 0deg);
-  --chart-1: oklch(64.6% 0.222 41.116deg);
-  --chart-2: oklch(60% 0.118 184.704deg);
-  --chart-3: oklch(39.8% 0.07 227.392deg);
-  --chart-4: oklch(82.8% 0.189 84.429deg);
-  --chart-5: oklch(76.9% 0.188 70.08deg);
-  --radius: 0.625rem;
-  --sidebar: oklch(98.5% 0 0deg);
-  --sidebar-foreground: oklch(14.5% 0 0deg);
-  --sidebar-primary: oklch(20.5% 0 0deg);
-  --sidebar-primary-foreground: oklch(98.5% 0 0deg);
-  --sidebar-accent: oklch(97% 0 0deg);
-  --sidebar-accent-foreground: oklch(20.5% 0 0deg);
-  --sidebar-border: oklch(92.2% 0 0deg);
-  --sidebar-ring: oklch(70.8% 0 0deg);
+  --destructive-foreground: oklch(98.5% 0 0deg);
+  --input: var(--color-border);
+  --ring: var(--color-accent-strong);
+  --radius: 2px;
   --success: oklch(78% 0.08 200deg);
   --warning: oklch(89% 0.1 75deg);
   --error: oklch(75% 0.15 25deg);
-}
-
-[data-theme='dark'] {
-  --background: oklch(14.5% 0 0deg);
-  --foreground: oklch(98.5% 0 0deg);
-  --card: oklch(17% 0 0deg);
-  --card-foreground: oklch(98.5% 0 0deg);
-  --popover: oklch(14.5% 0 0deg);
-  --popover-foreground: oklch(98.5% 0 0deg);
-  --primary: oklch(98.5% 0 0deg);
-  --primary-foreground: oklch(20.5% 0 0deg);
-  --secondary: oklch(26.9% 0 0deg);
-  --secondary-foreground: oklch(98.5% 0 0deg);
-  --muted: oklch(26.9% 0 0deg);
-  --muted-foreground: oklch(70.8% 0 0deg);
-  --accent: oklch(26.9% 0 0deg);
-  --accent-foreground: oklch(98.5% 0 0deg);
-  --destructive: oklch(39.6% 0.141 25.723deg);
-  --destructive-foreground: oklch(63.7% 0.237 25.331deg);
-  --border: oklch(26.9% 0 0deg);
-  --input: oklch(26.9% 0 0deg);
-  --ring: oklch(43.9% 0 0deg);
-  --chart-1: oklch(48.8% 0.243 264.376deg);
-  --chart-2: oklch(69.6% 0.17 162.48deg);
-  --chart-3: oklch(76.9% 0.188 70.08deg);
-  --chart-4: oklch(62.7% 0.265 303.9deg);
-  --chart-5: oklch(64.5% 0.246 16.439deg);
-  --sidebar: oklch(20.5% 0 0deg);
-  --sidebar-foreground: oklch(98.5% 0 0deg);
-  --sidebar-primary: oklch(48.8% 0.243 264.376deg);
-  --sidebar-primary-foreground: oklch(98.5% 0 0deg);
-  --sidebar-accent: oklch(26.9% 0 0deg);
-  --sidebar-accent-foreground: oklch(98.5% 0 0deg);
-  --sidebar-border: oklch(26.9% 0 0deg);
-  --sidebar-ring: oklch(43.9% 0 0deg);
-  --success: oklch(28% 0.1 200deg);
-  --warning: oklch(35% 0.08 70deg);
-  --error: oklch(45% 0.1 25deg);
 }
 
 @theme inline {
@@ -168,38 +265,19 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xl: var(--radius);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
@@ -207,10 +285,18 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
-    @apply bg-background text-foreground min-h-[100vh] flex flex-col;
+    @apply bg-bg text-fg min-h-[100vh] flex flex-col font-sans;
+    font-family: var(--ff-sans);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-accent-strong);
+    outline-offset: 2px;
   }
 }
 

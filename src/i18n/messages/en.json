@@ -20,14 +20,19 @@
     "th": "Thai",
     "en": "English"
   },
-  "Home": {
-    "placeholder": "The site is being built."
-  },
   "NotFound": {
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved."
   },
   "AdminBar": {
     "dashboard": "Dashboard"
+  },
+  "Nav": {
+    "home": "Home"
+  },
+  "Shell": {
+    "skipToContent": "Skip to content",
+    "close": "Close menu",
+    "opensInNewTab": "(opens in a new tab)"
   }
 }

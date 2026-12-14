@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
-import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
+import { Noto_Sans, Noto_Sans_Thai, Tinos } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { draftMode } from 'next/headers'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { LocaleSwitcher } from '@/components/LocaleSwitcher'
+import { SiteShell } from '@/components/site/SiteShell'
 import { locales } from '@/i18n/locales'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { Providers } from '@/providers'
@@ -18,6 +17,25 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import '../globals.css'
+
+const tinos = Tinos({
+  weight: '400',
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-tinos',
+  display: 'swap',
+})
+const notoSans = Noto_Sans({
+  weight: ['400', '500', '600'],
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-noto-sans',
+  display: 'swap',
+})
+const notoSansThai = Noto_Sans_Thai({
+  weight: ['300', '400', '500', '600'],
+  subsets: ['thai', 'latin'],
+  variable: '--font-noto-sans-thai',
+  display: 'swap',
+})
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
@@ -33,7 +51,7 @@ export default async function LocaleLayout({
 
   return (
     <html
-      className={cn(GeistSans.variable, GeistMono.variable)}
+      className={cn(tinos.variable, notoSans.variable, notoSansThai.variable)}
       lang={locale}
       suppressHydrationWarning
     >
@@ -47,9 +65,9 @@ export default async function LocaleLayout({
           <Providers>
             <AdminBar adminBarProps={{ preview: draft }} />
             {draft && <LivePreviewListener />}
-            {/* Bare switcher; the real shell (top bar, sidebar) comes in T-007. */}
-            <LocaleSwitcher />
-            {children}
+            <SiteShell draft={draft} locale={locale}>
+              {children}
+            </SiteShell>
           </Providers>
         </NextIntlClientProvider>
       </body>

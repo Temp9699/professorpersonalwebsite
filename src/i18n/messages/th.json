@@ -20,14 +20,19 @@
     "th": "ภาษาไทย",
     "en": "ภาษาอังกฤษ"
   },
-  "Home": {
-    "placeholder": "เว็บไซต์อยู่ระหว่างการจัดทำ"
-  },
   "NotFound": {
     "title": "ไม่พบหน้าที่ต้องการ",
     "description": "หน้าที่คุณค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว"
   },
   "AdminBar": {
     "dashboard": "แดชบอร์ด"
+  },
+  "Nav": {
+    "home": "Home"
+  },
+  "Shell": {
+    "skipToContent": "Skip to content",
+    "close": "ปิดเมนู",
+    "opensInNewTab": "(เปิดในแท็บใหม่)"
   }
 }
