@@ -14,7 +14,6 @@ import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { getServerSideURL } from '@/utilities/getURL'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import '../globals.css'
 
@@ -77,8 +76,4 @@ export default async function LocaleLayout({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-  },
 }

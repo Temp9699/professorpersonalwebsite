@@ -16,6 +16,9 @@ import {
 } from '@/utilities/getActivities'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { fallbackBodySource, hasRichText } from '@/utilities/fallbackNote'
+import { getServerSideURL } from '@/utilities/getURL'
+import { activityPath } from '@/utilities/pages'
+import { buildMetadata, pickImage } from '@/utilities/seo'
 
 type Params = Promise<{ locale: string; slug: string }>
 
@@ -28,16 +31,28 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { locale, slug } = await params
   if (!isLocale(locale)) return {}
   const { isEnabled: draft } = await draftMode()
-  const [activity, settings] = await Promise.all([
+  const [activity, settings, profile] = await Promise.all([
     getActivityBySlug(slug, locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
+    getGlobalLocalized('profile', locale, draft),
   ])
   if (!activity) return {}
-  const title = activity.meta?.title || activity.title
-  return {
-    title: settings?.siteTitle ? `${title} | ${settings.siteTitle}` : title,
-    description: activity.meta?.description || activity.subtitle || activity.summary || undefined,
-  }
+  return buildMetadata({
+    locale,
+    path: activityPath(slug),
+    title: activity.meta?.title || activity.title,
+    description: activity.meta?.description || activity.subtitle || activity.summary,
+    siteName: settings?.siteTitle,
+    type: 'article',
+    publishedTime: activity.publishedAt || activity.date,
+    modifiedTime: activity.updatedAt,
+    image: pickImage(getServerSideURL(), [
+      activity.meta?.image,
+      activity.images?.[0]?.image,
+      settings?.ogImage,
+      profile?.portrait,
+    ]),
+  })
 }
 
 export default async function ActivityPage({ params }: { params: Params }) {
