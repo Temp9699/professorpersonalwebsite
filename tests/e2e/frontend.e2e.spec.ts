@@ -24,10 +24,21 @@ test.describe('Locale routing (T-001)', () => {
   test('language switcher keeps the current path and is remembered', async ({ browser }) => {
     const context = await browser.newContext({ locale: 'th-TH' })
     const page = await context.newPage()
+    const consoleErrors: string[] = []
+    page.on('console', (message) => {
+      if (
+        message.type() === 'error' &&
+        message.text().includes('Encountered a script tag while rendering React component')
+      ) {
+        consoleErrors.push(message.text())
+      }
+    })
+
     await page.goto(`${BASE}/th/some/path`)
     await page.locator('a[hreflang="en"]').click()
     await expect(page).toHaveURL(`${BASE}/en/some/path`)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    expect(consoleErrors).toEqual([])
 
     // The NEXT_LOCALE cookie now wins over the Thai browser language.
     await page.goto(BASE)
