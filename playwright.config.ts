@@ -5,12 +5,16 @@ import { defineConfig, devices } from '@playwright/test'
  * https://github.com/motdotla/dotenv
  */
 import 'dotenv/config'
+const port = Number(process.env.E2E_PORT || 3217)
+const baseURL = 'http://localhost:' + port
+process.env.NEXT_PUBLIC_SERVER_URL = baseURL
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './tests/e2e',
+  expect: { timeout: 15000 },
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
@@ -22,7 +26,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -34,8 +38,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    reuseExistingServer: true,
-    url: 'http://localhost:3000',
+    command: 'npm run dev -- -p ' + port,
+    reuseExistingServer: process.env.E2E_REUSE === '1',
+    url: baseURL,
+    timeout: 120000,
   },
 })

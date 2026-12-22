@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const BASE = 'http://localhost:3000'
+const BASE = process.env.NEXT_PUBLIC_SERVER_URL!
 
 test.describe('Locale routing (T-001)', () => {
   test('/ redirects to Thai by default and sets <html lang>', async ({ browser }) => {
@@ -86,9 +86,7 @@ test.describe('Requested frontend follow-ups', () => {
         new RegExp(`^/th/creative-projects/${pageKey}/\\d+`),
       )
       await entry.click()
-      await expect(page).toHaveURL(
-        new RegExp(`/th/creative-projects/${pageKey}/\\d+`),
-      )
+      await expect(page).toHaveURL(new RegExp(`/th/creative-projects/${pageKey}/\\d+`))
       await expect(page.getByText('Content coming soon')).toBeVisible()
       await page.getByRole('link', { name: 'Back', exact: true }).click()
       await expect(page).toHaveURL(`${BASE}/th/creative-projects/${pageKey}`)
@@ -125,9 +123,9 @@ test.describe('Requested frontend follow-ups', () => {
     const selected = page.locator('section').filter({
       has: page.getByRole('heading', { name: 'Selected Work' }),
     })
-    const hrefs = await selected.getByRole('link').evaluateAll((links) =>
-      links.map((link) => link.getAttribute('href')),
-    )
+    const hrefs = await selected
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
     expect(hrefs).toEqual(
       expect.arrayContaining([
         expect.stringMatching(/^\/th\/publications\/\d+$/),
