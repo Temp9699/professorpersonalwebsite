@@ -1,5 +1,11 @@
 # Project Overview and Handoff
 
+## Admin redesign · 2026-12-23
+
+Work is on codex/admin-redesign pending the owner’s final inspection. The latest feedback supersedes earlier plans for entry detail editors and two-way fallback. Use [the current ownership map](docs/admin-ownership.md), [editor guide](docs/admin-guide.md), [test evidence](docs/admin-verification.md) and [release procedure](docs/admin-release.md). For an existing installation, apply the schema safely and prepare missing pages before testing non-Home editors. Do not replace migrations or cut over without approval.
+
+Payload now uses WebsitePages, Home and Appearance alongside the existing CV collections. Authenticated previews scope drafts to an editor. Entry links and downloads are separate. See ADR-027 for legacy routes, contact ownership and the language policy. 115 integration and 25 Chromium tests passed locally. The locale layout now uses request-time rendering to prevent stale output after rapid publish and restore. Include CMS query costs in staging performance checks. Thai review, professor acceptance, production migration choice, durable storage and email are open. Earlier session notes below describe the previous design.
+
 > **MANDATORY UPDATE AFTER EVERY SESSION**
 >
 > Anyone or any AI agent working on this project **must update this file after every work session** before
@@ -9,7 +15,7 @@
 > This file is the durable project handoff. It must remain accurate enough that a new person or agent can
 > begin work without rereading the entire repository.
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-23
 
 ## 1. Purpose of this document
 

@@ -248,3 +248,5 @@ paths (`/publications/[id]`, `/creative-projects/literature/[id]`,
 params for published records. These pages currently show the title and "Content coming soon"; their
 `generateMetadata` still uses the CMS title/details. Selected Work points to these detail paths for publications,
 Selected Projects, Literature and Curating; entries on pages without detail routes keep their list anchors.
+
+**ADR-027 · List entries, fixed page editors and one-way fallback** — The revised feedback replaces ADR-026. Entries use an optional external title link and a separate download. Preserve old slugs, IDs and detail fields for compatibility, and redirect bookmarks to published list rows. Contacts are an Entries shortcut to About’s ordered rows, sharing its publication and version history. Retain Home as a global and add one document per other page. Transfer published and pending locale values transactionally, keeping source history intact. Appearance publishes across languages. Thai pages permit English, while English pages disable Thai fallback. See [admin ownership](admin-ownership.md) and [release gates](admin-release.md).

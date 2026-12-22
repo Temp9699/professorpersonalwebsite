@@ -1,5 +1,9 @@
 # Thai text to review (AI-written)
 
+## Admin redesign additions · pending fluent review
+
+Review the Thai half of [the guide](admin-guide.md), AdminWelcome, PreparePages, AdminNav, EntryPreview, PageActions, AppearanceControls, Site Settings examples, Home text slots, WebsitePages, media descriptions, period errors, contact and attachment labels, and download announcements. Confirm that the difference between interface language and content language is clear, especially when publishing one locale. Check long titles on a phone. English text on Thai pages is intentional.
+
 A fluent Thai speaker must review every entry below before handover (backlog T-026).
 Tick items off or correct them in the source file listed. Newest additions at the bottom.
 

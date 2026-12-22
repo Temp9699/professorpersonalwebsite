@@ -1,5 +1,11 @@
 # Content Model
 
+## Admin redesign · current model
+
+[Ownership and preview map](admin-ownership.md) and ADR-027 supersede earlier routing, editor and localization notes below. Home stays a global. Each other fixed page has one website-pages document with an immutable key, localized heading and introduction, style settings and page-specific fields. Site-wide appearance is versioned. Others and Media save directly. Legacy globals retain their versions. Use the [transfer procedure](admin-release.md) before editing.
+
+Entries, publications and activities keep their IDs, section relations and optional attachment actions. Web links and downloads work independently. Sort by newest year then smaller order value, with the activity date breaking remaining activity ties. Home’s recent activity uses first publication time. Contacts retain their About row IDs and array order. Former detail paths resolve to list anchors. English has no Thai fallback.
+
 > Status: **v2 — derived from the approved Figma export** (`figmadesign/Page-1.png`, frames in `design/frames/`),
 > the "Payload CMS handoff" note inside the Figma file (`design/frames/note-payload-cms-handoff.png`), the
 > professor's answers (`docs/spec.md`) and her final feedback (Literature → **Creative Projects** with

@@ -4,8 +4,8 @@ All site paths have both /th and /en prefixes. Page keys are stable. The dashboa
 
 | Public path and preview | Visible content → editor | Also affects |
 |---|---|---|
-| / | Profile name, honorific, portrait, tagline. Home Page ordered selectedWork and recentActivityCount. Activities by publishedAt | Profile identity, affiliation and footer affect the whole layout |
-| /about | About heading, introduction, roleLine, biography and contacts. Shared Profile name and portrait | Home and page share images use Profile |
+| / | Home overrides for top line, name, academic title, portrait, introduction and section headings, with style and size controls. Ordered selectedWork and recentActivityCount. Activities by publishedAt | Home identity and affiliation affect the whole layout |
+| /about | About heading, introduction, roleLine, biography and contacts. Contacts is an Entries shortcut to About rows with optional web links and downloads | Shared name and portrait follow Home |
 | /education | Degrees, professional development → entries.section | Selected Work |
 | /experience | Positions and visits → entries.section | Selected Work |
 | /research | Interests and projects → entries.section | Selected Work and /research/projects/[id] for section order 20 |
@@ -15,11 +15,20 @@ All site paths have both /th and /en prefixes. Page keys are stable. The dashboa
 | /creative-projects/literature | Writing and translations → entries.section | Overview, Selected Work and /creative-projects/literature/[id] |
 | /creative-projects/curating | Exhibitions → entries.section | Overview, Selected Work and /creative-projects/curating/[id] |
 | /awards | Honors → entries.section | Selected Work |
-| /gallery | Gallery photos in array order → Media captions and credits | Shared Media |
+| /gallery | Gallery body and photos in array order → Media captions and credits | Shared Media |
 | /hopefullyhope | Project body and images | Shared Media |
-| All detail URLs above | Entry title and localized body, activity subtitle/date/images/meta | Lists, Home, sitemap and metadata |
-| All layouts | Site Settings SEO and Thai calendar, Appearance typography and colors, Profile, menu | Both languages and all pages |
+| Former detail URLs above | Redirect to the published list row by ID or retained slug | Old bookmarks remain usable |
+| All layouts | Others for site name, search description, footer email and Thai calendar. Appearance for typography and colors. Home identity and page menu fields | Both languages and all pages |
 
 Each non-Home fixed page owns heading, introduction, heading style and where applicable menu label and visibility. Section headings and ordering are separate shared records. Home's menu label stays in the translation catalog. Literature and Curating stay off the menu. Empty headings retain the English defaults. List preview targets item-{kind}-{id}. Media alt text, caption and credit are shared by all uses.
 
 Before transfer the page title, introduction and menu visibility come from Page Texts. About-specific fields come from Profile, Gallery and HopefullyHope from their respective globals. These sources and their versions remain in place. Sections, Media and general Site Settings originally save immediately. The other content editors use versioned drafts.
+
+## Current behavior and extension points
+
+The feedback on entry rows supersedes ADR-026. CV entries, activities and publications share ListItem. A web link opens the title in a new tab. A file adds an independent download control. Existing publication DOIs remain a fallback. Empty rows of actions have plain titles. The obsolete detail fields remain stored for compatibility. Original contact URLs remain off the rendered page until explicitly entered as a new link. Contacts use the About draft and array order.
+
+- For an entry type, prefer a new Section on an eligible page. For a new collection also wire the union and queries in getSectionsWithItems and getSelectedWork, itemFormat, role labels, EntryPreview, localizedPreview, mediaInUse, trash policy, public access and revalidation.
+- For a fixed page field, update WebsitePages, pageContent and the consuming component. New keys also need pages.ts, transferPages, routing, menu and migration coverage. A rerun skips existing documents, so use a separate migration for any required backfill.
+- For rich text, align the configured Lexical features with the public renderer. Cover nested upload IDs in both published access and deletion guards. Test a draft, publish, both languages and anonymous reads.
+- For a style role, update utilities/appearance.ts, the samples and CSS tokens. Match the existing default rendering and test invalid input, contrast, reset and both locales. Regenerate Payload types and the import map after relevant changes.

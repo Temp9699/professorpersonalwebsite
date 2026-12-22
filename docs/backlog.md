@@ -1,5 +1,12 @@
 # Backlog
 
+## Admin redesign follow-up · ADR-027
+
+- Implemented locally on codex/admin-redesign. See [verification](admin-verification.md) for coverage and remaining inspection.
+- Pending owner review of publication, contact, About and Appearance workflows. T-026 includes the bilingual guide and new admin labels.
+- T-023 remains gated on migration history and owner approval. Before launch rehearse database and file rollback, connect protected storage and recovery email, and check the [release gates](admin-release.md).
+- Retire earlier plans for standalone entry pages. Keep old links working through redirects.
+
 Status: `todo` | `in-progress` | `blocked` | `done` | `deferred`
 model: `opus` → architect · `sonnet` → implementer · `haiku` → cheap chores
 ui: `none` | `component` | `page-complete` (page-complete triggers design review)
