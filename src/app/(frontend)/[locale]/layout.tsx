@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
@@ -47,6 +48,9 @@ export default async function LocaleLayout({
   children: React.ReactNode
   params: LocaleParams
 }) {
+  // An in-flight prefetch can refill the route cache after a publish or restore.
+  // Read the current public version for each request, including the shared theme.
+  await connection()
   const locale = await resolveLocale(params)
   const { isEnabled: draft } = await previewSession()
 

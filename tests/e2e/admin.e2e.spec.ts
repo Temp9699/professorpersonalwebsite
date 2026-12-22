@@ -183,6 +183,18 @@ test.describe('Admin Panel', () => {
       await publish(original.heading ?? 100)
       await visitor.close()
     }
+    const restored = await browser.newPage({ baseURL: process.env.NEXT_PUBLIC_SERVER_URL })
+    try {
+      for (const path of ['/en/about', '/th/about', '/th/research']) {
+        await restored.goto(path)
+        await expect(restored.locator('html')).not.toHaveAttribute(
+          'style',
+          /--scale-heading:\s*1\.13/,
+        )
+      }
+    } finally {
+      await restored.close()
+    }
   })
   test('appearance has samples and a phone preview toggle', async () => {
     await page.goto('/admin/globals/appearance?locale=en')
