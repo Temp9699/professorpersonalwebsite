@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useField, useTranslation } from '@payloadcms/ui'
 import { sectionPageKeys, type SectionPageKey } from '@/utilities/pages'
 export default function PageActions() {
@@ -7,27 +8,31 @@ export default function PageActions() {
   if (String(page) === 'about')
     return (
       <p>
-        <a href="/admin/globals/profile">
+        <Link prefetch={false} href="/admin/globals/home-page">
           {th ? 'แก้ไขรูปถ่ายและชื่อที่ใช้ร่วมกับหน้าแรก' : 'Edit portrait and name shared with Home'}
-        </a>
+        </Link>
       </p>
     )
   if (!sectionPageKeys.includes(page)) return null
   return (
     <p>
-      <a
+      <Link
+        prefetch={false}
         href={`/admin/collections/${page === 'publications' ? 'publications' : 'entries'}?where[section.page][equals]=${page}`}
       >
         {th ? 'รายการในหน้านี้' : 'Entries on this page'}
-      </a>{' '}
+      </Link>{' '}
       ·{' '}
-      <a href={`/admin/collections/sections?where[page][equals]=${page}`}>
+      <Link prefetch={false} href={`/admin/collections/sections?where[page][equals]=${page}`}>
         {th ? 'หัวข้อย่อย' : 'Section headings'}
-      </a>
+      </Link>
       {page === 'consultancy' && (
         <>
           {' '}
-          · <a href="/admin/collections/activities">{th ? 'กิจกรรม' : 'Activities'}</a>
+          ·{' '}
+          <Link prefetch={false} href="/admin/collections/activities">
+            {th ? 'กิจกรรม' : 'Activities'}
+          </Link>
         </>
       )}
     </p>

@@ -1,3 +1,5 @@
+import { slot } from '@/utilities/homeStyle'
+import { profileView } from '@/utilities/profileView'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
@@ -25,10 +27,11 @@ export async function SiteShell({
   locale: Locale
   draft: boolean
 }) {
-  const [profile, pageTexts, t] = await Promise.all([
-    getGlobalLocalized('profile', locale, draft),
+  const [profile, pageTexts, t, home] = await Promise.all([
+    profileView(locale, draft),
     menuContent(locale, draft),
     getTranslations('Shell'),
+    getGlobalLocalized('home-page', locale, draft),
   ])
   const tc = await getTranslations('Nav')
   const items = buildNavItems(pageTexts, tc('home'))
@@ -49,7 +52,7 @@ export async function SiteShell({
           </div>
           {profile?.affiliation && (
             <p
-              className="type-meta hidden max-w-[60%] lg:block"
+              {...slot(home, 'affiliation', 'type-meta hidden max-w-[60%] lg:block')}
               lang={textLang(profile.affiliation, locale)}
             >
               {profile.affiliation}

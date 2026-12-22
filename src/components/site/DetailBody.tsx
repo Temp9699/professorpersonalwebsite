@@ -1,5 +1,5 @@
 import RichText from '@/components/RichText'
-import type { Publication } from '@/payload-types'
+import type { WebsitePage } from '@/payload-types'
 import { textLang } from '@/i18n/textLang'
 import { EmptyState } from './EmptyState'
 
@@ -9,7 +9,7 @@ function hasContent(node: unknown): boolean {
   return type === 'upload' || Boolean(text?.trim()) || Boolean(children?.some(hasContent))
 }
 
-export function DetailBody({ body, empty }: { body: Publication['body']; empty: string }) {
+export function DetailBody({ body, empty }: { body: WebsitePage['body']; empty: string }) {
   if (!body || !hasContent(body.root)) return <EmptyState message={empty} />
   return (
     <RichText

@@ -1,4 +1,5 @@
 import type { ServerProps } from 'payload'
+import PreparePages from './PreparePages'
 import { areas } from '../AdminNav/Links'
 import { pageLabels, textPageKeys } from '@/utilities/pages'
 import './workspace.css'
@@ -63,6 +64,16 @@ export default async function AdminWelcome({ i18n, payload }: ServerProps) {
             {listing('entries', th ? 'ค้นหาประวัติผลงาน' : 'Search all CV entries')}
             {listing('sections', th ? 'จัดการหัวข้อย่อย' : 'Manage section headings')}
           </div>
+          {pages.docs
+            .filter((d) => d.page === 'about')
+            .map((d) => (
+              <div key="contacts" className="card">
+                <a href={admin + '/collections/website-pages/' + d.id + '#field-contacts'}>
+                  {th ? 'ช่องทางติดต่อ' : 'Contacts'}
+                </a>
+                {pageLabels.about[lang]}
+              </div>
+            ))}
           {sections.docs
             .filter((s) => s.page !== 'publications')
             .map((s) => (
@@ -80,6 +91,7 @@ export default async function AdminWelcome({ i18n, payload }: ServerProps) {
       </section>
       <section id="pages">
         <h2>{areas[1][lang]}</h2>
+        {pages.docs.length < textPageKeys.length && <PreparePages th={th} />}
         <div className="cards">
           {settings('home-page', th ? 'หน้าแรก' : 'Home')}
           {textPageKeys.map((key) => {
@@ -103,11 +115,9 @@ export default async function AdminWelcome({ i18n, payload }: ServerProps) {
       <section id="settings">
         <h2>{areas[2][lang]}</h2>
         <div className="cards">
-          {settings('profile', th ? 'ข้อมูลและรูปถ่ายที่ใช้ร่วมกัน' : 'Shared profile & portrait')}
-          {settings(
-            'site-settings',
-            th ? 'ชื่อเว็บไซต์ การค้นหา และปฏิทิน' : 'Website name, search & calendar',
-          )}
+          {settings('appearance', th ? 'รูปแบบเว็บไซต์' : 'Appearance')}
+          <div className="card">{listing('media', th ? 'คลังสื่อ' : 'Media')}</div>
+          {settings('site-settings', th ? 'อื่น ๆ' : 'Others')}
         </div>
       </section>
     </div>

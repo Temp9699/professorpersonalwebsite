@@ -1,3 +1,4 @@
+import { period, fileField, linkField, checkPeriod } from '@/fields/listing'
 import type {
   CollectionConfig,
   DefaultValue,
@@ -69,12 +70,10 @@ export const Activities: CollectionConfig<'activities'> = {
     baseListFilter: hideUntitledDrafts,
     defaultColumns: ['title', 'section', 'date', '_status'],
     description: {
-      en: 'Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".',
-      th: 'การบรรยาย เวิร์กช็อป ปาฐกถา และการเสวนา แต่ละกิจกรรมมีหน้าของตัวเอง กิจกรรมล่าสุดจะแสดงในหน้าแรกในส่วน "Recent Activity"',
+      en: 'Talks, workshops, keynotes and panels. The newest ones appear on the Home page under "Recent Activity".',
+      th: 'การบรรยาย เวิร์กช็อป ปาฐกถา และการเสวนา กิจกรรมล่าสุดจะแสดงในหน้าแรกในส่วน "Recent Activity"',
     },
-    ...localizedPreview((data) =>
-      data?.slug ? activityPath(String(data.slug)) : pagePath('consultancy'),
-    ),
+    ...localizedPreview(() => pagePath('consultancy'), 'activities'),
   },
   fields: [
     {
@@ -135,7 +134,7 @@ export const Activities: CollectionConfig<'activities'> = {
               type: 'text',
               maxLength: 160,
               localized: true,
-              label: { en: 'Short description', th: 'คำอธิบายสั้น' },
+              label: { en: 'Description', th: 'คำอธิบายสั้น' },
               admin: {
                 description: {
                   en: 'One line shown under the title in lists, e.g. "LEGO® SERIOUS PLAY® workshop". Up to 160 characters.',
@@ -150,6 +149,7 @@ export const Activities: CollectionConfig<'activities'> = {
               localized: true,
               label: { en: 'Subtitle', th: 'คำบรรยายรอง' },
               admin: {
+                hidden: true,
                 description: {
                   en: 'The line under the title on the activity page, e.g. "Panel at the Japanese Film Festival 2026". Up to 200 characters.',
                   th: 'บรรทัดใต้ชื่อในหน้ากิจกรรม เช่น "วงเสวนาในงาน Japanese Film Festival 2026" ไม่เกิน 200 ตัวอักษร',
@@ -162,6 +162,7 @@ export const Activities: CollectionConfig<'activities'> = {
               localized: true,
               label: { en: 'Text', th: 'เนื้อหา' },
               admin: {
+                hidden: true,
                 description: {
                   en: 'What happened, who organised it and where. If you leave the other language empty, the website shows this text with a short "available in … only" note.',
                   th: 'เล่าว่าเป็นกิจกรรมอะไร ใครจัด และจัดที่ไหน หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้พร้อมหมายเหตุสั้น ๆ ว่ามีเฉพาะภาษาเดียว',
@@ -177,6 +178,7 @@ export const Activities: CollectionConfig<'activities'> = {
                 plural: { en: 'Photos', th: 'รูปภาพ' },
               },
               admin: {
+                hidden: true,
                 description: {
                   en: 'Shown on the activity page in this order. Drag to reorder.',
                   th: 'แสดงในหน้ากิจกรรมตามลำดับนี้ ลากเพื่อจัดลำดับใหม่ได้',
@@ -202,6 +204,7 @@ export const Activities: CollectionConfig<'activities'> = {
         },
         {
           name: 'meta',
+          admin: { condition: () => false },
           label: { en: 'Search engines (SEO)', th: 'การแสดงผลบน Google (SEO)' },
           localized: true,
           description: {
@@ -235,13 +238,17 @@ export const Activities: CollectionConfig<'activities'> = {
         },
       ],
     },
-    asciiSlugField(),
+    ...period,
+    linkField,
+    fileField,
+    { ...asciiSlugField(), admin: { hidden: true } },
     {
       name: 'publishedAt',
       type: 'date',
       index: true,
       label: { en: 'First published', th: 'วันที่เผยแพร่ครั้งแรก' },
       admin: {
+        hidden: true,
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime' },
         description: {
@@ -260,6 +267,7 @@ export const Activities: CollectionConfig<'activities'> = {
     },
   ],
   hooks: {
+    beforeChange: [checkPeriod],
     ...revalidateCollection<Activity>(
       (doc) => [...(doc.slug ? [activityPath(doc.slug)] : []), pagePath('consultancy'), '/'],
       { sitemap: true },

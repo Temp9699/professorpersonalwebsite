@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import { previewScope } from './previewSession'
 import { cache } from 'react'
 import type { Locale } from '@/i18n/locales'
-import { localizedQuery } from '@/i18n/query'
+import { localizedQuery, visitorText } from '@/i18n/query'
 import { getGlobalLocalized } from './getGlobalLocalized'
 import { pageTextsField, textPageKeys, type TextPageKey } from './pages'
 import type { WebsitePage } from '@/payload-types'
@@ -31,7 +31,7 @@ export const websitePages = cache(async (locale: Locale, draft: boolean) => {
     if (edited) docs.push(edited)
   }
   if (docs.length || (await payload.count({ collection: 'website-pages' })).totalDocs) {
-    return new Map(docs.map((doc) => [doc.page, doc]))
+    return new Map(visitorText(docs, locale).map((doc) => [doc.page, doc]))
   }
   return null
 })

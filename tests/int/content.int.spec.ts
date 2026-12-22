@@ -206,7 +206,7 @@ describe('publication and creative detail helpers', () => {
 })
 
 describe('per-locale publishing (entries)', () => {
-  it('publishing Thai only: EN falls back to Thai, the EN draft stays private', async () => {
+  it('publishing Thai only: EN stays empty, the EN draft stays private', async () => {
     const doc = await entry({ section: s.degrees.id, title: 'EN draft', startYear: 2001 }, 'draft')
     await payload.update({
       collection: 'entries',
@@ -224,7 +224,7 @@ describe('per-locale publishing (entries)', () => {
     })
 
     expect(await publicFind(doc.id, 'th')).toMatchObject({ title: 'ปริญญาเอก', startYear: 2001 })
-    expect(await publicFind(doc.id, 'en')).toMatchObject({ title: 'ปริญญาเอก' })
+    expect((await publicFind(doc.id, 'en'))?.title).toBeFalsy()
 
     await payload.delete({ collection: 'entries', id: doc.id })
   })
@@ -333,19 +333,19 @@ describe('getSelectedWork', () => {
     expect(work.map(({ kind, href, page, label }) => ({ kind, href, page, label }))).toEqual([
       {
         kind: 'publication',
-        href: `/publications/${pub.id}`,
+        href: 'https://doi.org/10.1007/s43621-026-01421-9',
         page: 'publications',
         label: null,
       },
       {
         kind: 'entry',
-        href: `/creative-projects/literature/${e.book.id}`,
+        href: null,
         page: 'literature',
         label: 'Literature · Baan Nangsu',
       },
       {
         kind: 'activity',
-        href: '/activities/safe-city-innovator',
+        href: null,
         page: 'consultancy',
         label: null,
       },
@@ -366,7 +366,7 @@ describe('validation', () => {
         locale: 'en',
         data: { doi: 'not-a-doi' },
       }),
-    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: ข้อมูลรายการ > DOI (ไม่บังคับ)')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: DOI (ไม่บังคับ)')
   })
 
   it('rejects an end year before the start year and years out of range', async () => {
@@ -391,7 +391,7 @@ describe('validation', () => {
           language: 'en',
         },
       }),
-    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: ข้อมูลรายการ > หัวข้อย่อย')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: หัวข้อย่อย')
   })
 })
 
@@ -497,12 +497,12 @@ describe('preview URLs include the locale', () => {
     expect(pathOf(url)).toBe('/en/education')
   })
 
-  it('activities preview on their detail page', async () => {
+  it('activities preview on Consultancy', async () => {
     const req = await createLocalReq({}, payload)
     expect(
       pathOf(
         await Activities.admin?.preview?.(activity as never, { locale: 'en', req, token: null }),
       ),
-    ).toBe('/en/activities/safe-city-innovator')
+    ).toBe('/en/consultancy')
   })
 })

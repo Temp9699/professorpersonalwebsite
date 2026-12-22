@@ -24,6 +24,8 @@ import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloa
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { default as default_0ad1cdc7ecfd12f6401ac80a22b92f2a } from '@/components/SearchExample'
+import { default as default_5a71afd1b11ef5d66261ca3dba9257da } from '@/components/AppearanceControls'
 import { default as default_a202ad21aea188adfad41087711ba85c } from '@/components/AdminNav'
 import { default as default_74e82b389a387e0c519544c408b2d757 } from '@/components/AdminNav/Links'
 import { default as default_b9c493a1a8fb40b16e9e26d7240b2334 } from '@/components/AdminWelcome'
@@ -57,6 +59,8 @@ export const importMap = {
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
+  "@/components/SearchExample#default": default_0ad1cdc7ecfd12f6401ac80a22b92f2a,
+  "@/components/AppearanceControls#default": default_5a71afd1b11ef5d66261ca3dba9257da,
   "@/components/AdminNav#default": default_a202ad21aea188adfad41087711ba85c,
   "@/components/AdminNav/Links#default": default_74e82b389a387e0c519544c408b2d757,
   "@/components/AdminWelcome#default": default_b9c493a1a8fb40b16e9e26d7240b2334,

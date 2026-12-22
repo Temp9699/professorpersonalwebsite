@@ -1,3 +1,4 @@
+import './editor.css'
 import type { ServerProps } from 'payload'
 export const areas = [
   { id: 'entries', en: 'Entries', th: 'รายการผลงาน' },

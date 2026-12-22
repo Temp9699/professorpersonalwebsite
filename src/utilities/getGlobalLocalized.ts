@@ -4,7 +4,7 @@ import { previewScope } from './previewSession'
 import { cache } from 'react'
 
 import type { Locale } from '@/i18n/locales'
-import { localizedQuery } from '@/i18n/query'
+import { localizedQuery, visitorText } from '@/i18n/query'
 
 /**
  * A global in the page language with fallback (uploads populated, `depth: 1`). Returns `null`
@@ -26,6 +26,8 @@ export const getGlobalLocalized = cache(
     if (scope && scope !== slug && !scope.startsWith(slug + '-')) draft = false
     const doc = await payload.findGlobal({ slug, ...localizedQuery(locale, draft), depth: 1 })
     // Payload returns `{}` (no `updatedAt`) when nothing visible exists yet.
-    return doc && 'updatedAt' in doc && doc.updatedAt ? (doc as DataFromGlobalSlug<S>) : null
+    return doc && 'updatedAt' in doc && doc.updatedAt
+      ? visitorText(doc as DataFromGlobalSlug<S>, locale)
+      : null
   },
 )

@@ -3,7 +3,14 @@ import type { Locale } from '@/i18n/locales'
 import type { Activity, Entry, Publication } from '@/payload-types'
 import type { SectionItem } from '@/utilities/getSectionsWithItems'
 import type { SelectedWorkItem } from '@/utilities/getSelectedWork'
-import { activityPath } from '@/utilities/pages'
+import type { Media } from '@/payload-types'
+export const downloadUrl = (file?: number | Media | null) =>
+  file && typeof file === 'object' ? file.url : null
+export function attachments(item: SectionItem) {
+  return item.kind === 'publication'
+    ? { href: item.doc.url || publicationHref(item.doc), file: downloadUrl(item.doc.pdf) }
+    : { href: item.doc.link, file: downloadUrl(item.doc.attachment) }
+}
 
 /**
  * Pure formatters for list rows (docs/content-model.md → Rendering rules). No React, no I/O, so
@@ -54,14 +61,11 @@ export const activityDateLine = (
 ): string => formatDate(activity.date, locale, calendar)
 
 /** "authors · citation" (long author lists wrap; the page must not overflow). */
-export const publicationMeta = (
-  publication: Pick<Publication, 'authors' | 'citation'>,
-): string => [publication.authors, publication.citation].filter(Boolean).join(' · ')
+export const publicationMeta = (publication: Pick<Publication, 'authors' | 'citation'>): string =>
+  [publication.authors, publication.citation].filter(Boolean).join(' · ')
 
 /** DOI wins over the plain URL. The DOI is stored bare (`10.…`) but a full link is tolerated. */
-export const publicationHref = (
-  publication: Pick<Publication, 'doi' | 'url'>,
-): string | null => {
+export const publicationHref = (publication: Pick<Publication, 'doi' | 'url'>): string | null => {
   const doi = publication.doi?.trim()
   if (doi) return /^https?:\/\//i.test(doi) ? doi : `https://doi.org/${doi}`
   return publication.url?.trim() || null
@@ -96,7 +100,7 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
       return {
         id: itemAnchorKey(item.kind, item.doc.id),
         title: item.doc.title ?? '',
-        dateLine: publicationDateLine(item.doc, ctx) || null,
+        dateLine: entryDateLine({ ...item.doc, startYear: item.doc.year }, ctx) || null,
         meta: publicationMeta(item.doc) || null,
         href: publicationHref(item.doc),
       }
@@ -104,9 +108,15 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
       return {
         id: itemAnchorKey(item.kind, item.doc.id),
         title: item.doc.title ?? '',
-        dateLine: activityDateLine(item.doc, ctx) || null,
+        dateLine:
+          item.doc.ongoing || item.doc.endYear
+            ? entryDateLine(
+                { ...item.doc, startYear: new Date(item.doc.date).getUTCFullYear() },
+                ctx,
+              )
+            : activityDateLine(item.doc, ctx) || null,
         meta: item.doc.summary || null,
-        href: activityPath(item.doc.slug),
+        href: item.doc.link || null,
       }
   }
 }

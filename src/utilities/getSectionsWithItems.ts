@@ -3,7 +3,7 @@ import { previewScope } from './previewSession'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/locales'
-import { localizedQuery } from '@/i18n/query'
+import { localizedQuery, visitorText } from '@/i18n/query'
 import type { Activity, Entry, Publication, Section } from '@/payload-types'
 import type { SectionPageKey } from '@/utilities/pages'
 
@@ -19,7 +19,7 @@ export type SectionWithItems = { section: Section; items: SectionItem[] }
  * Everything a CV page shows: its sections in `sortOrder`, each with its items (content-model.md
  * → Rendering rules). Sections without visible items are left out, so `[]` means "show the empty
  * state". Items: activities newest `date` first, then publications by `-year, sortOrder`, then
- * entries by `-startYear, sortOrder`. Relationships are not populated (`depth: 0`).
+ * entries by `-startYear, sortOrder`. Relationships are not populated (`depth: 1`).
  *
  *   const sections = await getSectionsWithItems('education', locale, draft)
  */
@@ -30,7 +30,7 @@ export const getSectionsWithItems = async (
 ): Promise<SectionWithItems[]> => {
   const payload = await getPayload({ config: configPromise })
   const scope = await previewScope(draft)
-  const query = { ...localizedQuery(locale, draft && !scope), depth: 0, pagination: false } as const
+  const query = { ...localizedQuery(locale, draft && !scope), depth: 1, pagination: false } as const
 
   const { docs: sections } = await payload.find({
     collection: 'sections',
@@ -73,7 +73,7 @@ export const getSectionsWithItems = async (
       collection,
       id,
       ...localizedQuery(locale, true),
-      depth: 0,
+      depth: 1,
       disableErrors: true,
     })
     const index = items.findIndex((item) => item.kind === kind && item.doc.id === id)
@@ -83,7 +83,14 @@ export const getSectionsWithItems = async (
   const sectionId = (item: SectionItem) =>
     typeof item.doc.section === 'object' ? item.doc.section.id : item.doc.section
 
-  return sections
-    .map((section) => ({ section, items: items.filter((item) => sectionId(item) === section.id) }))
+  return visitorText(sections, locale)
+    .map((section) => ({
+      section,
+      items: visitorText(items, locale).filter(
+        (item) =>
+          sectionId(item) === section.id &&
+          (locale === 'th' || item.doc.title?.trim() || scope?.endsWith('-' + item.doc.id)),
+      ),
+    }))
     .filter(({ items }) => items.length > 0)
 }

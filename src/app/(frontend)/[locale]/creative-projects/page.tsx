@@ -7,9 +7,9 @@ import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
-import { sectionItemView } from '@/utilities/itemFormat'
+import { attachments, sectionItemView } from '@/utilities/itemFormat'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
-import { creativeProjectEntryPath, pagePath } from '@/utilities/pages'
+import { pagePath } from '@/utilities/pages'
 
 /** How many items each sub-section previews. */
 const PREVIEW_COUNT = 3
@@ -58,14 +58,10 @@ export default async function CreativeProjectsPage({ params }: { params: LocaleP
                   <ItemList>
                     {items.map((item) => {
                       const view = sectionItemView(item, ctx)
-                      const href =
-                        item.kind === 'entry'
-                          ? creativeProjectEntryPath(key, item.doc.id)
-                          : view.href
                       return (
                         <ListItem
                           dateLine={view.dateLine}
-                          href={href}
+                          {...attachments(item)}
                           id={view.id}
                           key={`${item.kind}-${view.id}`}
                           meta={view.meta}

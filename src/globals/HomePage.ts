@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, Field } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
@@ -6,6 +6,53 @@ import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
 
+function textSlot(name: string, en: string, th: string): Field[] {
+  return [
+    {
+      type: 'collapsible',
+      label: { en, th },
+      fields: [
+        {
+          name,
+          type: 'textarea',
+          localized: true,
+          label: { en, th },
+          admin: {
+            description: {
+              en: 'Leave blank to use the original text.',
+              th: 'เว้นว่างเพื่อใช้ข้อความเดิม',
+            },
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: name + 'Style',
+              type: 'select',
+              defaultValue: 'original',
+              label: { en: 'Style', th: 'รูปแบบ' },
+              options: [
+                { value: 'original', label: { en: 'Original', th: 'เดิม' } },
+                { value: 'display', label: { en: 'Title', th: 'ชื่อหลัก' } },
+                { value: 'h2', label: { en: 'Heading', th: 'หัวข้อ' } },
+                { value: 'body', label: { en: 'Normal', th: 'ปกติ' } },
+              ],
+            },
+            {
+              name: name + 'Size',
+              type: 'number',
+              min: 85,
+              max: 125,
+              defaultValue: 100,
+              label: { en: 'Size (%)', th: 'ขนาด (%)' },
+            },
+          ],
+        },
+      ],
+    },
+  ]
+}
 /** Home page choices: the ordered "Selected Work" list and how many recent activities to show. */
 export const HomePage: GlobalConfig<'home-page'> = {
   slug: 'home-page',
@@ -17,12 +64,31 @@ export const HomePage: GlobalConfig<'home-page'> = {
   admin: {
     group: adminGroups.pages,
     description: {
-      en: 'Choose the works highlighted on the Home page. Your name, photo and introduction are edited in Profile.',
-      th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ส่วนชื่อ รูปถ่าย และคำแนะนำตัว แก้ไขได้ที่ข้อมูลส่วนตัว',
+      en: 'Choose the works highlighted on the Home page. Your name, top line and portrait are shared across pages.',
+      th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ชื่อ สังกัด และรูปถ่ายใช้ร่วมกับหน้าอื่น',
     },
     ...localizedPreview(() => '/'),
   },
   fields: [
+    ...textSlot('affiliation', 'Top line', 'สังกัด'),
+    ...textSlot('honorific', 'Academic title', 'ตำแหน่งทางวิชาการ'),
+    ...textSlot('name', 'Name', 'ชื่อ'),
+    ...textSlot('tagline', 'Introduction', 'คำนำ'),
+    {
+      name: 'portrait',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { like: 'image/' } },
+      label: { en: 'Portrait · Home and About', th: 'รูปถ่ายหน้าแรกและหน้าเกี่ยวกับฉัน' },
+      admin: {
+        description: {
+          en: 'Choose a replacement or clear to use the original portrait.',
+          th: 'เลือกรูปใหม่หรือเอาออกเพื่อใช้รูปเดิม',
+        },
+      },
+    },
+    ...textSlot('workTitle', 'Selected Work heading', 'หัวข้อผลงานเด่น'),
+    ...textSlot('recentTitle', 'Recent Activity heading', 'หัวข้อกิจกรรมล่าสุด'),
     {
       name: 'selectedWork',
       type: 'array',
@@ -83,7 +149,7 @@ export const HomePage: GlobalConfig<'home-page'> = {
     },
   ],
   hooks: {
-    afterChange: [revalidateGlobal('/')],
+    afterChange: [revalidateGlobal('/', 'layout')],
   },
   versions: globalDraftVersions,
 }

@@ -5,6 +5,7 @@ import {
   killTransaction,
   type Payload,
 } from 'payload'
+import { isDeepStrictEqual } from 'node:util'
 import { pageTextsField, textPageKeys, type TextPageKey } from './pages'
 import type { WebsitePage } from '@/payload-types'
 
@@ -80,6 +81,29 @@ export async function transferPages(payload: Payload) {
             draft: true,
             data: { ...pending[i](page), _status: 'draft' },
           })
+        }
+      }
+      // A locale mix-up must roll the entire cutover back, including arrays and media IDs.
+      for (const [i, locale] of locales.entries()) {
+        for (const draft of [false, true]) {
+          const stored = await payload.findByID({
+            collection,
+            id,
+            locale,
+            draft,
+            depth: 0,
+            fallbackLocale: false,
+            req,
+          })
+          const source = (draft ? pending : live)[i](page)
+          for (const key of Object.keys(source) as (keyof WebsitePage)[]) {
+            if (source[key] === undefined) continue
+            if (!isDeepStrictEqual(stored[key] ?? null, source[key] ?? null)) {
+              throw new Error(
+                `Page verification failed: ${page} / ${locale} / ${draft ? 'draft' : 'live'} / ${key}`,
+              )
+            }
+          }
         }
       }
       created++

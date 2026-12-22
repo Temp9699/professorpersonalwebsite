@@ -3,7 +3,7 @@ import { previewScope } from './previewSession'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/locales'
-import { localizedQuery } from '@/i18n/query'
+import { localizedQuery, visitorText } from '@/i18n/query'
 import type { Activity } from '@/payload-types'
 
 /**
@@ -25,9 +25,9 @@ export const getRecentActivities = async (
     ...localizedQuery(locale, draft && !(await previewScope(draft))),
     sort: '-publishedAt',
     limit,
-    depth: 0,
+    depth: 1,
   })
-  return docs
+  return visitorText(docs, locale).filter((d) => d.title?.trim())
 }
 
 /**

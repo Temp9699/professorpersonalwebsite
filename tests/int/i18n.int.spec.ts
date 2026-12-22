@@ -51,10 +51,10 @@ describe('locales', () => {
 })
 
 describe('localizedQuery', () => {
-  it('public request: opposite fallback, published only (access enforced)', () => {
+  it('public request: no Thai fallback on English, published only (access enforced)', () => {
     expect(localizedQuery('en', false)).toEqual({
       locale: 'en',
-      fallbackLocale: 'th',
+      fallbackLocale: false,
       draft: false,
       overrideAccess: false,
     })
@@ -247,9 +247,7 @@ describe('page and slug helpers (T-003)', () => {
     expect(pagePath('awards')).toBe('/awards')
     expect(researchProjectPath(42)).toBe('/research/projects/42')
     expect(publicationPath(42)).toBe('/publications/42')
-    expect(creativeProjectEntryPath('literature', 42)).toBe(
-      '/creative-projects/literature/42',
-    )
+    expect(creativeProjectEntryPath('literature', 42)).toBe('/creative-projects/literature/42')
     expect(pageTextsField('creative-projects')).toBe('creativeProjects')
   })
 

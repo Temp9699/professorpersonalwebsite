@@ -16,6 +16,7 @@ test.describe('Admin Panel', () => {
   })
 
   test.afterAll(async () => {
+    await page?.context().close()
     await cleanupTestUser()
   })
 
@@ -38,5 +39,104 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL(/\/admin\/collections\/users\/[a-zA-Z0-9-_]+/)
     const editViewArtifact = page.locator('#field-email')
     await expect(editViewArtifact).toBeVisible()
+  })
+
+  test('three work areas open fixed pages and live preview in the editing language', async () => {
+    await page.goto('/admin')
+    await expect(page.locator('.workspace h2')).toHaveText([
+      'Entries',
+      'Website Pages',
+      'Site Settings',
+    ])
+    await expect(page.locator('#pages .card a')).toHaveCount(13)
+    await page.locator('#pages').getByRole('link', { name: 'About Me' }).click()
+    await expect(page.locator('iframe').first()).toBeVisible()
+    await expect
+      .poll(() =>
+        page
+          .frames()
+          .map((f) => new URL(f.url() || 'about:blank').pathname)
+          .join(' '),
+      )
+      .toContain('/th/about')
+    await page.goto(page.url().split('?')[0] + '?locale=en')
+    await expect
+      .poll(() =>
+        page
+          .frames()
+          .map((f) => f.url())
+          .join(' '),
+      )
+      .toContain('/en/about?edit=website-pages-')
+    const original = await page.locator('#field-intro').inputValue()
+    await page.locator('#field-intro').fill('Draft check for the About editor')
+    await expect(
+      page.frameLocator('iframe').first().getByText('Draft check for the About editor'),
+    ).toBeVisible()
+    const visitor = await page
+      .context()
+      .browser()!
+      .newPage({ baseURL: process.env.NEXT_PUBLIC_SERVER_URL })
+    await visitor.goto('/en/about')
+    await expect(visitor.locator('main')).not.toContainText('Draft check for the About editor')
+    await visitor.close()
+    await page.locator('#field-intro').fill(original)
+    await expect(
+      page.frameLocator('iframe').first().getByText('Draft check for the About editor'),
+    ).toHaveCount(0)
+  })
+  test('publication opens the outlined row with independent file and link fields', async () => {
+    const { docs } = await (await page.request.get('/api/publications?limit=1&depth=0')).json()
+    const id = docs[0].id
+    await page.goto('/admin/collections/publications/' + id + '?locale=en')
+    await expect(
+      page
+        .frameLocator('iframe')
+        .first()
+        .locator('#item-publication-' + id + ':target'),
+    ).toBeVisible()
+    await expect(page.locator('#field-url')).toBeVisible()
+    await expect(page.getByText('File upload (optional)', { exact: true }).first()).toBeVisible()
+  })
+  test('a published degree has independent link and file actions and private draft media',async({browser})=>{
+ const visitor=await browser.newPage({baseURL:process.env.NEXT_PUBLIC_SERVER_URL})
+ const api=page.request
+ const {docs}=await (await api.get('/api/sections?where[page][equals]=education&limit=1')).json()
+ const uploaded=await api.post('/api/media?locale=en',{multipart:{_payload:JSON.stringify({alt:'Example research paper'}),file:{name:'test-paper-'+Date.now()+'.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')}}})
+ expect(uploaded.ok()).toBeTruthy()
+ const {doc:file}=await uploaded.json()
+ const created=await api.post('/api/entries?locale=en&draft=true',{data:{title:'Test bilingual degree',section:docs[0].id,startYear:2021,link:'https://example.org/paper',attachment:file.id,_status:'draft'}})
+ const {doc}=await created.json()
+ try{
+ expect((await visitor.request.get(file.url)).ok()).toBeFalsy()
+ expect((await api.delete('/api/media/'+file.id)).ok()).toBeFalsy()
+ expect((await api.patch('/api/entries/'+doc.id+'?locale=en',{data:{_status:'published'}})).ok()).toBeTruthy()
+ await visitor.goto('/en/education')
+ const row=visitor.locator('#item-entry-'+doc.id)
+ await expect(row.locator('a[target="_blank"]')).toHaveAttribute('href','https://example.org/paper')
+ await expect(row.locator('a[download]')).toHaveAttribute('href',file.url)
+ expect((await visitor.request.get(file.url)).ok()).toBeTruthy()
+ expect((await api.delete('/api/media/'+file.id)).ok()).toBeFalsy()
+ }finally{
+ await visitor.close()
+ await api.delete('/api/entries/'+doc.id)
+ await api.delete('/api/media/'+file.id)
+ }
+ })
+  test('appearance has samples and a phone preview toggle', async () => {
+    await page.goto('/admin/globals/appearance?locale=en')
+    await expect(page.getByRole('button', { name: 'Reset to defaults in draft' })).toBeVisible()
+    await expect
+      .poll(() =>
+        page
+          .frames()
+          .map((f) => f.url())
+          .join(' '),
+      )
+      .toContain('/en/about?edit=appearance')
+    await page.setViewportSize({ width: 390, height: 810 })
+    await page.locator('#live-preview-toggler').click()
+    await expect(page.locator('#field-heading')).toBeVisible()
+    await page.setViewportSize({ width: 1400, height: 900 })
   })
 })

@@ -5,7 +5,7 @@ import type { StaticImageData } from 'next/image'
 import { cn } from '@/utilities/ui'
 import NextImage from 'next/image'
 import React from 'react'
-import { useSearchParams } from 'next/navigation'
+import { PreviewContext } from '@/providers'
 
 import type { Props as MediaProps } from '../types'
 
@@ -76,7 +76,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     src = getMediaUrl(url, cacheTag)
   }
 
-  const preview = useSearchParams().has('edit')
+  const preview = React.useContext(PreviewContext)
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
 
   // NOTE: this is used by the browser to determine which image to download at different screen sizes

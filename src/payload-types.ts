@@ -110,6 +110,7 @@ export interface Config {
     gallery: Gallery;
     hopefullyhope: Hopefullyhope;
     'site-settings': SiteSetting;
+    appearance: Appearance;
   };
   globalsSelect: {
     profile: ProfileSelect<false> | ProfileSelect<true>;
@@ -118,6 +119,7 @@ export interface Config {
     gallery: GallerySelect<false> | GallerySelect<true>;
     hopefullyhope: HopefullyhopeSelect<false> | HopefullyhopeSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    appearance: AppearanceSelect<false> | AppearanceSelect<true>;
   };
   locale: 'th' | 'en';
   widgets: {
@@ -376,11 +378,25 @@ export interface FolderInterface {
  */
 export interface Entry {
   id: number;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * The heading this item is listed under; it also decides the page (e.g. "Degrees" → Education). Publications and activities have their own lists.
    */
   section: number | Section;
-  entryType?: string | null;
   /**
    * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).
    */
@@ -414,23 +430,9 @@ export interface Entry {
    */
   sortOrder?: number | null;
   /**
-   * Start writing here. The title above becomes the heading. Insert a photo or PDF from Media and edit its description and caption there.
+   * Visitors can download this file beside the title.
    */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  attachment?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -467,6 +469,21 @@ export interface Section {
  */
 export interface Publication {
   id: number;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * The heading on the Publications page, e.g. "Journal Articles" or "Books & Chapters".
    */
@@ -476,7 +493,7 @@ export interface Publication {
    */
   title?: string | null;
   /**
-   * As in the citation, e.g. "Pongponrat, K., & Ishii, K." Required in Thai or English (one is enough).
+   * Add a short description or list of authors.
    */
   authors?: string | null;
   /**
@@ -500,7 +517,15 @@ export interface Publication {
    */
   doi?: string | null;
   /**
-   * Only needed when there is no DOI: the page of the work, starting with https://.
+   * Leave blank for a single year or ongoing work.
+   */
+  endYear?: number | null;
+  /**
+   * Enter only a start year.
+   */
+  ongoing?: boolean | null;
+  /**
+   * Opens in a new tab.
    */
   url?: string | null;
   /**
@@ -515,31 +540,13 @@ export interface Publication {
    * Publications are sorted newest year first. Use this number only to change the order within the same year (smaller first).
    */
   sortOrder?: number | null;
-  /**
-   * Start writing here. The title above becomes the heading. Insert a photo or PDF from Media and edit its description and caption there.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".
+ * Talks, workshops, keynotes and panels. The newest ones appear on the Home page under "Recent Activity".
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "activities".
@@ -610,6 +617,22 @@ export interface Activity {
      */
     description?: string | null;
   };
+  /**
+   * Leave blank for a single year or ongoing work.
+   */
+  endYear?: number | null;
+  /**
+   * Enter only a start year.
+   */
+  ongoing?: boolean | null;
+  /**
+   * The title opens this website in a new tab.
+   */
+  link?: string | null;
+  /**
+   * Visitors can download this file beside the title.
+   */
+  attachment?: (number | null) | Media;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -806,8 +829,8 @@ export interface WebsitePagesSelect<T extends boolean = true> {
  * via the `definition` "entries_select".
  */
 export interface EntriesSelect<T extends boolean = true> {
+  body?: T;
   section?: T;
-  entryType?: T;
   title?: T;
   details?: T;
   startYear?: T;
@@ -816,7 +839,7 @@ export interface EntriesSelect<T extends boolean = true> {
   dateText?: T;
   link?: T;
   sortOrder?: T;
-  body?: T;
+  attachment?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -827,6 +850,7 @@ export interface EntriesSelect<T extends boolean = true> {
  * via the `definition` "publications_select".
  */
 export interface PublicationsSelect<T extends boolean = true> {
+  body?: T;
   section?: T;
   title?: T;
   authors?: T;
@@ -835,11 +859,12 @@ export interface PublicationsSelect<T extends boolean = true> {
   language?: T;
   indexing?: T;
   doi?: T;
+  endYear?: T;
+  ongoing?: T;
   url?: T;
   pdf?: T;
   abstract?: T;
   sortOrder?: T;
-  body?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -869,6 +894,10 @@ export interface ActivitiesSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  endYear?: T;
+  ongoing?: T;
+  link?: T;
+  attachment?: T;
   generateSlug?: T;
   slug?: T;
   publishedAt?: T;
@@ -1030,7 +1059,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Your name, photo, short introduction, biography and contact details. Used on every page, the Home page and About Me.
+ * Your name and footer appear on every page. Home and About share your portrait. Edit biography and contacts on About.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "profile".
@@ -1110,13 +1139,53 @@ export interface Profile {
   createdAt?: string | null;
 }
 /**
- * Choose the works highlighted on the Home page. Your name, photo and introduction are edited in Profile.
+ * Choose the works highlighted on the Home page. Your name, top line and portrait are shared across pages.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page".
  */
 export interface HomePage {
   id: number;
+  /**
+   * Leave blank to use the original text.
+   */
+  affiliation?: string | null;
+  affiliationStyle?: ('original' | 'display' | 'h2' | 'body') | null;
+  affiliationSize?: number | null;
+  /**
+   * Leave blank to use the original text.
+   */
+  honorific?: string | null;
+  honorificStyle?: ('original' | 'display' | 'h2' | 'body') | null;
+  honorificSize?: number | null;
+  /**
+   * Leave blank to use the original text.
+   */
+  name?: string | null;
+  nameStyle?: ('original' | 'display' | 'h2' | 'body') | null;
+  nameSize?: number | null;
+  /**
+   * Leave blank to use the original text.
+   */
+  tagline?: string | null;
+  taglineStyle?: ('original' | 'display' | 'h2' | 'body') | null;
+  taglineSize?: number | null;
+  /**
+   * Choose a replacement or clear to use the original portrait.
+   */
+  portrait?: (number | null) | Media;
+  /**
+   * Leave blank to use the original text.
+   */
+  workTitle?: string | null;
+  workTitleStyle?: ('original' | 'display' | 'h2' | 'body') | null;
+  workTitleSize?: number | null;
+  /**
+   * Leave blank to use the original text.
+   */
+  recentTitle?: string | null;
+  recentTitleStyle?: ('original' | 'display' | 'h2' | 'body') | null;
+  recentTitleSize?: number | null;
   /**
    * Up to 6 items, shown in this order. Drag to reorder. Each links to its place on the website.
    */
@@ -1408,6 +1477,10 @@ export interface Hopefullyhope {
 export interface SiteSetting {
   id: number;
   /**
+   * Shown below your name on every page.
+   */
+  footerEmail?: string | null;
+  /**
    * Shown in the browser tab and in Google results after the page title.
    */
   siteTitle?: string | null;
@@ -1423,6 +1496,70 @@ export interface SiteSetting {
    * How dates and years are shown on the Thai pages. The English pages always use Western years. You always type years as Western (A.D.).
    */
   thaiCalendar: 'gregorian' | 'buddhist';
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Publish applies the design to every page in both languages. Restore an older design from Versions.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appearance".
+ */
+export interface Appearance {
+  id: number;
+  /**
+   * Percentage of original size (85–125).
+   */
+  heading?: number | null;
+  /**
+   * Percentage of original size (85–125).
+   */
+  section?: number | null;
+  /**
+   * Percentage of original size (85–125).
+   */
+  body?: number | null;
+  /**
+   * Percentage of original size (85–125).
+   */
+  caption?: number | null;
+  /**
+   * Percentage of original size (85–125).
+   */
+  navigation?: number | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  headingColor?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  sectionColor?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  navigationColor?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  captionColor?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  background?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  text?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  link?: string | null;
+  /**
+   * Six-digit color, for example #33475b.
+   */
+  accent?: string | null;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1464,6 +1601,25 @@ export interface ProfileSelect<T extends boolean = true> {
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
+  affiliation?: T;
+  affiliationStyle?: T;
+  affiliationSize?: T;
+  honorific?: T;
+  honorificStyle?: T;
+  honorificSize?: T;
+  name?: T;
+  nameStyle?: T;
+  nameSize?: T;
+  tagline?: T;
+  taglineStyle?: T;
+  taglineSize?: T;
+  portrait?: T;
+  workTitle?: T;
+  workTitleStyle?: T;
+  workTitleSize?: T;
+  recentTitle?: T;
+  recentTitleStyle?: T;
+  recentTitleSize?: T;
   selectedWork?:
     | T
     | {
@@ -1609,10 +1765,34 @@ export interface HopefullyhopeSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  footerEmail?: T;
   siteTitle?: T;
   siteDescription?: T;
   ogImage?: T;
   thaiCalendar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appearance_select".
+ */
+export interface AppearanceSelect<T extends boolean = true> {
+  heading?: T;
+  section?: T;
+  body?: T;
+  caption?: T;
+  navigation?: T;
+  headingColor?: T;
+  sectionColor?: T;
+  navigationColor?: T;
+  captionColor?: T;
+  background?: T;
+  text?: T;
+  link?: T;
+  accent?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

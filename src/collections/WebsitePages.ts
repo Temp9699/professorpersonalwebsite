@@ -98,7 +98,16 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       Profile.fields.filter((f) => 'name' in f && aboutFields.includes(f.name)),
     ),
     ...owned('gallery', Gallery.fields),
-    ...owned('hopefullyhope', HopefullyHope.fields),
+    {
+      type: 'collapsible',
+      label: { en: 'Body', th: 'เนื้อหา' },
+      admin: { condition: (data) => ['gallery', 'hopefullyhope'].includes(data.page) },
+      fields: HopefullyHope.fields.filter((f) => 'name' in f && f.name === 'body'),
+    },
+    ...owned(
+      'hopefullyhope',
+      HopefullyHope.fields.filter((f) => 'name' in f && f.name !== 'body'),
+    ),
     {
       type: 'collapsible',
       label: { en: 'Contents menu', th: 'เมนูสารบัญ' },

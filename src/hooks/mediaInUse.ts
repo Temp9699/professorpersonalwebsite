@@ -20,7 +20,13 @@ export type MediaReferenceSource =
 
 /** Every upload field pointing at `media`. Keep in sync when a new upload field is added. */
 export const MEDIA_REFERENCE_SOURCES: MediaReferenceSource[] = [
-  { kind: 'collection', slug: 'entries', name: { en: 'Entry', th: 'รายการ' }, paths: [] },
+  { kind: 'global', slug: 'home-page', name: { en: 'Home', th: 'หน้าแรก' }, paths: ['portrait'] },
+  {
+    kind: 'collection',
+    slug: 'entries',
+    name: { en: 'Entry', th: 'รายการ' },
+    paths: ['attachment'],
+  },
   {
     kind: 'collection',
     slug: 'website-pages',
@@ -55,7 +61,7 @@ export const MEDIA_REFERENCE_SOURCES: MediaReferenceSource[] = [
     kind: 'collection',
     slug: 'activities',
     name: { en: 'Activity', th: 'กิจกรรม' },
-    paths: ['images.image', 'meta.image'],
+    paths: ['images.image', 'meta.image', 'attachment'],
   },
   {
     kind: 'collection',
@@ -200,7 +206,13 @@ function collect(node: unknown, path: string[], ids: Set<number>) {
 
 async function publishedIDs(req: PayloadRequest) {
   const ids = new Set<number>()
-  const base = { req, locale: 'all' as const, draft: false, depth: 0, overrideAccess: true }
+  const base = {
+    req: { transactionID: req.transactionID },
+    locale: 'all' as const,
+    draft: false,
+    depth: 0,
+    overrideAccess: true,
+  }
   const transferred = (await req.payload.count({ collection: 'website-pages', req })).totalDocs > 0
   for (const source of MEDIA_REFERENCE_SOURCES) {
     if (transferred && ['gallery', 'hopefullyhope'].includes(source.slug)) continue

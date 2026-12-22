@@ -120,7 +120,7 @@ export const validateInAnyLocale =
           id,
           locale: 'all',
           depth: 0,
-          draft: true,
+          draft: true,trash:true,
           req,
         })) as unknown as Record<string, unknown>
         const all = stored?.[field]

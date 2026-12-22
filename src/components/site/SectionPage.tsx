@@ -8,16 +8,9 @@ import { SectionHeading } from '@/components/site/SectionHeading'
 import type { Locale } from '@/i18n/locales'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
-import { sectionItemView } from '@/utilities/itemFormat'
+import { attachments, sectionItemView } from '@/utilities/itemFormat'
 import { getPageTexts } from '@/utilities/pageMetadata'
-import {
-  creativeProjectEntryPath,
-  publicationPath,
-  researchProjectPath,
-  researchProjectSectionSortOrder,
-  type SectionPageKey,
-  type TextPageKey,
-} from '@/utilities/pages'
+import { type SectionPageKey, type TextPageKey } from '@/utilities/pages'
 
 /**
  * Generic CV page: title + intro (Page Texts), then each non-empty section with its items.
@@ -60,21 +53,10 @@ export async function SectionPage({
               <ItemList>
                 {items.map((item) => {
                   const view = sectionItemView(item, ctx)
-                  const href =
-                    pageKey === 'publications' && item.kind === 'publication'
-                      ? publicationPath(item.doc.id)
-                      : pageKey === 'research' &&
-                          section.sortOrder === researchProjectSectionSortOrder &&
-                          item.kind === 'entry'
-                        ? researchProjectPath(item.doc.id)
-                        : (pageKey === 'literature' || pageKey === 'curating') &&
-                            item.kind === 'entry'
-                          ? creativeProjectEntryPath(pageKey, item.doc.id)
-                          : view.href
                   return (
                     <ListItem
                       dateLine={view.dateLine}
-                      href={href}
+                      {...attachments(item)}
                       id={view.id}
                       key={`${item.kind}-${view.id}`}
                       meta={view.meta}

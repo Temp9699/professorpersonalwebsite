@@ -1,3 +1,4 @@
+import RichText from '@/components/RichText'
 import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
@@ -24,8 +25,13 @@ export default async function GalleryPage({ params }: { params: LocaleParams }) 
   return (
     <>
       <PageHeader {...texts} />
+      {gallery && 'body' in gallery && gallery.body && (
+        <RichText enableGutter={false} className="richtext type-body mt-8" data={gallery.body} />
+      )}
       {photos.length === 0 ? (
-        <EmptyState message={t('gallery')} />
+        gallery && 'body' in gallery && gallery.body ? null : (
+          <EmptyState message={t('gallery')} />
+        )
       ) : (
         <ul className="mt-8 grid grid-cols-1 items-start gap-8 md:grid-cols-2 xl:grid-cols-3">
           {photos.map((row, index) => (

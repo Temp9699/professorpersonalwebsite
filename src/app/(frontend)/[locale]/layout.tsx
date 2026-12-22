@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { cn } from '@/utilities/ui'
 import { Noto_Sans, Noto_Sans_Thai, Tinos } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
+import { appearanceStyle } from '@/utilities/appearance'
+import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { previewSession } from '@/utilities/previewSession'
 import React from 'react'
 
@@ -50,6 +52,7 @@ export default async function LocaleLayout({
 
   return (
     <html
+      style={appearanceStyle(await getGlobalLocalized('appearance', locale, draft))}
       className={cn(tinos.variable, notoSans.variable, notoSansThai.variable)}
       lang={locale}
       suppressHydrationWarning
@@ -61,7 +64,7 @@ export default async function LocaleLayout({
       </head>
       <body>
         <NextIntlClientProvider>
-          <Providers>
+          <Providers preview={draft}>
             <AdminBar adminBarProps={{ preview: draft }} />
             {draft && <LivePreviewListener />}
             <SiteShell draft={draft} locale={locale}>

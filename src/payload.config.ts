@@ -11,6 +11,7 @@ import { Media } from './collections/Media'
 import { Publications } from './collections/Publications'
 import { Sections } from './collections/Sections'
 import { Users } from './collections/Users'
+import { Appearance } from './globals/Appearance'
 import { Gallery } from './globals/Gallery'
 import { HomePage } from './globals/HomePage'
 import { HopefullyHope } from './globals/HopefullyHope'
@@ -68,6 +69,19 @@ export default buildConfig({
     // Integration tests run in their own Postgres schema (ADR-021); the site always uses `public`.
     ...(process.env.PAYLOAD_DB_SCHEMA ? { schemaName: process.env.PAYLOAD_DB_SCHEMA } : {}),
   }),
+  endpoints: [
+    {
+      path: '/prepare-pages',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user || req.headers.get('x-prepare-pages') !== 'yes')
+          return new Response(null, { status: 403 })
+        const { transferPages } = await import('./utilities/transferPages')
+        const count = await transferPages(req.payload)
+        return Response.json({ count })
+      },
+    },
+  ],
   collections: [WebsitePages, Entries, Publications, Activities, Sections, Media, Users],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [
@@ -84,6 +98,7 @@ export default buildConfig({
     Gallery,
     HopefullyHope,
     SiteSettings,
+    Appearance,
   ],
   i18n,
   localization,

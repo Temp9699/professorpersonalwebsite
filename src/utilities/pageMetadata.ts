@@ -1,3 +1,4 @@
+import { profileView } from '@/utilities/profileView'
 import type { Metadata } from 'next'
 import { previewSession } from '@/utilities/previewSession'
 
@@ -33,7 +34,7 @@ export const pageMetadata = async (key: TextPageKey, params: LocaleParams): Prom
   const [{ title, intro }, settings, profile] = await Promise.all([
     getPageTexts(key, locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
-    getGlobalLocalized('profile', locale, draft),
+    profileView(locale, draft),
   ])
   return buildMetadata({
     locale,

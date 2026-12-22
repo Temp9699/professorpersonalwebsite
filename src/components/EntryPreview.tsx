@@ -1,7 +1,6 @@
 'use client'
 import {
   useDocumentInfo,
-  useFormFields,
   useField,
   useLocale,
   useTranslation,
@@ -9,13 +8,7 @@ import {
 } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 import type { Section } from '@/payload-types'
-import {
-  pagePath,
-  pageLabels,
-  activityPath,
-  publicationPath,
-  entryDetailPath,
-} from '@/utilities/pages'
+import { pagePath, pageLabels } from '@/utilities/pages'
 import { localizePath } from '@/i18n/paths'
 import type { Locale } from '@/i18n/locales'
 
@@ -26,10 +19,7 @@ export default function EntryPreview() {
   const lang = useTranslation().i18n.language === 'th' ? 'th' : 'en'
   const th = lang === 'th'
   const { value: section, setValue } = useField<number>({ path: 'section' })
-  const { setValue: setType } = useField({ path: 'entryType' })
-  const slug = useFormFields(([fields]) => fields.slug?.value as string)
   const [owner, setOwner] = useState<Section>()
-  const [list, setList] = useState(false)
   useEffect(() => {
     if (!section && collectionSlug === 'entries') {
       const initial = Number(new URLSearchParams(location.search).get('section'))
@@ -44,12 +34,10 @@ export default function EntryPreview() {
       .then((doc) => {
         if (!doc) return
         setOwner(doc)
-        if (collectionSlug === 'entries')
-          setType(entryDetailPath(doc, 1) && doc.page === 'research' ? 'project' : doc.page, true)
       })
       .catch(() => {})
     return () => controller.abort()
-  }, [section, setType, collectionSlug])
+  }, [section, collectionSlug])
   const publication = collectionSlug === 'publications'
   const activity = collectionSlug === 'activities'
   const page = publication
@@ -60,14 +48,7 @@ export default function EntryPreview() {
         ? owner?.page
         : undefined
   const kind = publication ? 'publication' : activity ? 'activity' : 'entry'
-  const detail = !id
-    ? null
-    : publication
-      ? publicationPath(id)
-      : activity
-        ? slug && activityPath(slug)
-        : owner && entryDetailPath(owner, id)
-  const path = detail && !list ? detail : page && pagePath(page)
+  const path = page && pagePath(page)
   useEffect(() => {
     if (!url || typeof url !== 'string' || !path || !id) return
     const next = new URL(url, location.origin)
@@ -81,11 +62,6 @@ export default function EntryPreview() {
   return (
     <div style={{ marginBlock: '1rem' }}>
       {page && <strong>{pageLabels[page][lang]} </strong>}
-      {detail && (
-        <button type="button" onClick={() => setList(!list)}>
-          {list ? (th ? 'ดูหน้าเต็ม' : 'Preview full page') : th ? 'ดูในรายการ' : 'Preview listing'}
-        </button>
-      )}
       <p>
         {th
           ? 'อาจแสดงในผลงานเด่นด้วย การยกเลิกเผยแพร่หรือย้ายไปถังขยะจะซ่อนทั้งสองภาษา'

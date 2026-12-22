@@ -1,3 +1,4 @@
+import { profileView } from '@/utilities/profileView'
 import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
@@ -11,7 +12,6 @@ import {
 } from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
-import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { websitePages } from '@/utilities/websitePages'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
 
@@ -22,7 +22,7 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
   const { isEnabled: draft } = await previewSession()
   const [profile, texts, t, tc] = await Promise.all([
-    getGlobalLocalized('profile', locale, draft),
+    profileView(locale, draft),
     getPageTexts('about', locale, draft),
     getTranslations('About'),
     getTranslations('Common'),

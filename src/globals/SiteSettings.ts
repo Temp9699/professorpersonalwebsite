@@ -4,7 +4,6 @@ import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups } from '@/utilities/admin'
-import { localizedPreview } from '@/utilities/localizedPreview'
 
 /** Site-wide settings. Structural, so no drafts: changes go live on save (content-model.md). */
 export const SiteSettings: GlobalConfig<'site-settings'> = {
@@ -20,9 +19,19 @@ export const SiteSettings: GlobalConfig<'site-settings'> = {
       en: 'Website name, description for Google, sharing image and how years are shown in Thai. Changes go live as soon as you save.',
       th: 'ชื่อเว็บไซต์ คำอธิบายสำหรับ Google รูปสำหรับการแชร์ และรูปแบบปีในภาษาไทย การเปลี่ยนแปลงมีผลทันทีเมื่อกดบันทึก',
     },
-    ...localizedPreview(() => '/'),
   },
   fields: [
+    {
+      name: 'footerEmail',
+      type: 'email',
+      label: { en: 'Footer email', th: 'อีเมลส่วนท้าย' },
+      admin: { description: { en: 'Shown below your name on every page.', th: 'แสดงใต้ชื่อในทุกหน้า' } },
+    },
+    {
+      name: 'searchExample',
+      type: 'ui',
+      admin: { components: { Field: '@/components/SearchExample' } },
+    },
     {
       name: 'siteTitle',
       type: 'text',

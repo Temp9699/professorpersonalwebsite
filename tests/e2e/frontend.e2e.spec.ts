@@ -48,51 +48,38 @@ test.describe('Locale routing (T-001)', () => {
 })
 
 test.describe('Requested frontend follow-ups', () => {
-  test('activity Back returns to Consultancy & Public Lectures', async ({ page }) => {
-    await page.goto(`${BASE}/th/activities/safe-city-innovator`)
-    await page.getByRole('link', { name: 'Back', exact: true }).click()
-    await expect(page).toHaveURL(`${BASE}/th/consultancy`)
+  test('activity bookmarks resolve to Consultancy', async ({ page }) => {
+    await page.goto(BASE + '/th/activities/safe-city-innovator')
+    await expect(page).toHaveURL(/consultancy#item-activity-/)
   })
-
-  test('Selected Projects rows open content-coming-soon pages', async ({ page }) => {
-    await page.goto(`${BASE}/th/research`)
-    const section = page
-      .locator('section')
-      .filter({ has: page.getByRole('heading', { name: 'Selected Projects' }) })
-    const project = section.getByRole('link').first()
-    await expect(project).toHaveAttribute('href', /^\/th\/research\/projects\/\d+/)
-    await project.click()
-    await expect(page).toHaveURL(/\/th\/research\/projects\/\d+/)
-    await expect(page.getByText('Content coming soon')).toBeVisible()
-  })
-
-  test('publication rows open individual content-coming-soon pages', async ({ page }) => {
-    await page.goto(`${BASE}/th/publications`)
-    const publication = page.locator('section').first().getByRole('link').first()
-    await expect(publication).toHaveAttribute('href', /^\/th\/publications\/\d+/)
-    await publication.click()
-    await expect(page).toHaveURL(/\/th\/publications\/\d+/)
-    await expect(page.getByText('Content coming soon')).toBeVisible()
-  })
-
-  test('Literature and Curating entries open detail pages and return to Creative Projects', async ({
-    page,
-  }) => {
-    for (const pageKey of ['literature', 'curating']) {
-      await page.goto(`${BASE}/th/creative-projects/${pageKey}`)
-      const entry = page.locator('section').first().getByRole('link').first()
-      await expect(entry).toHaveAttribute(
-        'href',
-        new RegExp(`^/th/creative-projects/${pageKey}/\\d+`),
-      )
-      await entry.click()
-      await expect(page).toHaveURL(new RegExp(`/th/creative-projects/${pageKey}/\\d+`))
-      await expect(page.getByText('Content coming soon')).toBeVisible()
-      await page.getByRole('link', { name: 'Back', exact: true }).click()
-      await expect(page).toHaveURL(`${BASE}/th/creative-projects/${pageKey}`)
+  for (const route of [
+    'research',
+    'publications',
+    'creative-projects/literature',
+    'creative-projects/curating',
+    'education',
+  ]) {
+    test(route + ' uses only attached links and downloads', async ({ page }) => {
+      await page.goto(BASE + '/th/' + route)
+      const rows = page.locator('main li[id^=item-]')
+      await expect(rows.first()).toBeVisible()
+      await expect(rows.locator('a:not([download]):not([target="_blank"])')).toHaveCount(0)
+      await expect(rows.locator('a[href*=\"/publications/\"]')).toHaveCount(0)
+    })
+  }
+  test('English pages do not display Thai content', async ({ page }) => {
+    for (const route of [
+      '',
+      'about',
+      'publications',
+      'creative-projects/literature',
+      'consultancy',
+      'research',
+    ]) {
+      await page.goto(BASE + '/en/' + route)
+      await expect(page.locator('main')).not.toContainText(/[\u0e00-\u0e7f]/)
     }
   })
-
   test('Literature page Back returns to Creative Projects', async ({ page }) => {
     await page.goto(`${BASE}/th/creative-projects/literature`)
     await page.getByRole('link', { name: 'Back', exact: true }).click()
@@ -118,23 +105,12 @@ test.describe('Requested frontend follow-ups', () => {
     await expect(nav.getByRole('link', { name: 'Curating', exact: true })).toHaveCount(0)
   })
 
-  test('Home Selected Work links to individual detail pages', async ({ page }) => {
-    await page.goto(`${BASE}/th`)
-    const selected = page.locator('section').filter({
-      has: page.getByRole('heading', { name: 'Selected Work' }),
-    })
-    const hrefs = await selected
-      .getByRole('link')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-    expect(hrefs).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/^\/th\/publications\/\d+$/),
-        expect.stringMatching(/^\/th\/research\/projects\/\d+$/),
-        expect.stringMatching(/^\/th\/creative-projects\/literature\/\d+$/),
-      ]),
-    )
+  test('Home uses attachment actions for Selected Work', async ({ page }) => {
+    await page.goto(BASE + '/th')
+    const selected = page.locator('section[aria-labelledby="selected-work"]')
+    await expect(selected.locator('li')).toHaveCount(3)
+    await expect(selected.locator('a:not([download]):not([target="_blank"])')).toHaveCount(0)
   })
-
   test('Awards & Honors uses the Awarded Literature heading', async ({ page }) => {
     await page.goto(`${BASE}/th/awards`)
     await expect(page.getByRole('heading', { name: 'Awarded Literature' })).toBeVisible()

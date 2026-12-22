@@ -1,4 +1,5 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { detailBody } from '@/fields/detailBody'
+import { ValidationError, type CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
@@ -13,7 +14,7 @@ import { pageOfSection, revalidateCollection, sectionPagePaths } from '@/hooks/r
 import type { Entry } from '@/payload-types'
 import { adminGroups, draftVersions, hideUntitledDrafts } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
-import { detailBody } from '@/fields/detailBody'
+import { fileField } from '@/fields/listing'
 import {
   entryPageKeys,
   pagePath,
@@ -54,6 +55,7 @@ export const Entries: CollectionConfig<'entries'> = {
     }),
   },
   fields: [
+    { ...detailBody, admin: { hidden: true } },
     {
       name: 'destination',
       type: 'ui',
@@ -74,7 +76,6 @@ export const Entries: CollectionConfig<'entries'> = {
         },
       },
     },
-    { name: 'entryType', type: 'text', virtual: true, admin: { hidden: true } },
     {
       name: 'title',
       type: 'text',
@@ -94,7 +95,7 @@ export const Entries: CollectionConfig<'entries'> = {
       type: 'textarea',
       maxLength: 300,
       localized: true,
-      label: { en: 'Institution or details', th: 'สถาบันหรือรายละเอียด' },
+      label: { en: 'Description', th: 'สถาบันหรือรายละเอียด' },
       admin: {
         description: {
           en: 'The small grey line under the title, e.g. institution and place. Up to 300 characters.',
@@ -182,7 +183,7 @@ export const Entries: CollectionConfig<'entries'> = {
     {
       name: 'sortOrder',
       type: 'number',
-      label: { en: 'Order within the section', th: 'ลำดับในหัวข้อย่อย' },
+      label: { en: 'Order within the same year', th: 'ลำดับในปีเดียวกัน' },
       admin: {
         position: 'sidebar',
         description: {
@@ -191,13 +192,7 @@ export const Entries: CollectionConfig<'entries'> = {
         },
       },
     },
-    {
-      ...detailBody,
-      admin: {
-        ...detailBody.admin,
-        condition: (data) => ['project', 'literature', 'curating'].includes(data.entryType),
-      },
-    },
+    fileField,
   ],
   hooks: {
     beforeChange: [
@@ -209,14 +204,17 @@ export const Entries: CollectionConfig<'entries'> = {
             (startYear == null || (data._status === 'draft' && endYear < startYear))) ||
           [startYear, endYear].some((y) => y != null && !Number.isInteger(y))
         )
-          throw new APIError(
-            req.i18n.language === 'th'
-              ? 'กรอกปีเริ่มต้นและเว้นปีสิ้นสุดหากยังดำเนินอยู่'
-              : 'Use whole years. Enter a start year and leave the end blank for ongoing work.',
-            400,
-            undefined,
-            true,
-          )
+          throw new ValidationError({
+            errors: [
+              {
+                path: 'endYear',
+                message:
+                  req.i18n.language === 'th'
+                    ? 'กรุณาตรวจสอบปีทั้งสองช่อง และเว้นปีสิ้นสุดหากยังดำเนินอยู่'
+                    : 'Check both years and leave the end blank for ongoing work.',
+              },
+            ],
+          })
         return data
       },
     ],
