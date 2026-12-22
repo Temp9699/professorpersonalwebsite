@@ -89,7 +89,7 @@ export const Publications: CollectionConfig<'publications'> = {
       admin: {
         description: {
           en: 'Add a short description or list of authors.',
-          th: 'เขียนแบบเดียวกับในการอ้างอิง เช่น "Pongponrat, K., & Ishii, K." ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
+          th: 'กรอกคำอธิบายสั้น ๆ หรือรายชื่อผู้แต่ง',
         },
       },
     },

@@ -40,7 +40,7 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
     group: adminGroups.pages,
     useAsTitle: 'title',
     defaultColumns: ['page', 'title', '_status'],
-    ...localizedPreview((data) => pagePath(data.page as TextPageKey)),
+    ...localizedPreview((data) => pagePath(data.page as TextPageKey), 'website-pages'),
   },
   fields: [
     {
@@ -127,7 +127,7 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
         .filter((f) => 'name' in f && aboutFields.includes(f.name))
         .map((field): Field => {
           if (field.type !== 'array' || field.name !== 'contacts') return field
-          // Legacy URLs were never public. Keep them private until an editor explicitly adds a link.
+          // Legacy URLs were never public. Keep them out of the list until an editor explicitly adds a link.
           return {
             ...field,
             fields: [

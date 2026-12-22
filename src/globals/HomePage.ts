@@ -67,7 +67,7 @@ export const HomePage: GlobalConfig<'home-page'> = {
       en: 'Choose the works highlighted on the Home page. Your name, top line and portrait are shared across pages.',
       th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ชื่อ สังกัด และรูปถ่ายใช้ร่วมกับหน้าอื่น',
     },
-    ...localizedPreview(() => '/'),
+    ...localizedPreview(() => '/', 'home-page'),
   },
   fields: [
     ...textSlot('affiliation', 'Top line', 'สังกัด'),

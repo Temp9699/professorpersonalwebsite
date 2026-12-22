@@ -247,7 +247,7 @@ export interface WebsitePage {
       }[]
     | null;
   /**
-   * About the project. If you leave the other language empty, the website shows this text there.
+   * Add text, links and images. English content can also appear on the Thai page.
    */
   body?: {
     root: {
@@ -297,7 +297,7 @@ export interface WebsitePage {
 export interface Media {
   id: number;
   /**
-   * Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title. Required in Thai or English (one is enough); the website shows it in the other language if one is empty.
+   * Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title. Add English alt text for the English page. Thai pages can also display English.
    */
   alt?: string | null;
   /**
@@ -641,6 +641,10 @@ export interface Activity {
    */
   ongoing?: boolean | null;
   /**
+   * Lower numbers appear first. Leave blank to use the activity date.
+   */
+  sortOrder?: number | null;
+  /**
    * The title opens this website in a new tab.
    */
   link?: string | null;
@@ -917,6 +921,7 @@ export interface ActivitiesSelect<T extends boolean = true> {
   startYear?: T;
   endYear?: T;
   ongoing?: T;
+  sortOrder?: T;
   link?: T;
   attachment?: T;
   generateSlug?: T;
@@ -1456,7 +1461,7 @@ export interface Gallery {
 export interface Hopefullyhope {
   id: number;
   /**
-   * About the project. If you leave the other language empty, the website shows this text there.
+   * Add text, links and images. English content can also appear on the Thai page.
    */
   body?: {
     root: {

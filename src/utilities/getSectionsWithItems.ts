@@ -7,7 +7,7 @@ import { localizedQuery, visitorText } from '@/i18n/query'
 import type { Activity, Entry, Publication, Section } from '@/payload-types'
 import type { SectionPageKey } from '@/utilities/pages'
 
-/** One list row. `kind` tells the page how to build the date line, meta line and arrow link. */
+/** One list row. `kind` tells the page how to build the date line, meta line and download. */
 export type SectionItem =
   | { kind: 'entry'; doc: Entry }
   | { kind: 'publication'; doc: Publication }
@@ -19,7 +19,7 @@ export type SectionWithItems = { section: Section; items: SectionItem[] }
  * Everything a CV page shows: its sections in `sortOrder`, each with its items (content-model.md
  * → Rendering rules). Sections without visible items are left out, so `[]` means "show the empty
  * state". Items: activities newest `date` first, then publications by `-year, sortOrder`, then
- * entries by `-startYear, sortOrder`. Relationships are not populated (`depth: 1`).
+ * entries by `-startYear, sortOrder`. Depth one populates the attachment.
  *
  *   const sections = await getSectionsWithItems('education', locale, draft)
  */
@@ -81,15 +81,46 @@ export const getSectionsWithItems = async (
     if (doc) items.splice(Math.max(0, index), 0, { kind, doc } as SectionItem)
   }
   const sectionId = (item: SectionItem) =>
-    typeof item.doc.section === 'object' ? item.doc.section.id : item.doc.section
+    typeof item.doc.section === 'object' ? item.doc.section?.id : item.doc.section
 
+  const rows = visitorText(items, locale)
+  if (match || activities) {
+    // Match the order of the public query after changing the year or order in a draft.
+    rows.sort((a, b) => {
+      if (a.kind === 'activity' && b.kind === 'activity') {
+        const year = (doc: Activity) => doc.startYear ?? Number(doc.date?.slice(0, 4) || 0)
+        return (
+          year(b.doc) - year(a.doc) ||
+          (a.doc.sortOrder ?? Infinity) - (b.doc.sortOrder ?? Infinity) ||
+          (b.doc.date || '').localeCompare(a.doc.date || '')
+        )
+      }
+      if (a.kind === 'activity') return -1
+      if (b.kind === 'activity') return 1
+      const yearA = a.kind === 'entry' ? a.doc.startYear : a.doc.year
+      const yearB = b.kind === 'entry' ? b.doc.startYear : b.doc.year
+      return (
+        (yearB ?? Infinity) - (yearA ?? Infinity) ||
+        (a.doc.sortOrder ?? Infinity) - (b.doc.sortOrder ?? Infinity)
+      )
+    })
+  }
   return visitorText(sections, locale)
     .map((section) => ({
       section,
-      items: visitorText(items, locale).filter(
+      items: rows.filter(
         (item) =>
           sectionId(item) === section.id &&
-          (locale === 'th' || item.doc.title?.trim() || scope?.endsWith('-' + item.doc.id)),
+          (locale === 'th' ||
+            item.doc.title?.trim() ||
+            scope ===
+              (item.kind === 'entry'
+                ? 'entries'
+                : item.kind === 'publication'
+                  ? 'publications'
+                  : 'activities') +
+                '-' +
+                item.doc.id),
       ),
     }))
     .filter(({ items }) => items.length > 0)

@@ -31,8 +31,8 @@ export const HopefullyHope: GlobalConfig<'hopefullyhope'> = {
       label: { en: 'Text', th: 'เนื้อหา' },
       admin: {
         description: {
-          en: 'About the project. If you leave the other language empty, the website shows this text there.',
-          th: 'รายละเอียดเกี่ยวกับโครงการ หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้แทน',
+          en: 'Add text, links and images. English content can also appear on the Thai page.',
+          th: 'เพิ่มข้อความ ลิงก์ และรูปภาพ เนื้อหาภาษาอังกฤษแสดงในหน้าภาษาไทยได้',
         },
       },
     },

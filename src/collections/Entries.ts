@@ -52,7 +52,7 @@ export const Entries: CollectionConfig<'entries'> = {
     ...localizedPreview(async (data, req) => {
       const page = await pageOfSection(data?.section as Entry['section'] | undefined, req)
       return page ? pagePath(page) : '/'
-    }),
+    }, 'entries'),
   },
   fields: [
     { ...detailBody, admin: { hidden: true } },

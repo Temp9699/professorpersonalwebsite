@@ -248,6 +248,18 @@ export const Activities: CollectionConfig<'activities'> = {
       },
     },
     ...period,
+    {
+      name: 'sortOrder',
+      type: 'number',
+      label: { en: 'Order within the same year', th: 'ลำดับในปีเดียวกัน' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Lower numbers appear first. Leave blank to use the activity date.',
+          th: 'เลขน้อยแสดงก่อน เว้นว่างเพื่อเรียงตามวันที่จัดกิจกรรม',
+        },
+      },
+    },
     linkField,
     fileField,
     { ...asciiSlugField(), admin: { hidden: true } },

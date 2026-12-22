@@ -164,6 +164,26 @@ test.describe('Admin Panel', () => {
       await api.delete('/api/media/' + file.id)
     }
   })
+  test('publishing appearance refreshes both languages on a fresh visit', async ({ browser }) => {
+    const visitor = await browser.newPage({ baseURL: process.env.NEXT_PUBLIC_SERVER_URL })
+    const publish = async (heading: number) => {
+      const result = await page.request.post('/api/globals/appearance?locale=en', {
+        data: { heading, _status: 'published' },
+      })
+      expect(result.ok()).toBeTruthy()
+    }
+    const original = await (await page.request.get('/api/globals/appearance?locale=en')).json()
+    try {
+      await publish(113)
+      for (const path of ['/en/about', '/th/research']) {
+        await visitor.goto(path)
+        await expect(visitor.locator('html')).toHaveAttribute('style', /--scale-heading:\s*1\.13/)
+      }
+    } finally {
+      await publish(original.heading ?? 100)
+      await visitor.close()
+    }
+  })
   test('appearance has samples and a phone preview toggle', async () => {
     await page.goto('/admin/globals/appearance?locale=en')
     await expect(page.getByRole('button', { name: 'Reset to defaults in draft' })).toBeVisible()
