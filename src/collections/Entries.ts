@@ -85,8 +85,8 @@ export const Entries: CollectionConfig<'entries'> = {
       admin: {
         components: { Cell: '@/components/AdminTitleCell' },
         description: {
-          en: 'The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).',
-          th: 'ข้อความหลักของรายการ เช่น "Ph.D. in Social Development" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
+          en: 'The main line, e.g. "Ph.D. in Social Development". English can also appear on Thai pages. Add an English title for the English page.',
+          th: 'ข้อความหลักของรายการ เช่น "Ph.D. in Social Development" เพิ่มชื่อภาษาอังกฤษเพื่อแสดงในหน้าภาษาอังกฤษ',
         },
       },
     },

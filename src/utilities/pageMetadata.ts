@@ -15,6 +15,9 @@ export const getPageTexts = async (key: TextPageKey, locale: Locale, draft: bool
   const page = await pageContent(key, locale, draft)
   return {
     headingStyle: page?.headingStyle,
+    headingSize: page?.headingSize,
+    introSize: page?.introSize,
+    introStyle: page?.introStyle,
     title: page?.title || pageLabels[key].en,
     intro: page?.intro || null,
   }

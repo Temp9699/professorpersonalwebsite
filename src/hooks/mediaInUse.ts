@@ -31,7 +31,7 @@ export const MEDIA_REFERENCE_SOURCES: MediaReferenceSource[] = [
     kind: 'collection',
     slug: 'website-pages',
     name: { en: 'Website page', th: 'หน้าเว็บไซต์' },
-    paths: ['photos.image', 'images.image'],
+    paths: ['photos.image', 'images.image', 'contacts.attachment'],
   },
   {
     kind: 'global',

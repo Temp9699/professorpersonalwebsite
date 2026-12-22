@@ -1,3 +1,5 @@
+import type { WebsitePage } from '@/payload-types'
+import { downloadUrl } from '@/utilities/itemFormat'
 import { profileView } from '@/utilities/profileView'
 import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
@@ -38,7 +40,7 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
     )
   }
   const biography = (about?.biography ?? []).filter((part) => part.heading || part.text)
-  const contacts = about?.contacts ?? []
+  const contacts: NonNullable<WebsitePage['contacts']> = about?.contacts ?? []
 
   return (
     <div className="grid gap-x-10 lg:grid-cols-[minmax(0,var(--container-content))_auto] lg:justify-between">
@@ -91,6 +93,9 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
               {contacts.map((contact) => (
                 <ListItem
                   key={contact.id}
+                  id={'contact-' + contact.id}
+                  href={contact.link}
+                  file={downloadUrl(contact.attachment)}
                   meta={contact.value}
                   title={contact.label || contact.value}
                 />

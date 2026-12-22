@@ -59,7 +59,7 @@ export default function AppearanceControls() {
             style={{
               fontSize:
                 ([1.9, 1.5, 1, 0.85, 0.95][i] * Number(fields[key]?.value || 100)) / 100 + 'rem',
-              color: key === 'navigation' ? color('link') : undefined,
+              color: key === 'body' ? color('text') : color(`${key}Color`),
             }}
           >
             {roles[key][lang]}

@@ -29,7 +29,7 @@ test.describe('Admin Panel', () => {
 
   test('can navigate to list view', async () => {
     await page.goto('/admin/collections/users')
-    await expect(page).toHaveURL('/admin/collections/users')
+    await expect(page).toHaveURL((url) => url.pathname === '/admin/collections/users')
     const listViewArtifact = page.locator('h1', { hasText: 'Users' }).first()
     await expect(listViewArtifact).toBeVisible()
   })
@@ -98,31 +98,72 @@ test.describe('Admin Panel', () => {
     await expect(page.locator('#field-url')).toBeVisible()
     await expect(page.getByText('File upload (optional)', { exact: true }).first()).toBeVisible()
   })
-  test('a published degree has independent link and file actions and private draft media',async({browser})=>{
- const visitor=await browser.newPage({baseURL:process.env.NEXT_PUBLIC_SERVER_URL})
- const api=page.request
- const {docs}=await (await api.get('/api/sections?where[page][equals]=education&limit=1')).json()
- const uploaded=await api.post('/api/media?locale=en',{multipart:{_payload:JSON.stringify({alt:'Example research paper'}),file:{name:'test-paper-'+Date.now()+'.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')}}})
- expect(uploaded.ok()).toBeTruthy()
- const {doc:file}=await uploaded.json()
- const created=await api.post('/api/entries?locale=en&draft=true',{data:{title:'Test bilingual degree',section:docs[0].id,startYear:2021,link:'https://example.org/paper',attachment:file.id,_status:'draft'}})
- const {doc}=await created.json()
- try{
- expect((await visitor.request.get(file.url)).ok()).toBeFalsy()
- expect((await api.delete('/api/media/'+file.id)).ok()).toBeFalsy()
- expect((await api.patch('/api/entries/'+doc.id+'?locale=en',{data:{_status:'published'}})).ok()).toBeTruthy()
- await visitor.goto('/en/education')
- const row=visitor.locator('#item-entry-'+doc.id)
- await expect(row.locator('a[target="_blank"]')).toHaveAttribute('href','https://example.org/paper')
- await expect(row.locator('a[download]')).toHaveAttribute('href',file.url)
- expect((await visitor.request.get(file.url)).ok()).toBeTruthy()
- expect((await api.delete('/api/media/'+file.id)).ok()).toBeFalsy()
- }finally{
- await visitor.close()
- await api.delete('/api/entries/'+doc.id)
- await api.delete('/api/media/'+file.id)
- }
- })
+  test('a published degree has independent link and file actions and private draft media', async ({
+    browser,
+  }) => {
+    const visitor = await browser.newPage({ baseURL: process.env.NEXT_PUBLIC_SERVER_URL })
+    const api = page.request
+    const { docs } = await (
+      await api.get('/api/sections?where[page][equals]=education&limit=1')
+    ).json()
+    await visitor.setContent('<h1>Sample research paper</h1>')
+    const uploaded = await api.post('/api/media?locale=en', {
+      multipart: {
+        _payload: JSON.stringify({ alt: 'Example research paper' }),
+        file: {
+          name: 'test-paper-' + Date.now() + '.pdf',
+          mimeType: 'application/pdf',
+          buffer: await visitor.pdf(),
+        },
+      },
+    })
+    expect(uploaded.ok()).toBeTruthy()
+    const { doc: file } = await uploaded.json()
+    const created = await api.post('/api/entries?locale=en&draft=true', {
+      data: {
+        title: 'Test bilingual degree',
+        section: docs[0].id,
+        startYear: 2021,
+        link: 'https://example.org/paper',
+        attachment: file.id,
+        _status: 'draft',
+      },
+    })
+    const { doc } = await created.json()
+    try {
+      expect((await visitor.request.get(file.url)).ok()).toBeFalsy()
+      expect((await api.delete('/api/media/' + file.id)).ok()).toBeFalsy()
+      expect(
+        (
+          await api.patch('/api/entries/' + doc.id + '?locale=en', {
+            data: {
+              title: 'Test bilingual degree',
+              section: docs[0].id,
+              startYear: 2021,
+              link: 'https://example.org/paper',
+              attachment: file.id,
+              _status: 'published',
+            },
+          })
+        ).ok(),
+      ).toBeTruthy()
+      const live = await visitor.request.get('/api/entries/' + doc.id + '?locale=en&depth=0')
+      expect((await live.json()).link).toBe('https://example.org/paper')
+      await visitor.goto('/en/education')
+      const row = visitor.locator('#item-entry-' + doc.id)
+      await expect(row.locator('a[target="_blank"]')).toHaveAttribute(
+        'href',
+        'https://example.org/paper',
+      )
+      await expect(row.locator('a[download]')).toHaveAttribute('href', file.url)
+      expect((await visitor.request.get(file.url)).ok()).toBeTruthy()
+      expect((await api.delete('/api/media/' + file.id)).ok()).toBeFalsy()
+    } finally {
+      await visitor.close()
+      await api.delete('/api/entries/' + doc.id)
+      await api.delete('/api/media/' + file.id)
+    }
+  })
   test('appearance has samples and a phone preview toggle', async () => {
     await page.goto('/admin/globals/appearance?locale=en')
     await expect(page.getByRole('button', { name: 'Reset to defaults in draft' })).toBeVisible()
@@ -134,6 +175,11 @@ test.describe('Admin Panel', () => {
           .join(' '),
       )
       .toContain('/en/about?edit=appearance')
+    const hex = page.getByLabel('Page heading HEX', { exact: true })
+    await hex.fill('#ffffff')
+    await expect(page.getByText(/Low contrast/).first()).toBeVisible()
+    await page.getByRole('button', { name: 'Reset to defaults in draft' }).click()
+    await expect(hex).toHaveValue('#25394c')
     await page.setViewportSize({ width: 390, height: 810 })
     await page.locator('#live-preview-toggler').click()
     await expect(page.locator('#field-heading')).toBeVisible()

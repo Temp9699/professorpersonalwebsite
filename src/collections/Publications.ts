@@ -75,8 +75,8 @@ export const Publications: CollectionConfig<'publications'> = {
       admin: {
         components: { Cell: '@/components/AdminTitleCell' },
         description: {
-          en: 'The title as published. If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).',
-          th: 'ชื่อผลงานตามที่ตีพิมพ์ หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
+          en: 'The title as published. English can also appear on Thai pages. Add an English title for the English page.',
+          th: 'ชื่อผลงานตามที่ตีพิมพ์ เพิ่มชื่อภาษาอังกฤษเพื่อแสดงในหน้าภาษาอังกฤษ',
         },
       },
     },

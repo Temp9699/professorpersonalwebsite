@@ -17,8 +17,7 @@ const isExternal = (href: string) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)
 const opensNewTab = (href: string) => /^(https?:)?\/\//i.test(href)
 
 /**
- * date line · title · meta · optional → arrow. With `href` the whole row is clickable (title is the
- * link). Internal paths go through the locale-aware Link (pass `/activities/slug`, no locale);
+ * Only the title links out. Downloads have a separate control on the right.
  * `http(s)` URLs open in a new tab with `rel="noopener noreferrer"`.
  */
 export function ListItem({

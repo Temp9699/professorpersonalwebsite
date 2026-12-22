@@ -1,3 +1,4 @@
+import { fileField, linkField } from '@/fields/listing'
 import { APIError, type CollectionConfig, type Field } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
@@ -88,14 +89,58 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       name: 'intro',
       type: 'textarea',
       localized: true,
-      label: { en: 'Introduction', th: 'คำนำ' },
+      label: { en: 'Subtitle / introduction (optional)', th: 'คำบรรยายหรือคำนำ (ไม่บังคับ)' },
       admin: {
         description: { en: 'Optional text below the heading.', th: 'ข้อความใต้หัวเรื่อง (ไม่บังคับ)' },
       },
     },
+    {
+      name: 'headingSize',
+      type: 'number',
+      min: 85,
+      max: 125,
+      defaultValue: 100,
+      label: { en: 'Heading size (%)', th: 'ขนาดหัวเรื่อง (%)' },
+    },
+    {
+      name: 'introStyle',
+      type: 'select',
+      defaultValue: 'body',
+      label: { en: 'Introduction style', th: 'รูปแบบคำนำ' },
+      options: [
+        { value: 'body', label: { en: 'Normal', th: 'ปกติ' } },
+        { value: 'lede', label: { en: 'Large', th: 'ใหญ่' } },
+        { value: 'meta', label: { en: 'Caption', th: 'คำบรรยาย' } },
+      ],
+    },
+    {
+      name: 'introSize',
+      type: 'number',
+      min: 85,
+      max: 125,
+      defaultValue: 100,
+      label: { en: 'Introduction size (%)', th: 'ขนาดคำนำ (%)' },
+    },
     ...owned(
       'about',
-      Profile.fields.filter((f) => 'name' in f && aboutFields.includes(f.name)),
+      Profile.fields
+        .filter((f) => 'name' in f && aboutFields.includes(f.name))
+        .map((field): Field => {
+          if (field.type !== 'array' || field.name !== 'contacts') return field
+          // Legacy URLs were never public. Keep them private until an editor explicitly adds a link.
+          return {
+            ...field,
+            fields: [
+              ...field.fields.map((f): Field =>
+                f.type === 'text' && f.name === 'url'
+                  ? { ...f, admin: { ...f.admin, hidden: true } }
+                  : f,
+              ),
+              linkField,
+              fileField,
+            ],
+          }
+        }),
     ),
     ...owned('gallery', Gallery.fields),
     {

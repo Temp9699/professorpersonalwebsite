@@ -11,7 +11,7 @@ export const roles = {
 export const colors = {
   headingColor: { ...roles.heading, value: '#25394c', token: 'heading' },
   sectionColor: { ...roles.section, value: '#25394c', token: 'section' },
-  navigationColor: { ...roles.navigation, value: '#25394c', token: 'navigation' },
+  navigationColor: { ...roles.navigation, value: '#33475b', token: 'navigation' },
   captionColor: { ...roles.caption, value: '#6b7885', token: 'caption' },
   background: { en: 'Background', th: 'พื้นหลัง', value: '#ffffff', token: 'bg' },
   text: { en: 'Text', th: 'ข้อความ', value: '#33475b', token: 'fg' },

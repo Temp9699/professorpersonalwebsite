@@ -13,7 +13,7 @@ import {
   Portrait,
   SectionHeading,
 } from '@/components/site'
-import { formatDate } from '@/i18n/format'
+import { sectionItemView } from '@/utilities/itemFormat'
 import { isLocale } from '@/i18n/locales'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
@@ -134,7 +134,12 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
               <ItemList>
                 {recent.map((activity) => (
                   <ListItem
-                    dateLine={formatDate(activity.date, locale, calendar)}
+                    dateLine={
+                      sectionItemView(
+                        { kind: 'activity', doc: activity },
+                        { locale, calendar, since: (year) => tc('since', { year }) },
+                      ).dateLine
+                    }
                     {...attachments({ kind: 'activity', doc: activity })}
                     key={activity.id}
                     meta={activity.summary}

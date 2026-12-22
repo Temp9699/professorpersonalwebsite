@@ -424,7 +424,7 @@ html[data-theme='light'] {
   opacity: initial;
 }
 
-html[style*='--color-link'] a:not([class*='bg-']) {
+html[style*='--color-link'] a:not([class*='bg-']):not(.type-nav) {
   color: var(--color-link);
 }
 .richtext blockquote {
@@ -443,8 +443,8 @@ html[style*='--color-link'] a:not([class*='bg-']) {
 .type-h2 {
   color: var(--color-section, var(--color-ink));
 }
-.type-nav {
-  color: var(--color-navigation, var(--color-ink));
+html[style*='--color-navigation'] .type-nav {
+  color: var(--color-navigation);
 }
 .type-meta,
 .type-eyebrow {

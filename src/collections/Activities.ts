@@ -49,7 +49,7 @@ const withHelp = <F extends TextField | TextareaField | UploadField>(
   description: { en: string; th: string },
 ): F => ({ ...field, admin: { ...field.admin, description } })
 
-/** Talks, workshops, keynotes and panels. Each has its own detail page. */
+/** Talks, workshops, keynotes and panels. Legacy slugs redirect to the Consultancy list. */
 export const Activities: CollectionConfig<'activities'> = {
   slug: 'activities',
   labels: {
@@ -96,21 +96,20 @@ export const Activities: CollectionConfig<'activities'> = {
               admin: {
                 components: { Cell: '@/components/AdminTitleCell' },
                 description: {
-                  en: 'e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).',
-                  th: 'เช่น "Safe City Innovator" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
+                  en: 'e.g. "Safe City Innovator". English can also appear on Thai pages. Add an English title for the English page.',
+                  th: 'เช่น "Safe City Innovator" เพิ่มชื่อภาษาอังกฤษเพื่อแสดงในหน้าภาษาอังกฤษ',
                 },
               },
             },
             {
               name: 'date',
               type: 'date',
-              required: true,
               label: { en: 'Date of the activity', th: 'วันที่จัดกิจกรรม' },
               admin: {
                 date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' },
                 description: {
-                  en: 'The day the activity took place. Lists are ordered by this date.',
-                  th: 'วันที่จัดกิจกรรม รายการกิจกรรมจะเรียงตามวันที่นี้',
+                  en: 'Optional exact date. Leave blank if you only know the year.',
+                  th: 'เว้นว่างหากทราบเฉพาะปี',
                 },
               },
             },
@@ -238,6 +237,16 @@ export const Activities: CollectionConfig<'activities'> = {
         },
       ],
     },
+    {
+      name: 'startYear',
+      type: 'number',
+      min: 1950,
+      max: new Date().getFullYear() + 5,
+      label: { en: 'Start year', th: 'ปีที่เริ่ม' },
+      admin: {
+        description: { en: 'Use when the exact date is unknown.', th: 'ใช้เมื่อไม่ทราบวันที่แน่นอน' },
+      },
+    },
     ...period,
     linkField,
     fileField,
@@ -267,6 +276,15 @@ export const Activities: CollectionConfig<'activities'> = {
     },
   ],
   hooks: {
+    beforeValidate: [
+      ({ data, originalDoc }) => {
+        if (data && originalDoc?.slug) data.slug = originalDoc.slug
+        if (data && !data.slug && !data.date)
+          data.slug =
+            'activity-' + (data.startYear ? data.startYear + '-' : '') + crypto.randomUUID()
+        return data
+      },
+    ],
     beforeChange: [checkPeriod],
     ...revalidateCollection<Activity>(
       (doc) => [...(doc.slug ? [activityPath(doc.slug)] : []), pagePath('consultancy'), '/'],

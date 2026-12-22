@@ -109,9 +109,14 @@ export const sectionItemView = (item: SectionItem, ctx: FormatContext): ItemView
         id: itemAnchorKey(item.kind, item.doc.id),
         title: item.doc.title ?? '',
         dateLine:
-          item.doc.ongoing || item.doc.endYear
+          item.doc.ongoing || item.doc.endYear || item.doc.startYear
             ? entryDateLine(
-                { ...item.doc, startYear: new Date(item.doc.date).getUTCFullYear() },
+                {
+                  ...item.doc,
+                  startYear:
+                    item.doc.startYear ??
+                    (item.doc.date ? new Date(item.doc.date).getUTCFullYear() : null),
+                },
                 ctx,
               )
             : activityDateLine(item.doc, ctx) || null,

@@ -183,6 +183,9 @@ export interface WebsitePage {
    * Optional text below the heading.
    */
   intro?: string | null;
+  headingSize?: number | null;
+  introStyle?: ('body' | 'lede' | 'meta') | null;
+  introSize?: number | null;
   /**
    * The line under your name on About Me, e.g. your position and college. Up to 200 characters.
    */
@@ -220,6 +223,14 @@ export interface WebsitePage {
          * Makes the text clickable: mailto:name@example.com for email, https://… for a website.
          */
         url?: string | null;
+        /**
+         * The title opens this website in a new tab.
+         */
+        link?: string | null;
+        /**
+         * Visitors can download this file beside the title.
+         */
+        attachment?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -398,7 +409,7 @@ export interface Entry {
    */
   section: number | Section;
   /**
-   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).
+   * The main line, e.g. "Ph.D. in Social Development". English can also appear on Thai pages. Add an English title for the English page.
    */
   title?: string | null;
   /**
@@ -489,7 +500,7 @@ export interface Publication {
    */
   section: number | Section;
   /**
-   * The title as published. If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).
+   * The title as published. English can also appear on Thai pages. Add an English title for the English page.
    */
   title?: string | null;
   /**
@@ -554,13 +565,13 @@ export interface Publication {
 export interface Activity {
   id: number;
   /**
-   * e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).
+   * e.g. "Safe City Innovator". English can also appear on Thai pages. Add an English title for the English page.
    */
   title?: string | null;
   /**
-   * The day the activity took place. Lists are ordered by this date.
+   * Optional exact date. Leave blank if you only know the year.
    */
-  date: string;
+  date?: string | null;
   /**
    * The heading on the Consultancy & Public Lectures page, normally "Lectures & Workshops".
    */
@@ -617,6 +628,10 @@ export interface Activity {
      */
     description?: string | null;
   };
+  /**
+   * Use when the exact date is unknown.
+   */
+  startYear?: number | null;
   /**
    * Leave blank for a single year or ongoing work.
    */
@@ -789,6 +804,9 @@ export interface WebsitePagesSelect<T extends boolean = true> {
   title?: T;
   headingStyle?: T;
   intro?: T;
+  headingSize?: T;
+  introStyle?: T;
+  introSize?: T;
   roleLine?: T;
   biography?:
     | T
@@ -803,6 +821,8 @@ export interface WebsitePagesSelect<T extends boolean = true> {
         label?: T;
         value?: T;
         url?: T;
+        link?: T;
+        attachment?: T;
         id?: T;
       };
   photos?:
@@ -894,6 +914,7 @@ export interface ActivitiesSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  startYear?: T;
   endYear?: T;
   ongoing?: T;
   link?: T;

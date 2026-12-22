@@ -442,8 +442,7 @@ describe('revalidation (both locales)', () => {
 
   it('site-wide globals revalidate every page (layout); deletes revalidate too', async () => {
     await payload.updateGlobal({ slug: 'site-settings', data: { thaiCalendar: 'buddhist' } })
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/th', 'layout')
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/en', 'layout')
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/(frontend)/[locale]', 'layout')
 
     vi.mocked(revalidatePath).mockClear()
     const temp = await entry({ section: s.development.id, title: 'Temp' })

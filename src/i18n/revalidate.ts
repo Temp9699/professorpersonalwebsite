@@ -11,7 +11,10 @@ import { localizePath } from './paths'
  *   revalidateLocalized('/', 'layout')        // every page in both languages (globals)
  */
 export const revalidateLocalized = (path: string, type: 'layout' | 'page' = 'page'): void => {
-  for (const locale of locales) {
-    revalidatePath(localizePath(locale, path), type)
+  // Next tags layouts by route pattern and individual pages by literal URL.
+  if (type === 'layout') {
+    revalidatePath('/(frontend)/[locale]' + (path === '/' ? '' : path), 'layout')
+    return
   }
+  for (const locale of locales) revalidatePath(localizePath(locale, path))
 }

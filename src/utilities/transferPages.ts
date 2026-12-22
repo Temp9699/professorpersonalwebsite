@@ -42,7 +42,9 @@ export async function transferPages(payload: Payload) {
           ? {
               roleLine: profile?.roleLine,
               biography: profile?.biography,
-              contacts: profile?.contacts,
+              contacts:
+                profile?.contacts?.map((row) => ({ ...row, link: null, attachment: null })) ??
+                profile?.contacts,
             }
           : {}),
         ...(page === 'gallery' ? { photos: gallery?.photos } : {}),

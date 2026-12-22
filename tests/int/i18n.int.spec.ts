@@ -97,18 +97,12 @@ describe('revalidateLocalized', () => {
 
   it('revalidates the page in both languages', () => {
     revalidateLocalized('/publications')
-    expect(revalidatePath.mock.calls).toEqual([
-      ['/th/publications', 'page'],
-      ['/en/publications', 'page'],
-    ])
+    expect(revalidatePath.mock.calls).toEqual([['/th/publications'], ['/en/publications']])
   })
 
   it('supports layout revalidation for site-wide globals', () => {
     revalidateLocalized('/', 'layout')
-    expect(revalidatePath.mock.calls).toEqual([
-      ['/th', 'layout'],
-      ['/en', 'layout'],
-    ])
+    expect(revalidatePath.mock.calls).toEqual([['/(frontend)/[locale]', 'layout']])
   })
 })
 
