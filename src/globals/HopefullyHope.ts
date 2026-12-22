@@ -45,6 +45,7 @@ export const HopefullyHope: GlobalConfig<'hopefullyhope'> = {
         plural: { en: 'Photos', th: 'รูปภาพ' },
       },
       admin: {
+        hidden: true,
         description: {
           en: 'Shown on the page in this order. Drag to reorder.',
           th: 'แสดงในหน้าตามลำดับนี้ ลากเพื่อจัดลำดับใหม่ได้',

@@ -172,7 +172,9 @@ the line under the title), `showInMenu` (checkbox, default true). Sidebar labels
 published yet." (UI string).
 
 ### HopefullyHope (`hopefullyhope`)
-`body` (richText, L), `images` (array → upload). Empty → "Project details are forthcoming." (UI string).
+`body` (richText, L). Add new images inside the body. The legacy `images` array is retained and rendered for
+existing content, but is hidden from the page editor to avoid duplicate image workflows. Empty → "Project details
+are forthcoming." (UI string).
 
 ### Site Settings (`site-settings`) — no drafts
 `siteTitle` (L), `siteDescription` (L), `ogImage` (upload), `thaiCalendar` (select: gregorian · buddhist,

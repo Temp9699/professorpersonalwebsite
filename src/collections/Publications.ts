@@ -1,3 +1,4 @@
+import { currentValue } from '@/fields/currentValue'
 import { detailBody } from '@/fields/detailBody'
 import type { CollectionConfig } from 'payload'
 
@@ -185,6 +186,7 @@ export const Publications: CollectionConfig<'publications'> = {
       validate: validateUrl,
       label: { en: 'Link (optional)', th: 'ลิงก์เว็บ (ไม่บังคับ)' },
       admin: {
+        components: currentValue('publications'),
         description: {
           en: 'Opens in a new tab.',
           th: 'ใช้เมื่อไม่มี DOI เท่านั้น: ลิงก์หน้าเว็บของผลงาน ขึ้นต้นด้วย https://',

@@ -5,6 +5,7 @@ import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
+import { currentValue, currentValueInfo } from '@/fields/currentValue'
 
 function textSlot(name: string, en: string, th: string): Field[] {
   return [
@@ -18,10 +19,8 @@ function textSlot(name: string, en: string, th: string): Field[] {
           localized: true,
           label: { en, th },
           admin: {
-            description: {
-              en: 'Leave blank to use the original text.',
-              th: 'เว้นว่างเพื่อใช้ข้อความเดิม',
-            },
+            components: currentValue('home-page'),
+            description: currentValueInfo,
           },
         },
         {
@@ -81,6 +80,7 @@ export const HomePage: GlobalConfig<'home-page'> = {
       filterOptions: { mimeType: { like: 'image/' } },
       label: { en: 'Portrait · Home and About', th: 'รูปถ่ายหน้าแรกและหน้าเกี่ยวกับฉัน' },
       admin: {
+        components: currentValue('home-page'),
         description: {
           en: 'Choose a replacement or clear to use the original portrait.',
           th: 'เลือกรูปใหม่หรือเอาออกเพื่อใช้รูปเดิม',
@@ -124,6 +124,7 @@ export const HomePage: GlobalConfig<'home-page'> = {
           localized: true,
           label: { en: 'Small line (optional)', th: 'บรรทัดเล็ก (ไม่บังคับ)' },
           admin: {
+            components: currentValue('home-page'),
             description: {
               en: 'Replaces the automatic grey line under the title, e.g. "Publication · Discover Sustainability, 2026". Leave empty to use the automatic one.',
               th: 'ใช้แทนบรรทัดสีเทาอัตโนมัติใต้ชื่อ เช่น "Publication · Discover Sustainability, 2026" เว้นว่างเพื่อใช้ข้อความอัตโนมัติ',

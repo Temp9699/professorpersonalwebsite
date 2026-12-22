@@ -98,6 +98,137 @@ test.describe('Admin Panel', () => {
     await expect(page.locator('#field-url')).toBeVisible()
     await expect(page.getByText('File upload (optional)', { exact: true }).first()).toBeVisible()
   })
+
+  test('website editors show inherited values without saving overrides', async () => {
+    const api = page.request
+    const global = async (slug: string, draft = false) =>
+      (
+        await api.get(`/api/globals/${slug}?locale=en&fallback-locale=none&depth=0&draft=${draft}`)
+      ).json()
+    const profile = await global('profile')
+    const home = await global('home-page', true)
+    const settings = await global('site-settings')
+
+    await page.goto('/admin/globals/home-page?locale=en')
+    await expect(page.locator('#field-honorific')).toHaveValue(home.honorific || profile.honorific)
+    await expect(page.locator('#field-name')).toHaveValue(home.name || profile.name)
+    await expect(page.locator('#field-tagline')).toHaveValue(home.tagline || profile.tagline)
+    await expect(page.locator('#field-workTitle')).toHaveValue(home.workTitle || 'Selected Work')
+    await expect(page.locator('#field-recentTitle')).toHaveValue(
+      home.recentTitle || 'Recent Activity',
+    )
+    const portrait = await (await api.get(`/api/media/${home.portrait || profile.portrait}`)).json()
+    await expect(page.getByRole('link', { name: portrait.filename, exact: true })).toBeVisible()
+    if (!home.portrait) {
+      await page.getByRole('button', { name: 'Choose a different image' }).click()
+      await expect(page.getByRole('button', { name: 'Keep the inherited image' })).toBeVisible()
+      await page.getByRole('button', { name: 'Keep the inherited image' }).click()
+      await expect(page.getByRole('link', { name: portrait.filename, exact: true })).toBeVisible()
+    }
+
+    const heading = page.locator('#field-workTitle')
+    const newTitle = 'Work selected for the site'
+    try {
+      await heading.fill(newTitle)
+      await expect.poll(async () => (await global('home-page', true)).workTitle).toBe(newTitle)
+      expect((await global('home-page', true)).honorific ?? null).toBe(home.honorific ?? null)
+      expect((await global('home-page')).workTitle ?? null).not.toBe(newTitle)
+    } finally {
+      await heading.fill(home.workTitle || '')
+      await expect
+        .poll(async () => (await global('home-page', true)).workTitle || '')
+        .toBe(home.workTitle || '')
+    }
+
+    const { docs: pages } = await (
+      await api.get('/api/website-pages?where[page][equals]=about&locale=en&draft=true&depth=0')
+    ).json()
+    const about = pages[0]
+    await page.goto(`/admin/collections/website-pages/${about.id}?locale=en`)
+    await expect(page.locator('#field-title')).toHaveValue(about.title || 'About Me')
+    await expect(page.locator('#field-menuLabel')).toHaveValue(
+      about.menuLabel || about.title || 'About Me',
+    )
+
+    await page.goto('/admin/globals/site-settings?locale=en')
+    await expect(page.locator('#field-footerEmail')).toHaveValue(
+      settings.footerEmail ?? profile.footerEmail ?? '',
+    )
+    await expect(page.locator('#field-siteTitle')).toHaveValue(
+      settings.siteTitle || home.name || profile.name,
+    )
+  })
+
+  test('a Thai page body starts with the English content it inherits', async () => {
+    const api = page.request
+    const { docs: pages } = await (
+      await api.get('/api/website-pages?where[page][equals]=gallery&locale=en&draft=true&depth=0')
+    ).json()
+    const gallery = pages[0]
+    const document = `/api/website-pages/${gallery.id}`
+    const thaiBefore = await (
+      await api.get(document + '?locale=th&fallback-locale=none&draft=true&depth=0')
+    ).json()
+    const text = 'Gallery text inherited from English'
+    const body = {
+      root: {
+        type: 'root',
+        direction: null,
+        format: '',
+        indent: 0,
+        version: 1,
+        children: [
+          {
+            type: 'paragraph',
+            direction: null,
+            format: '',
+            indent: 0,
+            version: 1,
+            children: [
+              { type: 'text', text, mode: 'normal', format: 0, style: '', detail: 0, version: 1 },
+            ],
+          },
+        ],
+      },
+    }
+    try {
+      expect(
+        (await api.patch(document + '?locale=en&draft=true', { data: { body } })).ok(),
+      ).toBeTruthy()
+      expect(
+        (await api.patch(document + '?locale=th&draft=true', { data: { body: null } })).ok(),
+      ).toBeTruthy()
+      const inherited = await (
+        await api.get(document + '?locale=th&fallback-locale=en&draft=true&depth=0')
+      ).json()
+      expect(JSON.stringify(inherited.body)).toContain(text)
+      await page.goto(`/admin/collections/website-pages/${gallery.id}?locale=th`)
+      const editor = page.locator('[data-field-path="body"] [contenteditable="true"]')
+      await expect(editor).toHaveText(text)
+      await editor.click()
+      // Opening the editor and focusing the inherited body does not write a translation.
+      const current = await (
+        await api.get(document + '?locale=th&fallback-locale=none&draft=true&depth=0')
+      ).json()
+      expect(current.body ?? null).toBeNull()
+      await editor.press('End')
+      await editor.pressSequentially(' updated')
+      await expect
+        .poll(async () => {
+          const draft = await api.get(
+            document + '?locale=th&fallback-locale=none&draft=true&depth=0',
+          )
+          return JSON.stringify((await draft.json()).body)
+        })
+        .toContain(text + ' updated')
+    } finally {
+      await api.patch(document + '?locale=th&draft=true', {
+        data: { body: thaiBefore.body ?? null },
+      })
+      await api.patch(document + '?locale=en&draft=true', { data: { body: gallery.body ?? null } })
+    }
+  })
+
   test('a published degree has independent link and file actions and private draft media', async ({
     browser,
   }) => {
@@ -133,6 +264,8 @@ test.describe('Admin Panel', () => {
     try {
       expect((await visitor.request.get(file.url)).ok()).toBeFalsy()
       expect((await api.delete('/api/media/' + file.id)).ok()).toBeFalsy()
+      await page.goto(`/admin/collections/entries/${doc.id}?locale=th`)
+      await expect(page.locator('#field-title')).toHaveValue('Test bilingual degree')
       expect(
         (
           await api.patch('/api/entries/' + doc.id + '?locale=en', {

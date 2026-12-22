@@ -1173,25 +1173,25 @@ export interface Profile {
 export interface HomePage {
   id: number;
   /**
-   * Leave blank to use the original text.
+   * An inherited value is shown until you enter your own.
    */
   affiliation?: string | null;
   affiliationStyle?: ('original' | 'display' | 'h2' | 'body') | null;
   affiliationSize?: number | null;
   /**
-   * Leave blank to use the original text.
+   * An inherited value is shown until you enter your own.
    */
   honorific?: string | null;
   honorificStyle?: ('original' | 'display' | 'h2' | 'body') | null;
   honorificSize?: number | null;
   /**
-   * Leave blank to use the original text.
+   * An inherited value is shown until you enter your own.
    */
   name?: string | null;
   nameStyle?: ('original' | 'display' | 'h2' | 'body') | null;
   nameSize?: number | null;
   /**
-   * Leave blank to use the original text.
+   * An inherited value is shown until you enter your own.
    */
   tagline?: string | null;
   taglineStyle?: ('original' | 'display' | 'h2' | 'body') | null;
@@ -1201,13 +1201,13 @@ export interface HomePage {
    */
   portrait?: (number | null) | Media;
   /**
-   * Leave blank to use the original text.
+   * An inherited value is shown until you enter your own.
    */
   workTitle?: string | null;
   workTitleStyle?: ('original' | 'display' | 'h2' | 'body') | null;
   workTitleSize?: number | null;
   /**
-   * Leave blank to use the original text.
+   * An inherited value is shown until you enter your own.
    */
   recentTitle?: string | null;
   recentTitleStyle?: ('original' | 'display' | 'h2' | 'body') | null;

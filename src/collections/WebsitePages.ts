@@ -9,6 +9,13 @@ import { revalidateLocalized } from '@/i18n/revalidate'
 import { Profile } from '@/globals/Profile'
 import { Gallery } from '@/globals/Gallery'
 import { HopefullyHope } from '@/globals/HopefullyHope'
+import { currentValue } from '@/fields/currentValue'
+import { createServerFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+
+const inheritBody = createServerFeature({
+  key: 'inheritPageBody',
+  feature: { ClientFeature: '@/components/CurrentValue/Body#inheritedBodyClient' },
+})
 
 export const aboutFields = ['roleLine', 'biography', 'contacts']
 
@@ -66,6 +73,7 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       localized: true,
       label: { en: 'Heading', th: 'หัวเรื่อง' },
       admin: {
+        components: currentValue('website-pages'),
         description: { en: 'The main title at the top of this page.', th: 'หัวเรื่องหลักที่ด้านบนของหน้า' },
       },
     },
@@ -91,6 +99,7 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       localized: true,
       label: { en: 'Subtitle / introduction (optional)', th: 'คำบรรยายหรือคำนำ (ไม่บังคับ)' },
       admin: {
+        components: currentValue('website-pages'),
         description: { en: 'Optional text below the heading.', th: 'ข้อความใต้หัวเรื่อง (ไม่บังคับ)' },
       },
     },
@@ -126,7 +135,12 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       Profile.fields
         .filter((f) => 'name' in f && aboutFields.includes(f.name))
         .map((field): Field => {
-          if (field.type !== 'array' || field.name !== 'contacts') return field
+          if (field.type === 'textarea')
+            return {
+              ...field,
+              admin: { ...field.admin, components: currentValue('website-pages') },
+            }
+          if (field.type !== 'array') return field
           // Legacy URLs were never public. Keep them out of the list until an editor explicitly adds a link.
           return {
             ...field,
@@ -134,10 +148,11 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
               ...field.fields.map((f): Field =>
                 f.type === 'text' && f.name === 'url'
                   ? { ...f, admin: { ...f.admin, hidden: true } }
-                  : f,
+                  : (f.type === 'text' || f.type === 'textarea') && f.localized
+                    ? { ...f, admin: { ...f.admin, components: currentValue('website-pages') } }
+                    : f,
               ),
-              linkField,
-              fileField,
+              ...(field.name === 'contacts' ? [linkField, fileField] : []),
             ],
           }
         }),
@@ -147,12 +162,20 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       type: 'collapsible',
       label: { en: 'Body', th: 'เนื้อหา' },
       admin: { condition: (data) => ['gallery', 'hopefullyhope'].includes(data.page) },
-      fields: HopefullyHope.fields.filter((f) => 'name' in f && f.name === 'body'),
+      fields: HopefullyHope.fields.flatMap((field): Field[] =>
+        field.type === 'richText' && field.name === 'body'
+          ? [
+              {
+                ...field,
+                editor: lexicalEditor({
+                  features: ({ rootFeatures }) => [...rootFeatures, inheritBody()],
+                }),
+              },
+            ]
+          : [],
+      ),
     },
-    ...owned(
-      'hopefullyhope',
-      HopefullyHope.fields.filter((f) => 'name' in f && f.name !== 'body'),
-    ),
+    ...HopefullyHope.fields.filter((f) => 'name' in f && f.name !== 'body'),
     {
       type: 'collapsible',
       label: { en: 'Contents menu', th: 'เมนูสารบัญ' },
@@ -164,6 +187,7 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
           localized: true,
           label: { en: 'Menu label', th: 'ชื่อในเมนู' },
           admin: {
+            components: currentValue('website-pages'),
             description: {
               en: 'Leave blank to follow the page heading.',
               th: 'เว้นว่างเพื่อใช้หัวเรื่องของหน้า',

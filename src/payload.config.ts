@@ -20,6 +20,7 @@ import { Profile } from './globals/Profile'
 import { SiteSettings } from './globals/SiteSettings'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
+import { withLocalizedText } from '@/fields/currentValue'
 import { getServerSideURL } from './utilities/getURL'
 import { i18n, localization } from './i18n/payload'
 
@@ -82,7 +83,15 @@ export default buildConfig({
       },
     },
   ],
-  collections: [WebsitePages, Entries, Publications, Activities, Sections, Media, Users],
+  collections: [
+    WebsitePages,
+    withLocalizedText(Entries, 'entries'),
+    withLocalizedText(Publications, 'publications'),
+    withLocalizedText(Activities, 'activities'),
+    withLocalizedText(Sections, 'sections'),
+    withLocalizedText(Media, 'media'),
+    Users,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [
     {

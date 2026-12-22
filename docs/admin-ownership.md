@@ -16,7 +16,7 @@ All site paths have both /th and /en prefixes. Page keys are stable. The dashboa
 | /creative-projects/curating | Exhibitions → entries.section | Overview, Selected Work and /creative-projects/curating/[id] |
 | /awards | Honors → entries.section | Selected Work |
 | /gallery | Gallery body and photos in array order → Media captions and credits | Shared Media |
-| /hopefullyhope | Project body and images | Shared Media |
+| /hopefullyhope | Project body; add new images inside Body. Previously saved standalone photos remain displayed for compatibility but are no longer editable here. | Shared Media |
 | Former detail URLs above | Redirect to the published list row by ID or retained slug | Old bookmarks remain usable |
 | All layouts | Others for site name, search description, footer email and Thai calendar. Appearance for typography and colors. Home identity and page menu fields | Both languages and all pages |
 
