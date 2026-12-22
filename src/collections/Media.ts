@@ -3,16 +3,15 @@ import type { CollectionConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
 import { validateInAnyLocale } from '@/fields/validate'
-import { blockDeleteWhenInUse } from '@/hooks/mediaInUse'
+import { blockDeleteWhenInUse, readPublishedMedia } from '@/hooks/mediaInUse'
 import { adminGroups } from '@/utilities/admin'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-/** Photos and PDF files. Files are public once uploaded (no drafts). */
+/** Photos and PDF files. Anonymous reads require a published reference. */
 export const Media: CollectionConfig<'media'> = {
   slug: 'media',
   labels: {
@@ -23,7 +22,7 @@ export const Media: CollectionConfig<'media'> = {
   access: {
     create: authenticated,
     delete: authenticated,
-    read: anyone,
+    read: readPublishedMedia,
     update: authenticated,
   },
   admin: {
@@ -79,7 +78,7 @@ export const Media: CollectionConfig<'media'> = {
   ],
   upload: {
     // Files go to public/media (served by Next.js).
-    staticDir: path.resolve(dirname, '../../public/media'),
+    staticDir: process.env.PAYLOAD_MEDIA_DIR || path.resolve(dirname, '../../public/media'),
     mimeTypes: ['image/*', 'application/pdf'],
     adminThumbnail: 'thumb',
     focalPoint: true,

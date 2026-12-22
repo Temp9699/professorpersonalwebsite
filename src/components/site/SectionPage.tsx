@@ -49,7 +49,7 @@ export async function SectionPage({
 
   return (
     <>
-      <PageHeader intro={texts.intro} title={texts.title} />
+      <PageHeader {...texts} />
       {groups.length === 0 ? (
         <EmptyState message={t('comingSoon')} />
       ) : (

@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'website-pages': WebsitePage;
     entries: Entry;
     publications: Publication;
     activities: Activity;
@@ -85,6 +86,7 @@ export interface Config {
     };
   };
   collectionsSelect: {
+    'website-pages': WebsitePagesSelect<false> | WebsitePagesSelect<true>;
     entries: EntriesSelect<false> | EntriesSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
@@ -146,132 +148,129 @@ export interface UserAuthOperations {
   };
 }
 /**
- * One line of your CV: a degree, a position, a research interest, a project, a consultancy, a book, a translation or an award. Choose its section to decide which page it appears on.
- *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "entries".
+ * via the `definition` "website-pages".
  */
-export interface Entry {
+export interface WebsitePage {
   id: number;
   /**
-   * The heading this item is listed under; it also decides the page (e.g. "Degrees" → Education). Publications and activities have their own lists.
+   * Permanent website address.
    */
-  section: number | Section;
+  page:
+    | 'about'
+    | 'education'
+    | 'experience'
+    | 'research'
+    | 'consultancy'
+    | 'publications'
+    | 'creative-projects'
+    | 'literature'
+    | 'curating'
+    | 'awards'
+    | 'gallery'
+    | 'hopefullyhope';
   /**
-   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).
+   * The main title at the top of this page.
    */
   title?: string | null;
   /**
-   * The small grey line under the title, e.g. institution and place. Up to 300 characters.
+   * Use the site’s standard or smaller heading size.
    */
-  details?: string | null;
+  headingStyle?: ('heading' | 'section') | null;
   /**
-   * Western (A.D.) year, e.g. 2019. Leave empty for items without a date, such as research interests.
+   * Optional text below the heading.
    */
-  startYear?: number | null;
+  intro?: string | null;
   /**
-   * Western (A.D.) year. Leave empty for a single year.
+   * The line under your name on About Me, e.g. your position and college. Up to 200 characters.
    */
-  endYear?: number | null;
+  roleLine?: string | null;
   /**
-   * Tick to show "Since 2019" instead of a year range.
+   * The Biography part of About Me: up to 8 short parts, each with an optional heading. Drag to reorder.
    */
-  ongoing?: boolean | null;
+  biography?:
+    | {
+        /**
+         * A short heading for this part.
+         */
+        heading?: string | null;
+        /**
+         * One paragraph.
+         */
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website. Write years in A.D.; the Thai site converts them to B.E. when the Buddhist calendar is on.
+   * The Contact part of About Me, e.g. email, office, ORCID, Google Scholar.
    */
-  dateText?: string | null;
+  contacts?:
+    | {
+        /**
+         * e.g. "Email" or "Google Scholar".
+         */
+        label?: string | null;
+        /**
+         * What visitors read, e.g. the email address. Same in both languages.
+         */
+        value: string;
+        /**
+         * Makes the text clickable: mailto:name@example.com for email, https://… for a website.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * A web page about this item, starting with https://. Adds an arrow → that opens it in a new tab.
+   * Shown in this order. Drag to reorder.
    */
-  link?: string | null;
+  photos?:
+    | {
+        /**
+         * Choose or upload a photo. Its caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * Items are sorted newest year first. Use this number only to change the order of items with the same year (smaller first).
+   * About the project. If you leave the other language empty, the website shows this text there.
    */
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * The headings that group items on a page, e.g. "Degrees" on Education. Every entry, publication and activity belongs to one section. A section with no published items is hidden on the website.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sections".
- */
-export interface Section {
-  id: number;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
-   * Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading. Required in Thai or English (one is enough).
+   * Shown on the page in this order. Drag to reorder.
    */
-  title?: string | null;
+  images?:
+    | {
+        /**
+         * Choose or upload a photo. Its caption and credit are edited in the Media library.
+         */
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * The page this heading appears on.
+   * Leave blank to follow the page heading.
    */
-  page: 'education' | 'experience' | 'research' | 'consultancy' | 'publications' | 'literature' | 'curating' | 'awards';
+  menuLabel?: string | null;
   /**
-   * Smaller numbers are shown first. Use steps of 10 (10, 20, 30) so you can add a section in between later.
+   * Hiding a menu item keeps its page online.
    */
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Your journal articles, books and book chapters. They are listed on Academic Publications, newest year first.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "publications".
- */
-export interface Publication {
-  id: number;
-  /**
-   * The heading on the Publications page, e.g. "Journal Articles" or "Books & Chapters".
-   */
-  section: number | Section;
-  /**
-   * The title as published. If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).
-   */
-  title?: string | null;
-  /**
-   * As in the citation, e.g. "Pongponrat, K., & Ishii, K." Required in Thai or English (one is enough).
-   */
-  authors?: string | null;
-  /**
-   * Where it was published, with volume and pages, e.g. "Discover Sustainability, 7, 1421".
-   */
-  citation?: string | null;
-  /**
-   * Western (A.D.) year, e.g. 2026.
-   */
-  year: number;
-  /**
-   * The language the work itself is written in.
-   */
-  language: 'th' | 'en' | 'other';
-  /**
-   * For your own records; not shown on the website for now.
-   */
-  indexing?: ('q1' | 'q2' | 'q3' | 'q4' | 'tci1' | 'tci2' | 'other') | null;
-  /**
-   * For example 10.1007/s43621-026-01421-9. You can paste the full doi.org link; it is shortened automatically. Adds an arrow → to the article.
-   */
-  doi?: string | null;
-  /**
-   * Only needed when there is no DOI: the page of the work, starting with https://.
-   */
-  url?: string | null;
-  /**
-   * Upload only if you are allowed to share the file publicly.
-   */
-  pdf?: (number | null) | Media;
-  /**
-   * Kept for later; not shown on the website for now.
-   */
-  abstract?: string | null;
-  /**
-   * Publications are sorted newest year first. Use this number only to change the order within the same year (smaller first).
-   */
-  sortOrder?: number | null;
+  showInMenu?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -370,6 +369,176 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
+ * One line of your CV: a degree, a position, a research interest, a project, a consultancy, a book, a translation or an award. Choose its section to decide which page it appears on.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "entries".
+ */
+export interface Entry {
+  id: number;
+  /**
+   * The heading this item is listed under; it also decides the page (e.g. "Degrees" → Education). Publications and activities have their own lists.
+   */
+  section: number | Section;
+  entryType?: string | null;
+  /**
+   * The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).
+   */
+  title?: string | null;
+  /**
+   * The small grey line under the title, e.g. institution and place. Up to 300 characters.
+   */
+  details?: string | null;
+  /**
+   * Western (A.D.) year, e.g. 2019. Leave empty for items without a date, such as research interests.
+   */
+  startYear?: number | null;
+  /**
+   * Western (A.D.) year. Leave empty for a single year.
+   */
+  endYear?: number | null;
+  /**
+   * Tick to show "Since 2019" instead of a year range.
+   */
+  ongoing?: boolean | null;
+  /**
+   * Only for unusual dates, e.g. "2010 and 2011". When filled, it replaces the years above on the website. Write years in A.D.; the Thai site converts them to B.E. when the Buddhist calendar is on.
+   */
+  dateText?: string | null;
+  /**
+   * A web page about this item, starting with https://. Adds an arrow → that opens it in a new tab.
+   */
+  link?: string | null;
+  /**
+   * Items are sorted newest year first. Use this number only to change the order of items with the same year (smaller first).
+   */
+  sortOrder?: number | null;
+  /**
+   * Start writing here. The title above becomes the heading. Insert a photo or PDF from Media and edit its description and caption there.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The headings that group items on a page, e.g. "Degrees" on Education. Every entry, publication and activity belongs to one section. A section with no published items is hidden on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sections".
+ */
+export interface Section {
+  id: number;
+  /**
+   * Shown above the group of items, e.g. "Degrees". By design, headings are in English in both languages: copy the English heading into the Thai version unless you want a Thai heading. Required in Thai or English (one is enough).
+   */
+  title?: string | null;
+  /**
+   * The page this heading appears on.
+   */
+  page: 'education' | 'experience' | 'research' | 'consultancy' | 'publications' | 'literature' | 'curating' | 'awards';
+  /**
+   * Smaller numbers are shown first. Use steps of 10 (10, 20, 30) so you can add a section in between later.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Your journal articles, books and book chapters. They are listed on Academic Publications, newest year first.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  /**
+   * The heading on the Publications page, e.g. "Journal Articles" or "Books & Chapters".
+   */
+  section: number | Section;
+  /**
+   * The title as published. If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).
+   */
+  title?: string | null;
+  /**
+   * As in the citation, e.g. "Pongponrat, K., & Ishii, K." Required in Thai or English (one is enough).
+   */
+  authors?: string | null;
+  /**
+   * Where it was published, with volume and pages, e.g. "Discover Sustainability, 7, 1421".
+   */
+  citation?: string | null;
+  /**
+   * Western (A.D.) year, e.g. 2026.
+   */
+  year: number;
+  /**
+   * The language the work itself is written in.
+   */
+  language: 'th' | 'en' | 'other';
+  /**
+   * For your own records; not shown on the website for now.
+   */
+  indexing?: ('q1' | 'q2' | 'q3' | 'q4' | 'tci1' | 'tci2' | 'other') | null;
+  /**
+   * For example 10.1007/s43621-026-01421-9. You can paste the full doi.org link; it is shortened automatically. Adds an arrow → to the article.
+   */
+  doi?: string | null;
+  /**
+   * Only needed when there is no DOI: the page of the work, starting with https://.
+   */
+  url?: string | null;
+  /**
+   * Upload only if you are allowed to share the file publicly.
+   */
+  pdf?: (number | null) | Media;
+  /**
+   * Kept for later; not shown on the website for now.
+   */
+  abstract?: string | null;
+  /**
+   * Publications are sorted newest year first. Use this number only to change the order within the same year (smaller first).
+   */
+  sortOrder?: number | null;
+  /**
+   * Start writing here. The title above becomes the heading. Insert a photo or PDF from Media and edit its description and caption there.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -455,6 +624,7 @@ export interface Activity {
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -513,6 +683,10 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'website-pages';
+        value: number | WebsitePage;
+      } | null)
     | ({
         relationTo: 'entries';
         value: number | Entry;
@@ -585,10 +759,55 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website-pages_select".
+ */
+export interface WebsitePagesSelect<T extends boolean = true> {
+  page?: T;
+  title?: T;
+  headingStyle?: T;
+  intro?: T;
+  roleLine?: T;
+  biography?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        id?: T;
+      };
+  contacts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        url?: T;
+        id?: T;
+      };
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  body?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  menuLabel?: T;
+  showInMenu?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "entries_select".
  */
 export interface EntriesSelect<T extends boolean = true> {
   section?: T;
+  entryType?: T;
   title?: T;
   details?: T;
   startYear?: T;
@@ -597,8 +816,10 @@ export interface EntriesSelect<T extends boolean = true> {
   dateText?: T;
   link?: T;
   sortOrder?: T;
+  body?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -618,8 +839,10 @@ export interface PublicationsSelect<T extends boolean = true> {
   pdf?: T;
   abstract?: T;
   sortOrder?: T;
+  body?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -651,6 +874,7 @@ export interface ActivitiesSelect<T extends boolean = true> {
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**

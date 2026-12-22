@@ -1,10 +1,11 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import sharp from 'sharp'
 import path from 'path'
-import { buildConfig, PayloadRequest } from 'payload'
+import { buildConfig, PayloadRequest, type Field } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Activities } from './collections/Activities'
+import { WebsitePages, aboutFields } from './collections/WebsitePages'
 import { Entries } from './collections/Entries'
 import { Media } from './collections/Media'
 import { Publications } from './collections/Publications'
@@ -27,7 +28,8 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     components: {
-      beforeDashboard: ['@/components/AdminWelcome'],
+      views: { dashboard: { Component: '@/components/AdminWelcome' } },
+      beforeNavLinks: ['@/components/AdminNav/Links'],
       Nav: '@/components/AdminNav',
     },
     importMap: {
@@ -66,9 +68,23 @@ export default buildConfig({
     // Integration tests run in their own Postgres schema (ADR-021); the site always uses `public`.
     ...(process.env.PAYLOAD_DB_SCHEMA ? { schemaName: process.env.PAYLOAD_DB_SCHEMA } : {}),
   }),
-  collections: [Entries, Publications, Activities, Sections, Media, Users],
+  collections: [WebsitePages, Entries, Publications, Activities, Sections, Media, Users],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Profile, HomePage, PageTexts, Gallery, HopefullyHope, SiteSettings],
+  globals: [
+    {
+      ...Profile,
+      fields: Profile.fields.map((field) =>
+        'name' in field && aboutFields.includes(field.name)
+          ? ({ ...field, admin: { ...field.admin, hidden: true } } as Field)
+          : field,
+      ),
+    } as typeof Profile,
+    HomePage,
+    PageTexts,
+    Gallery,
+    HopefullyHope,
+    SiteSettings,
+  ],
   i18n,
   localization,
   plugins,

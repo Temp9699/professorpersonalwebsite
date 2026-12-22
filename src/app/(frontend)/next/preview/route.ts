@@ -21,7 +21,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const path = searchParams.get('path')
   const previewSecret = searchParams.get('previewSecret')
 
-  if (previewSecret !== process.env.PREVIEW_SECRET) {
+  if (!process.env.PREVIEW_SECRET || previewSecret !== process.env.PREVIEW_SECRET) {
     return new Response('You are not allowed to preview this page', { status: 403 })
   }
 
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const safePath = getSafeRedirect({ fallbackTo: '', redirectTo: path })
 
-  if (!safePath) {
+  if (!safePath || !/^\/(en|th)(?:\/[a-z0-9-]+)*$/.test(safePath)) {
     return new Response('This endpoint can only be used for relative previews', { status: 500 })
   }
 
@@ -59,5 +59,8 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   draft.enable()
 
-  redirect(safePath)
+  const record = searchParams.get('record')
+  const row = searchParams.get('row')
+  const suffix = row && /^item-(publication|activity|entry)-\d+$/.test(row) ? '#' + row : ''
+  redirect(safePath + '?edit=' + encodeURIComponent(record || 'preview') + suffix)
 }

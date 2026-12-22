@@ -95,3 +95,14 @@ type CamelCase<S extends string> = S extends `${infer A}-${infer B}`
   ? `${A}${Capitalize<CamelCase<B>>}`
   : S
 export type PageTextsFieldName = CamelCase<TextPageKey>
+
+export function entryDetailPath(
+  section: { page: SectionPageKey; sortOrder?: number | null },
+  id: number | string,
+) {
+  if (section.page === 'research' && section.sortOrder === researchProjectSectionSortOrder)
+    return researchProjectPath(id)
+  if (section.page === 'literature' || section.page === 'curating')
+    return creativeProjectEntryPath(section.page, id)
+  return null
+}

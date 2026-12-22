@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { BackLink, EmptyState, PageHeader } from '@/components/site'
+import { DetailBody } from '@/components/site/DetailBody'
+import { BackLink, PageHeader } from '@/components/site'
 import { isLocale, locales } from '@/i18n/locales'
 import { resolveLocale } from '@/i18n/server'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
@@ -18,9 +19,7 @@ type Params = Promise<{ locale: string; id: string }>
 
 export const generateStaticParams = async () => {
   const ids = await getPublishedResearchProjectIds()
-  return locales.flatMap((locale) =>
-    ids.map((id) => ({ locale, id: String(id) })),
-  )
+  return locales.flatMap((locale) => ids.map((id) => ({ locale, id: String(id) })))
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -28,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!isLocale(locale)) return {}
   const projectId = Number(id)
   if (!Number.isInteger(projectId)) return {}
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [project, settings] = await Promise.all([
     getResearchProjectById(projectId, locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
@@ -48,7 +47,7 @@ export default async function ResearchProjectPage({ params }: { params: Params }
   const { id } = await params
   const projectId = Number(id)
   if (!Number.isInteger(projectId)) notFound()
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [project, t] = await Promise.all([
     getResearchProjectById(projectId, locale, draft),
     getTranslations('Common'),
@@ -58,7 +57,7 @@ export default async function ResearchProjectPage({ params }: { params: Params }
   return (
     <article className="max-w-content">
       <PageHeader title={project.title ?? ''} />
-      <EmptyState message={t('comingSoon')} />
+      <DetailBody body={project.body} empty={t('comingSoon')} />
       <BackLink className="mt-10" href="/research" label={t('back')} />
     </article>
   )

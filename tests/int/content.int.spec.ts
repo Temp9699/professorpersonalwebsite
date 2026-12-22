@@ -18,10 +18,7 @@ import type { Locale } from '@/i18n/locales'
 import { localizedQuery } from '@/i18n/query'
 import type { Activity, Entry, Publication, Section } from '@/payload-types'
 import { getActivityBySlug, getRecentActivities } from '@/utilities/getActivities'
-import {
-  getCreativeEntryById,
-  getPublishedCreativeEntryIds,
-} from '@/utilities/getCreativeEntries'
+import { getCreativeEntryById, getPublishedCreativeEntryIds } from '@/utilities/getCreativeEntries'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getPublicationById, getPublishedPublicationIds } from '@/utilities/getPublications'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
@@ -369,7 +366,7 @@ describe('validation', () => {
         locale: 'en',
         data: { doi: 'not-a-doi' },
       }),
-    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: DOI (ไม่บังคับ)')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: ข้อมูลรายการ > DOI (ไม่บังคับ)')
   })
 
   it('rejects an end year before the start year and years out of range', async () => {
@@ -394,7 +391,7 @@ describe('validation', () => {
           language: 'en',
         },
       }),
-    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: หัวข้อย่อย')
+    ).rejects.toThrow('ช่องต่อไปนี้ไม่ถูกต้อง: ข้อมูลรายการ > หัวข้อย่อย')
   })
 })
 

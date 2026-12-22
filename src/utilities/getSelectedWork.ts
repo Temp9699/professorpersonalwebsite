@@ -1,4 +1,5 @@
 import configPromise from '@payload-config'
+import { previewScope } from './previewSession'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/locales'
@@ -34,9 +35,10 @@ export type SelectedWorkItem = Common &
 type Row = NonNullable<HomePage['selectedWork']>[number]
 
 const resolve = (row: Row): SelectedWorkItem | null => {
+  if (!row.item) return null
   const { relationTo, value } = row.item
   // Unpublished or deleted items stay unpopulated (an ID) → skip them.
-  if (typeof value !== 'object' || value === null) return null
+  if (typeof value !== 'object' || value === null || value.deletedAt) return null
   const label = row.label || null
 
   switch (relationTo) {
@@ -85,7 +87,10 @@ export const getSelectedWork = async (
   // depth 2: item → entry → its section (for the page key).
   const home = await payload.findGlobal({
     slug: 'home-page',
-    ...localizedQuery(locale, draft),
+    ...localizedQuery(
+      locale,
+      draft && (!(await previewScope(draft)) || (await previewScope(draft)) === 'home-page'),
+    ),
     depth: 2,
   })
   return (home?.selectedWork ?? []).map(resolve).filter((item) => item !== null)

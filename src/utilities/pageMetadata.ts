@@ -1,18 +1,22 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 
 import type { LocaleParams } from '@/i18n/server'
 import { isLocale, type Locale } from '@/i18n/locales'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getServerSideURL } from '@/utilities/getURL'
-import { pageLabels, pagePath, pageTextsField, type TextPageKey } from '@/utilities/pages'
+import { pageContent } from './websitePages'
+import { pageLabels, pagePath, type TextPageKey } from '@/utilities/pages'
 import { buildMetadata, pickImage } from '@/utilities/seo'
 
 /** Title + intro of a page from Page Texts (English label when the global is empty). */
 export const getPageTexts = async (key: TextPageKey, locale: Locale, draft: boolean) => {
-  const texts = await getGlobalLocalized('page-texts', locale, draft)
-  const page = texts?.[pageTextsField(key)]
-  return { title: page?.title || pageLabels[key].en, intro: page?.intro || null }
+  const page = await pageContent(key, locale, draft)
+  return {
+    headingStyle: page?.headingStyle,
+    title: page?.title || pageLabels[key].en,
+    intro: page?.intro || null,
+  }
 }
 
 /**
@@ -25,7 +29,7 @@ export const getPageTexts = async (key: TextPageKey, locale: Locale, draft: bool
 export const pageMetadata = async (key: TextPageKey, params: LocaleParams): Promise<Metadata> => {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [{ title, intro }, settings, profile] = await Promise.all([
     getPageTexts(key, locale, draft),
     getGlobalLocalized('site-settings', locale, draft),

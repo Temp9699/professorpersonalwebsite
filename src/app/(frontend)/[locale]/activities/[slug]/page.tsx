@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
@@ -30,7 +30,7 @@ export const generateStaticParams = async () => {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params
   if (!isLocale(locale)) return {}
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [activity, settings, profile] = await Promise.all([
     getActivityBySlug(slug, locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ActivityPage({ params }: { params: Params }) {
   const locale = await resolveLocale(params)
   const { slug } = await params
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const activity = await getActivityBySlug(slug, locale, draft)
   if (!activity) notFound()
 
@@ -68,7 +68,9 @@ export default async function ActivityPage({ params }: { params: Params }) {
     getTranslations('Languages'),
     getTranslations('Common'),
   ])
-  const ownBody = hasRichText(activity.body) ? await getActivityOwnBody(activity.id, locale, draft) : null
+  const ownBody = hasRichText(activity.body)
+    ? await getActivityOwnBody(activity.id, locale, draft)
+    : null
   const noteSource = fallbackBodySource(locale, ownBody, activity.body)
   const images = (activity.images ?? []).map((row) => row.image)
 
@@ -95,7 +97,10 @@ export default async function ActivityPage({ params }: { params: Params }) {
       )}
 
       {hasRichText(activity.body) && activity.body && (
-        <div className="mt-8 max-w-[var(--measure-article)]" lang={textLang(JSON.stringify(activity.body), locale)}>
+        <div
+          className="mt-8 max-w-[var(--measure-article)]"
+          lang={textLang(JSON.stringify(activity.body), locale)}
+        >
           <RichText
             className="richtext type-article-body"
             data={activity.body}

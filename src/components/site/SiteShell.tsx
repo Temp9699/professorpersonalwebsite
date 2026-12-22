@@ -8,6 +8,7 @@ import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 
 import { MobileNav } from './MobileNav'
 import { buildNavItems } from './nav'
+import { menuContent } from '@/utilities/websitePages'
 import { Sidebar } from './Sidebar'
 import { SiteFooter } from './SiteFooter'
 
@@ -26,7 +27,7 @@ export async function SiteShell({
 }) {
   const [profile, pageTexts, t] = await Promise.all([
     getGlobalLocalized('profile', locale, draft),
-    getGlobalLocalized('page-texts', locale, draft),
+    menuContent(locale, draft),
     getTranslations('Shell'),
   ])
   const tc = await getTranslations('Nav')

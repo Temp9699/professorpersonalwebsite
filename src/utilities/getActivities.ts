@@ -1,4 +1,5 @@
 import configPromise from '@payload-config'
+import { previewScope } from './previewSession'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/locales'
@@ -21,7 +22,7 @@ export const getRecentActivities = async (
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'activities',
-    ...localizedQuery(locale, draft),
+    ...localizedQuery(locale, draft && !(await previewScope(draft))),
     sort: '-publishedAt',
     limit,
     depth: 0,

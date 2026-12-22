@@ -1,10 +1,18 @@
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
-import { EmptyState, ItemList, ListItem, PageHeader, Portrait, SectionHeading } from '@/components/site'
+import {
+  EmptyState,
+  ItemList,
+  ListItem,
+  PageHeader,
+  Portrait,
+  SectionHeading,
+} from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
+import { websitePages } from '@/utilities/websitePages'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
 
 export const generateMetadata = ({ params }: { params: LocaleParams }) =>
@@ -12,34 +20,36 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 
 export default async function AboutPage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [profile, texts, t, tc] = await Promise.all([
     getGlobalLocalized('profile', locale, draft),
     getPageTexts('about', locale, draft),
     getTranslations('About'),
     getTranslations('Common'),
   ])
+  const pages = await websitePages(locale, draft)
+  const about = pages ? pages.get('about') : profile
   if (!profile) {
     return (
       <>
-        <PageHeader title={texts.title} />
+        <PageHeader {...texts} />
         <EmptyState message={tc('comingSoon')} />
       </>
     )
   }
-  const biography = (profile.biography ?? []).filter((part) => part.heading || part.text)
-  const contacts = profile.contacts ?? []
+  const biography = (about?.biography ?? []).filter((part) => part.heading || part.text)
+  const contacts = about?.contacts ?? []
 
   return (
     <div className="grid gap-x-10 lg:grid-cols-[minmax(0,var(--container-content))_auto] lg:justify-between">
       <div>
-        <PageHeader intro={texts.intro} title={texts.title} />
+        <PageHeader {...texts} />
         <p className="type-name mt-3" lang={textLang(profile.name, locale)}>
           {profile.name}
         </p>
-        {profile.roleLine && (
-          <p className="type-body mt-3 max-w-content" lang={textLang(profile.roleLine, locale)}>
-            {profile.roleLine}
+        {about?.roleLine && (
+          <p className="type-body mt-3 max-w-content" lang={textLang(about?.roleLine, locale)}>
+            {about?.roleLine}
           </p>
         )}
       </div>

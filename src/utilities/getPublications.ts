@@ -17,7 +17,7 @@ export const getPublicationById = async (
     ...localizedQuery(locale, draft),
     where: { id: { equals: id } },
     limit: 1,
-    depth: 0,
+    depth: 1,
   })
   return docs[0] ?? null
 }

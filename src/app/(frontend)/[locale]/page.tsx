@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
 import {
@@ -26,7 +26,7 @@ import { buildMetadata, pickImage } from '@/utilities/seo'
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [profile, settings] = await Promise.all([
     getGlobalLocalized('profile', locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
 
 export default async function HomePage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [profile, home, settings, work, t, tc] = await Promise.all([
     getGlobalLocalized('profile', locale, draft),
     getGlobalLocalized('home-page', locale, draft),
@@ -113,7 +113,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
                     href={item.href}
                     key={`${item.kind}-${item.doc.id}`}
                     meta={selectedWorkMeta(item, kindLabels)}
-                    title={item.doc.title ?? ""}
+                    title={item.doc.title ?? ''}
                   />
                 ))}
               </ItemList>
@@ -129,7 +129,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
                     href={activityPath(activity.slug)}
                     key={activity.id}
                     meta={activity.summary}
-                    title={activity.title ?? ""}
+                    title={activity.title ?? ''}
                   />
                 ))}
               </ItemList>

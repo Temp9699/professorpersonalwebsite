@@ -1,6 +1,5 @@
 import type { GlobalConfig } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
@@ -13,9 +12,10 @@ export const HopefullyHope: GlobalConfig<'hopefullyhope'> = {
   label: { en: 'HopefullyHope Project', th: 'โครงการ HopefullyHope' },
   access: {
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: () => false,
   },
   admin: {
+    hidden: true,
     group: adminGroups.pages,
     description: {
       en: 'The HopefullyHope Project page. While the text is empty, the page says that project details are forthcoming.',

@@ -55,6 +55,7 @@ export const Activities: CollectionConfig<'activities'> = {
     singular: { en: 'Activity', th: 'กิจกรรม' },
     plural: { en: 'Activities', th: 'กิจกรรม' },
   },
+  trash: true,
   access: {
     create: authenticated,
     delete: authenticated,
@@ -66,7 +67,7 @@ export const Activities: CollectionConfig<'activities'> = {
     group: adminGroups.cv,
     useAsTitle: 'title',
     baseListFilter: hideUntitledDrafts,
-    defaultColumns: ['title', 'date', '_status'],
+    defaultColumns: ['title', 'section', 'date', '_status'],
     description: {
       en: 'Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".',
       th: 'การบรรยาย เวิร์กช็อป ปาฐกถา และการเสวนา แต่ละกิจกรรมมีหน้าของตัวเอง กิจกรรมล่าสุดจะแสดงในหน้าแรกในส่วน "Recent Activity"',
@@ -76,6 +77,11 @@ export const Activities: CollectionConfig<'activities'> = {
     ),
   },
   fields: [
+    {
+      name: 'destination',
+      type: 'ui',
+      admin: { components: { Field: '@/components/EntryPreview' } },
+    },
     {
       type: 'tabs',
       tabs: [

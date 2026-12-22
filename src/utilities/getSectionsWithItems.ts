@@ -1,4 +1,5 @@
 import configPromise from '@payload-config'
+import { previewScope } from './previewSession'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/locales'
@@ -28,7 +29,8 @@ export const getSectionsWithItems = async (
   draft: boolean,
 ): Promise<SectionWithItems[]> => {
   const payload = await getPayload({ config: configPromise })
-  const query = { ...localizedQuery(locale, draft), depth: 0, pagination: false } as const
+  const scope = await previewScope(draft)
+  const query = { ...localizedQuery(locale, draft && !scope), depth: 0, pagination: false } as const
 
   const { docs: sections } = await payload.find({
     collection: 'sections',
@@ -57,6 +59,27 @@ export const getSectionsWithItems = async (
     ...(entries?.docs ?? []).map((doc) => ({ kind: 'entry' as const, doc })),
   ]
 
+  const match = scope?.match(/^(entries|publications|activities)-(\d+)$/)
+  if (match) {
+    const id = Number(match[2])
+    const collection = match[1] as 'entries' | 'publications' | 'activities'
+    const kind =
+      collection === 'entries'
+        ? 'entry'
+        : collection === 'publications'
+          ? 'publication'
+          : 'activity'
+    const doc = await payload.findByID({
+      collection,
+      id,
+      ...localizedQuery(locale, true),
+      depth: 0,
+      disableErrors: true,
+    })
+    const index = items.findIndex((item) => item.kind === kind && item.doc.id === id)
+    if (index >= 0) items.splice(index, 1)
+    if (doc) items.splice(Math.max(0, index), 0, { kind, doc } as SectionItem)
+  }
   const sectionId = (item: SectionItem) =>
     typeof item.doc.section === 'object' ? item.doc.section.id : item.doc.section
 

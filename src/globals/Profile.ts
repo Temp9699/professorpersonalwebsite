@@ -21,7 +21,7 @@ export const Profile: GlobalConfig<'profile'> = {
       en: 'Your name, photo, short introduction, biography and contact details. Used on every page, the Home page and About Me.',
       th: 'ชื่อ รูปถ่าย คำแนะนำตัวสั้น ๆ ประวัติ และช่องทางติดต่อ ใช้ในทุกหน้า หน้าแรก และหน้าเกี่ยวกับฉัน',
     },
-    ...localizedPreview(() => '/'),
+    ...localizedPreview(() => '/about'),
   },
   fields: [
     {

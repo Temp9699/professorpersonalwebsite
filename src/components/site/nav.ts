@@ -1,10 +1,5 @@
 import type { PageText } from '@/payload-types'
-import {
-  pageLabels,
-  pagePath,
-  pageTextsField,
-  type PageKey,
-} from '@/utilities/pages'
+import { pageLabels, pagePath, pageTextsField, type PageKey } from '@/utilities/pages'
 
 /** Sidebar order (docs/content-model.md). */
 export const navConfig: { key: PageKey }[] = [
@@ -33,7 +28,10 @@ export type NavItem = {
  * Resolves the menu: labels from the Page Texts global (English defaults when it is unpublished
  * or a title is empty), `showInMenu === false` hides an item. `homeLabel` is the UI string.
  */
-export const buildNavItems = (pageTexts: PageText | null, homeLabel: string): NavItem[] => {
+export const buildNavItems = (
+  pageTexts: Partial<PageText> | null,
+  homeLabel: string,
+): NavItem[] => {
   const items: NavItem[] = []
   const push = (key: PageKey, level: 0 | 1) => {
     if (key === 'home') {
@@ -68,8 +66,7 @@ export const getActiveKeys = (
   if (path.startsWith('/activities/')) return { current: 'consultancy', parent: null }
   if (path === '/creative-projects/literature')
     return { current: 'creative-projects', parent: null }
-  if (path === '/creative-projects/curating')
-    return { current: 'creative-projects', parent: null }
+  if (path === '/creative-projects/curating') return { current: 'creative-projects', parent: null }
   const match = navConfig.find(({ key }) => key !== 'home' && pagePath(key) === path)
   return { current: match?.key ?? null, parent: null }
 }

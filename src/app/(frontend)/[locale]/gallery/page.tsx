@@ -1,8 +1,9 @@
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
 import { EmptyState, MediaFigure, PageHeader } from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
+import { websitePages } from '@/utilities/websitePages'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
 
@@ -11,17 +12,18 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 
 export default async function GalleryPage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
+  const pages = await websitePages(locale, draft)
   const [texts, gallery, t] = await Promise.all([
     getPageTexts('gallery', locale, draft),
-    getGlobalLocalized('gallery', locale, draft),
+    pages ? pages.get('gallery') : getGlobalLocalized('gallery', locale, draft),
     getTranslations('EmptyState'),
   ])
   const photos = (gallery?.photos ?? []).filter((row) => typeof row.image === 'object')
 
   return (
     <>
-      <PageHeader intro={texts.intro} title={texts.title} />
+      <PageHeader {...texts} />
       {photos.length === 0 ? (
         <EmptyState message={t('gallery')} />
       ) : (

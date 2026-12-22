@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { cn } from '@/utilities/ui'
 import { Noto_Sans, Noto_Sans_Thai, Tinos } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -46,7 +46,7 @@ export default async function LocaleLayout({
   params: LocaleParams
 }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
 
   return (
     <html
