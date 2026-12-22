@@ -9,7 +9,7 @@
 > This file is the durable project handoff. It must remain accurate enough that a new person or agent can
 > begin work without rereading the entire repository.
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-22
 
 ## 1. Purpose of this document
 
@@ -597,14 +597,11 @@ Important admin UX:
 The current workspace at `D:\professorpersonalwebsite` is a Git repository.
 
 - `origin` is `https://github.com/Temp9699/professorpersonalwebsite.git`.
-- `main` was the current branch for this handoff.
-- The current session added the project overview update and the requested frontend/detail-page changes.
-- The task branches `task/T-010-011-pages`, `task/T-012-013-pages`,
-  `task/T-020-seo`, and `task/T-031-admin-polish` have no unique commits beyond `main`;
-  their work is already merged.
-- `task/T-021-a11y-perf` also points to `main` and has no branch-specific commits.
-- No active branch-specific work-in-progress was found. T-021 remains todo in
-  `docs/backlog.md`; it is the next implementation task.
+- On 2026-12-22, the local `task/admin-page-centric` branch and local `main` both pointed to `f936da6`.
+- The working tree already had an uncommitted change in `src/components/AdminWelcome/index.tsx`
+  that adds bilingual page cards linking to existing Payload globals and filtered collection lists.
+  The About card links to Profile. The public About page also reads its title and intro from Page Texts.
+- The architecture review changed only this handoff. T-021 remains open in `docs/backlog.md`.
 
 The repository is public on GitHub under the `Temp9699` account. Production account ownership
 and deployment ownership are still human decisions.
@@ -644,7 +641,15 @@ These production items are deferred and require human/account decisions.
 
 ## 12. Current verified state
 
-Verified on 2026-12-14:
+Verified during the architecture review on 2026-12-22 with Node.js 26.15.0 and npm 11.21.3:
+
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false` passed.
+- `npm run i18n:check` passed with 31 keys in each catalog.
+- `npm run lint` passed with four unused-argument warnings in the existing template migration.
+- The npm commands warned about `enable-pre-post-scripts` in `.npmrc`.
+- The production build, database-backed integration tests, and browser tests were outside this review.
+
+Historical checks recorded on 2026-12-14:
 
 - `npx tsc --noEmit`: passed.
 - `npm run i18n:check`: passed; 31 keys in both catalogs.
@@ -721,6 +726,24 @@ The implementation is substantially complete for localhost use.
 - **T-024: Professor accounts and deployment**
 
 - **T-027: Handover video/account transfer**
+
+### 14.4 Proposed admin redesign (2026-12-22)
+
+The professor's editing workflow should start from three areas: Entries, Website Pages, and Site
+Settings. The proposal keeps Payload, the existing public routes, and the approved design defaults.
+Build a bilingual editing workspace inside Payload with the corresponding public page preview open
+by default. Use named page fields for text, photos, and style presets, and test a versioned document
+per public page so it can be previewed and published independently. Keep genuinely shared content
+linked to its source. Add an optional localized rich-text body to entries with detail pages and
+versioned site-wide appearance settings.
+
+The proposed pilot covers a publication and the About page before expanding to other content types.
+Production preparation uses the existing Vercel, Neon, Blob, and Resend plan with separate staging
+and production resources. Verify migrations, content and media import, draft isolation, and account
+recovery before launch. The proposal is pending approval.
+
+`docs/admin-redesign-implementation-brief.md` is the standalone implementation handoff for a new
+coding session. It includes the phased work, acceptance cases, migration rules, and release rehearsal.
 
 ## 15. Known risks and caveats
 
