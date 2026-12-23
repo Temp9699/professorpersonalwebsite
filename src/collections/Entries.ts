@@ -1,13 +1,26 @@
-import type { CollectionConfig } from 'payload'
+import { detailBody } from '@/fields/detailBody'
+import { ValidationError, type CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
-import { MIN_YEAR, maxYear, validateEndYear, validateTitleInAnyLocale, validateUrl } from '@/fields/validate'
+import {
+  MIN_YEAR,
+  maxYear,
+  validateEndYear,
+  validateTitleInAnyLocale,
+  validateUrl,
+} from '@/fields/validate'
 import { pageOfSection, revalidateCollection, sectionPagePaths } from '@/hooks/revalidate'
 import type { Entry } from '@/payload-types'
 import { adminGroups, draftVersions, hideUntitledDrafts } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
-import { entryPageKeys, pagePath } from '@/utilities/pages'
+import { fileField } from '@/fields/listing'
+import {
+  entryPageKeys,
+  pagePath,
+  creativeProjectEntryPath,
+  researchProjectPath,
+} from '@/utilities/pages'
 
 /**
  * One row in a CV list: a degree, a position, a research interest, a project, a consultancy, a
@@ -19,6 +32,7 @@ export const Entries: CollectionConfig<'entries'> = {
     singular: { en: 'CV entry', th: 'รายการประวัติผลงาน' },
     plural: { en: 'CV entries', th: 'รายการประวัติผลงาน' },
   },
+  trash: true,
   access: {
     create: authenticated,
     delete: authenticated,
@@ -38,9 +52,15 @@ export const Entries: CollectionConfig<'entries'> = {
     ...localizedPreview(async (data, req) => {
       const page = await pageOfSection(data?.section as Entry['section'] | undefined, req)
       return page ? pagePath(page) : '/'
-    }),
+    }, 'entries'),
   },
   fields: [
+    { ...detailBody, admin: { hidden: true } },
+    {
+      name: 'destination',
+      type: 'ui',
+      admin: { components: { Field: '@/components/EntryPreview' } },
+    },
     {
       name: 'section',
       type: 'relationship',
@@ -65,8 +85,8 @@ export const Entries: CollectionConfig<'entries'> = {
       admin: {
         components: { Cell: '@/components/AdminTitleCell' },
         description: {
-          en: 'The main line, e.g. "Ph.D. in Social Development". If you leave the other language empty, the website shows this text there. Required in Thai or English (one is enough).',
-          th: 'ข้อความหลักของรายการ เช่น "Ph.D. in Social Development" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
+          en: 'The main line, e.g. "Ph.D. in Social Development". English can also appear on Thai pages. Add an English title for the English page.',
+          th: 'ข้อความหลักของรายการ เช่น "Ph.D. in Social Development" เพิ่มชื่อภาษาอังกฤษเพื่อแสดงในหน้าภาษาอังกฤษ',
         },
       },
     },
@@ -75,7 +95,7 @@ export const Entries: CollectionConfig<'entries'> = {
       type: 'textarea',
       maxLength: 300,
       localized: true,
-      label: { en: 'Details', th: 'รายละเอียด' },
+      label: { en: 'Description', th: 'สถาบันหรือรายละเอียด' },
       admin: {
         description: {
           en: 'The small grey line under the title, e.g. institution and place. Up to 300 characters.',
@@ -117,6 +137,16 @@ export const Entries: CollectionConfig<'entries'> = {
     },
     {
       name: 'ongoing',
+      validate: (value, { siblingData, req }) => {
+        const { startYear, endYear } = siblingData as Entry
+        return (
+          !value ||
+          (!!startYear && !endYear) ||
+          (req.i18n.language === 'th'
+            ? 'กรอกปีเริ่มต้นและเว้นปีสิ้นสุด'
+            : 'Enter a start year and leave the end blank.')
+        )
+      },
       type: 'checkbox',
       label: { en: 'Still ongoing', th: 'ยังดำเนินอยู่' },
       admin: {
@@ -153,7 +183,7 @@ export const Entries: CollectionConfig<'entries'> = {
     {
       name: 'sortOrder',
       type: 'number',
-      label: { en: 'Order within the section', th: 'ลำดับในหัวข้อย่อย' },
+      label: { en: 'Order within the same year', th: 'ลำดับในปีเดียวกัน' },
       admin: {
         position: 'sidebar',
         description: {
@@ -162,10 +192,40 @@ export const Entries: CollectionConfig<'entries'> = {
         },
       },
     },
+    fileField,
   ],
   hooks: {
-    ...revalidateCollection<Entry>(async (doc, req) =>
-      sectionPagePaths(await pageOfSection(doc.section, req)),
+    beforeChange: [
+      ({ data, originalDoc, req }) => {
+        const { startYear, endYear, ongoing } = { ...originalDoc, ...data }
+        if (
+          (ongoing && (startYear == null || endYear != null)) ||
+          (endYear != null &&
+            (startYear == null || (data._status === 'draft' && endYear < startYear))) ||
+          [startYear, endYear].some((y) => y != null && !Number.isInteger(y))
+        )
+          throw new ValidationError({
+            errors: [
+              {
+                path: 'endYear',
+                message:
+                  req.i18n.language === 'th'
+                    ? 'กรุณาตรวจสอบปีทั้งสองช่อง และเว้นปีสิ้นสุดหากยังดำเนินอยู่'
+                    : 'Check both years and leave the end blank for ongoing work.',
+              },
+            ],
+          })
+        return data
+      },
+    ],
+    ...revalidateCollection<Entry>(
+      async (doc, req) => [
+        ...sectionPagePaths(await pageOfSection(doc.section, req)),
+        researchProjectPath(doc.id),
+        creativeProjectEntryPath('literature', doc.id),
+        creativeProjectEntryPath('curating', doc.id),
+      ],
+      { sitemap: true },
     ),
   },
   versions: draftVersions,

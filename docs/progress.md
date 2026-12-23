@@ -3,6 +3,11 @@
 Newest first. One entry per task or milestone: what changed, how it was verified, what is left.
 The backlog (`docs/backlog.md`) holds status; this file holds the story.
 
+## 2026-12-23 — Hide legacy HopefullyHope photos control
+- Removed the empty Photos section from the Website Pages editor; new images belong in the rich-text Body.
+  The hidden legacy field, its saved data, and public rendering remain intact. Branch: `codex/admin-redesign`.
+- Verified with TypeScript, lint, and `git diff --check`.
+
 ## 2026-12-14 — T-003 Schema v2 + live preview + revalidation (branch `task/T-003-schema`)
 - Collections `sections`, `entries`, `publications`, `activities`, `media`, `users`; globals `profile`, `home-page`,
   `page-texts`, `gallery`, `hopefullyhope`, `site-settings` per content-model v2, with bilingual labels and help

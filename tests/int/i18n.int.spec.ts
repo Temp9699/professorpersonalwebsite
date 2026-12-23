@@ -51,10 +51,10 @@ describe('locales', () => {
 })
 
 describe('localizedQuery', () => {
-  it('public request: opposite fallback, published only (access enforced)', () => {
+  it('public request: no Thai fallback on English, published only (access enforced)', () => {
     expect(localizedQuery('en', false)).toEqual({
       locale: 'en',
-      fallbackLocale: 'th',
+      fallbackLocale: false,
       draft: false,
       overrideAccess: false,
     })
@@ -97,18 +97,12 @@ describe('revalidateLocalized', () => {
 
   it('revalidates the page in both languages', () => {
     revalidateLocalized('/publications')
-    expect(revalidatePath.mock.calls).toEqual([
-      ['/th/publications', 'page'],
-      ['/en/publications', 'page'],
-    ])
+    expect(revalidatePath.mock.calls).toEqual([['/th/publications'], ['/en/publications']])
   })
 
   it('supports layout revalidation for site-wide globals', () => {
     revalidateLocalized('/', 'layout')
-    expect(revalidatePath.mock.calls).toEqual([
-      ['/th', 'layout'],
-      ['/en', 'layout'],
-    ])
+    expect(revalidatePath.mock.calls).toEqual([['/(frontend)/[locale]', 'layout']])
   })
 })
 
@@ -247,9 +241,7 @@ describe('page and slug helpers (T-003)', () => {
     expect(pagePath('awards')).toBe('/awards')
     expect(researchProjectPath(42)).toBe('/research/projects/42')
     expect(publicationPath(42)).toBe('/publications/42')
-    expect(creativeProjectEntryPath('literature', 42)).toBe(
-      '/creative-projects/literature/42',
-    )
+    expect(creativeProjectEntryPath('literature', 42)).toBe('/creative-projects/literature/42')
     expect(pageTextsField('creative-projects')).toBe('creativeProjects')
   })
 

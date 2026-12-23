@@ -1,0 +1,45 @@
+.workspace {
+  padding: var(--base) var(--gutter-h) 6rem;
+  max-width: 90rem;
+  margin: auto;
+}
+.workspace section {
+  margin-block: 2.5rem;
+  scroll-margin-top: 7rem;
+}
+.workspace h2 {
+  margin-bottom: 1rem;
+}
+.workspace .cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.workspace .card {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  padding: 1.3rem;
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+}
+.workspace .card:focus-within,
+.workspace .card:hover {
+  border-color: var(--theme-elevation-500);
+}
+.workspace a {
+  text-underline-offset: 0.24em;
+}
+.workspace .card > a:first-child {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.workspace .card > a:first-child:hover {
+  text-decoration: underline;
+}
+.workspace :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

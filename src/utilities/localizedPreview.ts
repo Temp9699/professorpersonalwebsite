@@ -15,11 +15,30 @@ type PathOf = (data: Record<string, unknown>, req: PayloadRequest) => string | P
  */
 export const localizedPreview = (
   pathOf: PathOf,
+  source?: string,
 ): { livePreview: LivePreviewConfig; preview: GeneratePreviewURL } => ({
   livePreview: {
-    url: async ({ data, locale, req }) =>
-      generatePreviewPath({ locale: locale.code, path: await pathOf(data, req) }),
+    openByDefault: true,
+    url: async ({ data, locale, req, collectionConfig, globalConfig }) => {
+      const target = generatePreviewPath({ locale: locale.code, path: await pathOf(data, req) })
+      const scope = source || globalConfig?.slug || collectionConfig?.slug
+      return target + previewTarget(scope, data.id)
+    },
   },
   preview: async (doc, { locale, req }) =>
-    generatePreviewPath({ locale, path: await pathOf(doc, req) }),
+    generatePreviewPath({ locale, path: await pathOf(doc, req) }) + previewTarget(source, doc.id),
 })
+
+function previewTarget(source: string | undefined, id: unknown) {
+  if (!source) return ''
+  const kind =
+    source === 'entries'
+      ? 'entry'
+      : source === 'activities'
+        ? 'activity'
+        : source === 'publications'
+          ? 'publication'
+          : undefined
+  const record = (kind || source === 'website-pages') && id ? source + '-' + id : source
+  return '&record=' + record + (kind && id ? '&row=item-' + kind + '-' + id : '')
+}

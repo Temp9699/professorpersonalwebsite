@@ -1,6 +1,5 @@
 import type { GlobalConfig } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
@@ -13,9 +12,10 @@ export const Gallery: GlobalConfig<'gallery'> = {
   label: { en: 'Gallery', th: 'แกลเลอรี' },
   access: {
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: () => false,
   },
   admin: {
+    hidden: true,
     group: adminGroups.pages,
     description: {
       en: 'The photos on the Gallery page. While the list is empty, the page says that no photos have been published yet.',

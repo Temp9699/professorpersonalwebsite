@@ -1,11 +1,78 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, Field } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
+import { currentValue, currentValueInfo } from '@/fields/currentValue'
 
+const homeStyles: Record<string, string> = {
+  affiliation: 'meta',
+  honorific: 'body',
+  name: 'display',
+  tagline: 'lede',
+  workTitle: 'section',
+  recentTitle: 'section',
+}
+function textSlot(name: string, en: string, th: string, hidden = false): Field[] {
+  return [
+    {
+      type: 'collapsible',
+      label: { en, th },
+      ...(hidden ? { admin: { condition: () => false } } : {}),
+      fields: [
+        {
+          name,
+          type: 'textarea',
+          localized: true,
+          label: { en, th },
+          admin: {
+            components: currentValue('home-page'),
+            description: currentValueInfo,
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: name + 'Style',
+              type: 'select',
+              defaultValue: 'original',
+              label: { en: 'Style', th: 'รูปแบบ' },
+              options: [
+                { value: 'original', label: { en: 'Original', th: 'เดิม' } },
+                { value: 'display', label: { en: 'Title', th: 'ชื่อหลัก' } },
+                { value: 'h2', label: { en: 'Heading', th: 'หัวข้อ' } },
+                { value: 'body', label: { en: 'Normal', th: 'ปกติ' } },
+              ],
+            },
+            {
+              name: name + 'Size',
+              type: 'number',
+              min: 85,
+              max: 125,
+              defaultValue: 100,
+              label: { en: 'Size (px)', th: 'ขนาด (px)' },
+              admin: {
+                components: {
+                  Field: {
+                    path: '@/components/PixelSize',
+                    clientProps: {
+                      originalStyle: homeStyles[name],
+                      styleField: name + 'Style',
+                      textField: name,
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ]
+}
 /** Home page choices: the ordered "Selected Work" list and how many recent activities to show. */
 export const HomePage: GlobalConfig<'home-page'> = {
   slug: 'home-page',
@@ -17,12 +84,33 @@ export const HomePage: GlobalConfig<'home-page'> = {
   admin: {
     group: adminGroups.pages,
     description: {
-      en: 'Choose the works highlighted on the Home page. Your name, photo and introduction are edited in Profile.',
-      th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ส่วนชื่อ รูปถ่าย และคำแนะนำตัว แก้ไขได้ที่ข้อมูลส่วนตัว',
+      en: 'Choose the works highlighted on the Home page. Your name and portrait are shared across pages.',
+      th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ชื่อและรูปถ่ายใช้ร่วมกับหน้าอื่น',
     },
-    ...localizedPreview(() => '/'),
+    ...localizedPreview(() => '/', 'home-page'),
   },
   fields: [
+    // Retain legacy values and versions while removing this slot from the editor and site.
+    ...textSlot('affiliation', 'Top line', 'สังกัด', true),
+    ...textSlot('honorific', 'Academic title', 'ตำแหน่งทางวิชาการ'),
+    ...textSlot('name', 'Name', 'ชื่อ'),
+    ...textSlot('tagline', 'Introduction', 'คำนำ'),
+    {
+      name: 'portrait',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { like: 'image/' } },
+      label: { en: 'Portrait · Home and About', th: 'รูปถ่ายหน้าแรกและหน้าเกี่ยวกับฉัน' },
+      admin: {
+        components: currentValue('home-page'),
+        description: {
+          en: 'Choose a replacement or clear to use the original portrait.',
+          th: 'เลือกรูปใหม่หรือเอาออกเพื่อใช้รูปเดิม',
+        },
+      },
+    },
+    ...textSlot('workTitle', 'Selected Work heading', 'หัวข้อผลงานเด่น'),
+    ...textSlot('recentTitle', 'Recent Activity heading', 'หัวข้อกิจกรรมล่าสุด'),
     {
       name: 'selectedWork',
       type: 'array',
@@ -58,6 +146,7 @@ export const HomePage: GlobalConfig<'home-page'> = {
           localized: true,
           label: { en: 'Small line (optional)', th: 'บรรทัดเล็ก (ไม่บังคับ)' },
           admin: {
+            components: currentValue('home-page'),
             description: {
               en: 'Replaces the automatic grey line under the title, e.g. "Publication · Discover Sustainability, 2026". Leave empty to use the automatic one.',
               th: 'ใช้แทนบรรทัดสีเทาอัตโนมัติใต้ชื่อ เช่น "Publication · Discover Sustainability, 2026" เว้นว่างเพื่อใช้ข้อความอัตโนมัติ',
@@ -83,7 +172,7 @@ export const HomePage: GlobalConfig<'home-page'> = {
     },
   ],
   hooks: {
-    afterChange: [revalidateGlobal('/')],
+    afterChange: [revalidateGlobal('/', 'layout')],
   },
   versions: globalDraftVersions,
 }

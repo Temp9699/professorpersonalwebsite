@@ -1,15 +1,17 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import sharp from 'sharp'
 import path from 'path'
-import { buildConfig, PayloadRequest } from 'payload'
+import { buildConfig, PayloadRequest, type Field } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Activities } from './collections/Activities'
+import { WebsitePages, aboutFields } from './collections/WebsitePages'
 import { Entries } from './collections/Entries'
 import { Media } from './collections/Media'
 import { Publications } from './collections/Publications'
 import { Sections } from './collections/Sections'
 import { Users } from './collections/Users'
+import { Appearance } from './globals/Appearance'
 import { Gallery } from './globals/Gallery'
 import { HomePage } from './globals/HomePage'
 import { HopefullyHope } from './globals/HopefullyHope'
@@ -18,6 +20,7 @@ import { Profile } from './globals/Profile'
 import { SiteSettings } from './globals/SiteSettings'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
+import { withLocalizedText } from '@/fields/currentValue'
 import { getServerSideURL } from './utilities/getURL'
 import { i18n, localization } from './i18n/payload'
 
@@ -27,7 +30,8 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     components: {
-      beforeDashboard: ['@/components/AdminWelcome'],
+      views: { dashboard: { Component: '@/components/AdminWelcome' } },
+      beforeNavLinks: ['@/components/AdminNav/Links'],
       Nav: '@/components/AdminNav',
     },
     importMap: {
@@ -66,9 +70,45 @@ export default buildConfig({
     // Integration tests run in their own Postgres schema (ADR-021); the site always uses `public`.
     ...(process.env.PAYLOAD_DB_SCHEMA ? { schemaName: process.env.PAYLOAD_DB_SCHEMA } : {}),
   }),
-  collections: [Entries, Publications, Activities, Sections, Media, Users],
+  endpoints: [
+    {
+      path: '/prepare-pages',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user || req.headers.get('x-prepare-pages') !== 'yes')
+          return new Response(null, { status: 403 })
+        const { transferPages } = await import('./utilities/transferPages')
+        const count = await transferPages(req.payload)
+        return Response.json({ count })
+      },
+    },
+  ],
+  collections: [
+    WebsitePages,
+    withLocalizedText(Entries, 'entries'),
+    withLocalizedText(Publications, 'publications'),
+    withLocalizedText(Activities, 'activities'),
+    withLocalizedText(Sections, 'sections'),
+    withLocalizedText(Media, 'media'),
+    Users,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Profile, HomePage, PageTexts, Gallery, HopefullyHope, SiteSettings],
+  globals: [
+    {
+      ...Profile,
+      fields: Profile.fields.map((field) =>
+        'name' in field && aboutFields.includes(field.name)
+          ? ({ ...field, admin: { ...field.admin, hidden: true } } as Field)
+          : field,
+      ),
+    } as typeof Profile,
+    HomePage,
+    PageTexts,
+    Gallery,
+    HopefullyHope,
+    SiteSettings,
+    Appearance,
+  ],
   i18n,
   localization,
   plugins,

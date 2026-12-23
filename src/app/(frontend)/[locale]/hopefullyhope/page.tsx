@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
 import RichText from '@/components/RichText'
@@ -6,6 +6,7 @@ import { EmptyState, MediaFigure, PageHeader } from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
 import { hasRichText } from '@/utilities/fallbackNote'
+import { websitePages } from '@/utilities/websitePages'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
 
@@ -14,10 +15,11 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 
 export default async function HopefullyHopePage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
+  const pages = await websitePages(locale, draft)
   const [texts, project, t] = await Promise.all([
     getPageTexts('hopefullyhope', locale, draft),
-    getGlobalLocalized('hopefullyhope', locale, draft),
+    pages ? pages.get('hopefullyhope') : getGlobalLocalized('hopefullyhope', locale, draft),
     getTranslations('EmptyState'),
   ])
   const hasBody = hasRichText(project?.body)
@@ -25,7 +27,7 @@ export default async function HopefullyHopePage({ params }: { params: LocalePara
 
   return (
     <>
-      <PageHeader intro={texts.intro} title={texts.title} />
+      <PageHeader {...texts} />
       {!hasBody && images.length === 0 ? (
         <EmptyState message={t('hopefullyhope')} />
       ) : (

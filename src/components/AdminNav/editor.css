@@ -1,0 +1,19 @@
+@media (max-width: 1024px) {
+  .collection-edit--is-live-previewing
+    .collection-edit__main:not(.collection-edit__main--popup-open) {
+    display: none;
+  }
+  .collection-edit--is-live-previewing .live-preview-window {
+    width: 100%;
+  }
+  #live-preview-toggler {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.collection-edit .field-type.rich-text {
+  min-width: 0;
+}
+.collection-edit .field-type.rich-text [contenteditable] {
+  overflow-wrap: anywhere;
+}

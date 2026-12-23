@@ -1,10 +1,8 @@
-import configPromise from '@payload-config'
 import type { MetadataRoute } from 'next'
-import { getPayload } from 'payload'
 
 import { locales, type Locale } from '@/i18n/locales'
 import { getServerSideURL } from '@/utilities/getURL'
-import { activityPath, pagePath, textPageKeys } from '@/utilities/pages'
+import { pagePath, textPageKeys } from '@/utilities/pages'
 import { localeUrl } from '@/utilities/seo'
 
 /**
@@ -25,22 +23,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const pages = ['home' as const, ...textPageKeys].flatMap((key) => entry(pagePath(key)))
 
-  let activities: MetadataRoute.Sitemap = []
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const { docs } = await payload.find({
-      collection: 'activities',
-      draft: false,
-      overrideAccess: false,
-      limit: 1000,
-      pagination: false,
-      depth: 0,
-      select: { slug: true, updatedAt: true },
-    })
-    activities = docs.flatMap((doc) => entry(activityPath(doc.slug), doc.updatedAt))
-  } catch {
-    // Database unreachable (build without DB): list the static pages only.
-  }
-
-  return [...pages, ...activities]
+  return pages
 }

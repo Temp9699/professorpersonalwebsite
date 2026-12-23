@@ -18,10 +18,10 @@ export const Profile: GlobalConfig<'profile'> = {
   admin: {
     group: adminGroups.pages,
     description: {
-      en: 'Your name, photo, short introduction, biography and contact details. Used on every page, the Home page and About Me.',
-      th: 'ชื่อ รูปถ่าย คำแนะนำตัวสั้น ๆ ประวัติ และช่องทางติดต่อ ใช้ในทุกหน้า หน้าแรก และหน้าเกี่ยวกับฉัน',
+      en: 'Your name and footer appear on every page. Home and About share your portrait. Edit biography and contacts on About.',
+      th: 'ชื่อและส่วนท้ายแสดงทุกหน้า รูปถ่ายใช้ร่วมกันในหน้าแรกและหน้าเกี่ยวกับฉัน แก้ประวัติและช่องทางติดต่อในหน้าเกี่ยวกับฉัน',
     },
-    ...localizedPreview(() => '/'),
+    ...localizedPreview(() => '/about'),
   },
   fields: [
     {

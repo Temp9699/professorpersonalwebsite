@@ -1,5 +1,7 @@
+import { slot } from '@/utilities/homeStyle'
+import { profileView } from '@/utilities/profileView'
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
 import {
@@ -11,7 +13,7 @@ import {
   Portrait,
   SectionHeading,
 } from '@/components/site'
-import { formatDate } from '@/i18n/format'
+import { sectionItemView } from '@/utilities/itemFormat'
 import { isLocale } from '@/i18n/locales'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
@@ -20,15 +22,15 @@ import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getSelectedWork } from '@/utilities/getSelectedWork'
 import { selectedWorkMeta } from '@/utilities/itemFormat'
 import { getServerSideURL } from '@/utilities/getURL'
-import { activityPath } from '@/utilities/pages'
+import { attachments } from '@/utilities/itemFormat'
 import { buildMetadata, pickImage } from '@/utilities/seo'
 
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [profile, settings] = await Promise.all([
-    getGlobalLocalized('profile', locale, draft),
+    profileView(locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
   ])
   return buildMetadata({
@@ -44,9 +46,9 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
 
 export default async function HomePage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [profile, home, settings, work, t, tc] = await Promise.all([
-    getGlobalLocalized('profile', locale, draft),
+    profileView(locale, draft),
     getGlobalLocalized('home-page', locale, draft),
     getGlobalLocalized('site-settings', locale, draft),
     getSelectedWork(locale, draft),
@@ -67,12 +69,15 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
         <section className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 lg:gap-x-10">
           <div className="col-span-2 lg:col-span-1 lg:row-start-1">
             {profile.honorific && (
-              <p className="type-body" lang={textLang(profile.honorific, locale)}>
+              <p
+                {...slot(home, 'honorific', 'type-body')}
+                lang={textLang(profile.honorific, locale)}
+              >
                 {profile.honorific}
               </p>
             )}
             <h1
-              className="type-display measure-hero-name mt-2"
+              {...slot(home, 'name', 'type-display measure-hero-name mt-2')}
               lang={textLang(profile.name, locale)}
             >
               <NameWords name={profile.name} />
@@ -80,7 +85,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
           </div>
           {profile.tagline && (
             <p
-              className="type-lede col-start-1 row-start-2 mt-6 lg:row-start-2"
+              {...slot(home, 'tagline', 'type-lede col-start-1 row-start-2 mt-6 lg:row-start-2')}
               lang={textLang(profile.tagline, locale)}
             >
               {profile.tagline}
@@ -106,14 +111,17 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
         <div className="mt-10 grid gap-x-14 lg:mt-12 lg:grid-cols-2">
           {work.length > 0 && (
             <section aria-labelledby="selected-work">
-              <SectionHeading id="selected-work">{t('selectedWork')}</SectionHeading>
+              <SectionHeading id="selected-work" {...slot(home, 'workTitle', 'type-h2')}>
+                {home?.workTitle || t('selectedWork')}
+              </SectionHeading>
               <ItemList>
                 {work.map((item) => (
                   <ListItem
+                    {...attachments(item)}
                     href={item.href}
                     key={`${item.kind}-${item.doc.id}`}
                     meta={selectedWorkMeta(item, kindLabels)}
-                    title={item.doc.title ?? ""}
+                    title={item.doc.title ?? ''}
                   />
                 ))}
               </ItemList>
@@ -121,15 +129,22 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
           )}
           {recent.length > 0 && (
             <section aria-labelledby="recent-activity">
-              <SectionHeading id="recent-activity">{t('recentActivity')}</SectionHeading>
+              <SectionHeading id="recent-activity" {...slot(home, 'recentTitle', 'type-h2')}>
+                {home?.recentTitle || t('recentActivity')}
+              </SectionHeading>
               <ItemList>
                 {recent.map((activity) => (
                   <ListItem
-                    dateLine={formatDate(activity.date, locale, calendar)}
-                    href={activityPath(activity.slug)}
+                    dateLine={
+                      sectionItemView(
+                        { kind: 'activity', doc: activity },
+                        { locale, calendar, since: (year) => tc('since', { year }) },
+                      ).dateLine
+                    }
+                    {...attachments({ kind: 'activity', doc: activity })}
                     key={activity.id}
                     meta={activity.summary}
-                    title={activity.title ?? ""}
+                    title={activity.title ?? ''}
                   />
                 ))}
               </ItemList>

@@ -1,10 +1,15 @@
-import type { CollectionBeforeDeleteHook, CollectionSlug, GlobalSlug, PayloadRequest } from 'payload'
+import type {
+  CollectionBeforeDeleteHook,
+  CollectionSlug,
+  GlobalSlug,
+  PayloadRequest,
+} from 'payload'
 import { APIError } from 'payload'
 
 /**
  * Blocks deleting a media file that is still used somewhere on the site (ADR-025). Both the
  * published and the draft version of every place are checked, so a live page never loses a photo.
- * Rich text has no upload feature, so these upload fields are the only places a file can be used.
+ * Lexical nodes are inspected separately to avoid treating numeric text formats as media IDs.
  */
 
 type Name = { en: string; th: string }
@@ -15,8 +20,31 @@ export type MediaReferenceSource =
 
 /** Every upload field pointing at `media`. Keep in sync when a new upload field is added. */
 export const MEDIA_REFERENCE_SOURCES: MediaReferenceSource[] = [
-  { kind: 'global', slug: 'profile', name: { en: 'Profile', th: 'ข้อมูลส่วนตัว' }, paths: ['portrait', 'cv'] },
-  { kind: 'global', slug: 'gallery', name: { en: 'Gallery', th: 'แกลเลอรี' }, paths: ['photos.image'] },
+  { kind: 'global', slug: 'home-page', name: { en: 'Home', th: 'หน้าแรก' }, paths: ['portrait'] },
+  {
+    kind: 'collection',
+    slug: 'entries',
+    name: { en: 'Entry', th: 'รายการ' },
+    paths: ['attachment'],
+  },
+  {
+    kind: 'collection',
+    slug: 'website-pages',
+    name: { en: 'Website page', th: 'หน้าเว็บไซต์' },
+    paths: ['photos.image', 'images.image', 'contacts.attachment'],
+  },
+  {
+    kind: 'global',
+    slug: 'profile',
+    name: { en: 'Profile', th: 'ข้อมูลส่วนตัว' },
+    paths: ['portrait', 'cv'],
+  },
+  {
+    kind: 'global',
+    slug: 'gallery',
+    name: { en: 'Gallery', th: 'แกลเลอรี' },
+    paths: ['photos.image'],
+  },
   {
     kind: 'global',
     slug: 'hopefullyhope',
@@ -33,7 +61,7 @@ export const MEDIA_REFERENCE_SOURCES: MediaReferenceSource[] = [
     kind: 'collection',
     slug: 'activities',
     name: { en: 'Activity', th: 'กิจกรรม' },
-    paths: ['images.image', 'meta.image'],
+    paths: ['images.image', 'meta.image', 'attachment'],
   },
   {
     kind: 'collection',
@@ -73,10 +101,18 @@ export const usesMedia = (data: unknown, paths: string[], id: number | string): 
     if (head in record) return walk(record[head], rest)
     // Localized group/field stored as { th: …, en: … } while all locales are loaded.
     return Object.values(record).some(
-      (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && head in (v as object) && walk(v, parts),
+      (v) =>
+        v !== null &&
+        typeof v === 'object' &&
+        !Array.isArray(v) &&
+        head in (v as object) &&
+        walk(v, parts),
     )
   }
-  return paths.some((path) => walk(data, path.split('.')))
+  return (
+    paths.some((path) => walk(data, path.split('.'))) ||
+    inlineIDs((data as { body?: unknown })?.body).has(Number(id))
+  )
 }
 
 /**
@@ -107,6 +143,7 @@ export const findMediaUsage = async (
         const { docs } = await req.payload.find({
           collection: source.slug,
           pagination: false,
+          trash: true,
           ...base,
         })
         for (const doc of docs) {
@@ -139,4 +176,70 @@ export const blockDeleteWhenInUse: CollectionBeforeDeleteHook = async ({ id, req
     undefined,
     true,
   )
+}
+
+function inlineIDs(node: unknown, ids = new Set<number>()): Set<number> {
+  if (!node || typeof node !== 'object') return ids
+  const item = node as Record<string, unknown>
+  if (item.type === 'upload' && item.relationTo === 'media') {
+    const value = item.value
+    const id = typeof value === 'object' ? (value as { id?: number })?.id : value
+    if (Number.isInteger(Number(id))) ids.add(Number(id))
+  } else for (const value of Object.values(item)) inlineIDs(value, ids)
+  return ids
+}
+
+// Depth zero prevents media population re-entering this access check.
+// Only collect IDs at known upload fields, never arbitrary numbers in content.
+function collect(node: unknown, path: string[], ids: Set<number>) {
+  if (node == null) return
+  if (Array.isArray(node)) {
+    for (const v of node) collect(v, path, ids)
+    return
+  }
+  if (typeof node === 'object') {
+    const obj = node as Record<string, unknown>
+    if (path.length && path[0] in obj) collect(obj[path[0]], path.slice(1), ids)
+    else for (const key of ['en', 'th']) collect(obj[key], path, ids)
+  } else if (!path.length && typeof node === 'number') ids.add(node)
+}
+
+async function publishedIDs(req: PayloadRequest) {
+  const ids = new Set<number>()
+  const base = {
+    req: { transactionID: req.transactionID },
+    locale: 'all' as const,
+    draft: false,
+    depth: 0,
+    overrideAccess: true,
+  }
+  const transferred = (await req.payload.count({ collection: 'website-pages', req })).totalDocs > 0
+  for (const source of MEDIA_REFERENCE_SOURCES) {
+    if (transferred && ['gallery', 'hopefullyhope'].includes(source.slug)) continue
+    const docs =
+      source.kind === 'global'
+        ? [await req.payload.findGlobal({ ...base, slug: source.slug })]
+        : (
+            await req.payload.find({
+              ...base,
+              collection: source.slug,
+              pagination: false,
+              where: { _status: { equals: 'published' } },
+            })
+          ).docs
+    for (const doc of docs) {
+      if (source.slug !== 'site-settings' && !countsAsLive(doc, false)) continue
+      for (const path of source.paths) collect(doc, path.split('.'), ids)
+      inlineIDs((doc as { body?: unknown })?.body, ids)
+    }
+  }
+  return [...ids]
+}
+
+const references = new WeakMap<PayloadRequest, Promise<number[]>>()
+export const readPublishedMedia: import('payload').Access = async ({ req }) => {
+  if (req.user) return true
+  if (!references.has(req)) references.set(req, publishedIDs(req))
+  const ids = await references.get(req)
+  return { id: { in: ids?.length ? ids : [-1] } }
 }

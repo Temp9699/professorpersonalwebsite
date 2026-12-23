@@ -1,9 +1,12 @@
+import { connection } from 'next/server'
 import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
 import { Noto_Sans, Noto_Sans_Thai, Tinos } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { draftMode } from 'next/headers'
+import { appearanceStyle } from '@/utilities/appearance'
+import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
+import { previewSession } from '@/utilities/previewSession'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -45,11 +48,15 @@ export default async function LocaleLayout({
   children: React.ReactNode
   params: LocaleParams
 }) {
+  // An in-flight prefetch can refill the route cache after a publish or restore.
+  // Read the current public version for each request, including the shared theme.
+  await connection()
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft, scope } = await previewSession()
 
   return (
     <html
+      style={appearanceStyle(await getGlobalLocalized('appearance', locale, draft))}
       className={cn(tinos.variable, notoSans.variable, notoSansThai.variable)}
       lang={locale}
       suppressHydrationWarning
@@ -61,12 +68,16 @@ export default async function LocaleLayout({
       </head>
       <body>
         <NextIntlClientProvider>
-          <Providers>
-            <AdminBar adminBarProps={{ preview: draft }} />
+          <Providers preview={draft}>
+            {!(draft && scope === 'appearance') && <AdminBar adminBarProps={{ preview: draft }} />}
             {draft && <LivePreviewListener />}
-            <SiteShell draft={draft} locale={locale}>
-              {children}
-            </SiteShell>
+            {draft && scope === 'appearance' ? (
+              children
+            ) : (
+              <SiteShell draft={draft} locale={locale}>
+                {children}
+              </SiteShell>
+            )}
           </Providers>
         </NextIntlClientProvider>
       </body>

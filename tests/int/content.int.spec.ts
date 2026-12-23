@@ -18,10 +18,7 @@ import type { Locale } from '@/i18n/locales'
 import { localizedQuery } from '@/i18n/query'
 import type { Activity, Entry, Publication, Section } from '@/payload-types'
 import { getActivityBySlug, getRecentActivities } from '@/utilities/getActivities'
-import {
-  getCreativeEntryById,
-  getPublishedCreativeEntryIds,
-} from '@/utilities/getCreativeEntries'
+import { getCreativeEntryById, getPublishedCreativeEntryIds } from '@/utilities/getCreativeEntries'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getPublicationById, getPublishedPublicationIds } from '@/utilities/getPublications'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
@@ -209,7 +206,7 @@ describe('publication and creative detail helpers', () => {
 })
 
 describe('per-locale publishing (entries)', () => {
-  it('publishing Thai only: EN falls back to Thai, the EN draft stays private', async () => {
+  it('publishing Thai only: EN stays empty, the EN draft stays private', async () => {
     const doc = await entry({ section: s.degrees.id, title: 'EN draft', startYear: 2001 }, 'draft')
     await payload.update({
       collection: 'entries',
@@ -227,7 +224,7 @@ describe('per-locale publishing (entries)', () => {
     })
 
     expect(await publicFind(doc.id, 'th')).toMatchObject({ title: 'ปริญญาเอก', startYear: 2001 })
-    expect(await publicFind(doc.id, 'en')).toMatchObject({ title: 'ปริญญาเอก' })
+    expect((await publicFind(doc.id, 'en'))?.title).toBeFalsy()
 
     await payload.delete({ collection: 'entries', id: doc.id })
   })
@@ -336,19 +333,19 @@ describe('getSelectedWork', () => {
     expect(work.map(({ kind, href, page, label }) => ({ kind, href, page, label }))).toEqual([
       {
         kind: 'publication',
-        href: `/publications/${pub.id}`,
+        href: '/publications#item-publication-' + pub.id,
         page: 'publications',
         label: null,
       },
       {
         kind: 'entry',
-        href: `/creative-projects/literature/${e.book.id}`,
+        href: '/creative-projects/literature#item-entry-' + e.book.id,
         page: 'literature',
         label: 'Literature · Baan Nangsu',
       },
       {
         kind: 'activity',
-        href: '/activities/safe-city-innovator',
+        href: '/consultancy#item-activity-' + activity.id,
         page: 'consultancy',
         label: null,
       },
@@ -445,8 +442,7 @@ describe('revalidation (both locales)', () => {
 
   it('site-wide globals revalidate every page (layout); deletes revalidate too', async () => {
     await payload.updateGlobal({ slug: 'site-settings', data: { thaiCalendar: 'buddhist' } })
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/th', 'layout')
-    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/en', 'layout')
+    expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith('/(frontend)/[locale]', 'layout')
 
     vi.mocked(revalidatePath).mockClear()
     const temp = await entry({ section: s.development.id, title: 'Temp' })
@@ -500,12 +496,12 @@ describe('preview URLs include the locale', () => {
     expect(pathOf(url)).toBe('/en/education')
   })
 
-  it('activities preview on their detail page', async () => {
+  it('activities preview on Consultancy', async () => {
     const req = await createLocalReq({}, payload)
     expect(
       pathOf(
         await Activities.admin?.preview?.(activity as never, { locale: 'en', req, token: null }),
       ),
-    ).toBe('/en/activities/safe-city-innovator')
+    ).toBe('/en/consultancy')
   })
 })

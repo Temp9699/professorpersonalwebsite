@@ -1,6 +1,5 @@
 import type { GlobalConfig } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
@@ -13,9 +12,10 @@ export const HopefullyHope: GlobalConfig<'hopefullyhope'> = {
   label: { en: 'HopefullyHope Project', th: 'โครงการ HopefullyHope' },
   access: {
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: () => false,
   },
   admin: {
+    hidden: true,
     group: adminGroups.pages,
     description: {
       en: 'The HopefullyHope Project page. While the text is empty, the page says that project details are forthcoming.',
@@ -31,8 +31,8 @@ export const HopefullyHope: GlobalConfig<'hopefullyhope'> = {
       label: { en: 'Text', th: 'เนื้อหา' },
       admin: {
         description: {
-          en: 'About the project. If you leave the other language empty, the website shows this text there.',
-          th: 'รายละเอียดเกี่ยวกับโครงการ หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้แทน',
+          en: 'Add text, links and images. English content can also appear on the Thai page.',
+          th: 'เพิ่มข้อความ ลิงก์ และรูปภาพ เนื้อหาภาษาอังกฤษแสดงในหน้าภาษาไทยได้',
         },
       },
     },
@@ -45,6 +45,7 @@ export const HopefullyHope: GlobalConfig<'hopefullyhope'> = {
         plural: { en: 'Photos', th: 'รูปภาพ' },
       },
       admin: {
+        hidden: true,
         description: {
           en: 'Shown on the page in this order. Drag to reorder.',
           th: 'แสดงในหน้าตามลำดับนี้ ลากเพื่อจัดลำดับใหม่ได้',

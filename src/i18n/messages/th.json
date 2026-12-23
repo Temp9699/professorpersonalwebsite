@@ -32,6 +32,7 @@
     "home": "Home"
   },
   "Shell": {
+    "download": "ดาวน์โหลด {title}",
     "skipToContent": "Skip to content",
     "close": "ปิดเมนู",
     "opensInNewTab": "(เปิดในแท็บใหม่)"

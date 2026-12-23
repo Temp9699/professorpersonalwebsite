@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
@@ -16,12 +17,12 @@ const isExternal = (href: string) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)
 const opensNewTab = (href: string) => /^(https?:)?\/\//i.test(href)
 
 /**
- * date line · title · meta · optional → arrow. With `href` the whole row is clickable (title is the
- * link). Internal paths go through the locale-aware Link (pass `/activities/slug`, no locale);
+ * Only the title links out. Downloads have a separate control on the right.
  * `http(s)` URLs open in a new tab with `rel="noopener noreferrer"`.
  */
 export function ListItem({
   id,
+  file,
   title,
   dateLine,
   meta,
@@ -29,6 +30,7 @@ export function ListItem({
   className,
 }: {
   /** Document id → `id="item-{id}"` for anchors; pass `{kind}-{docId}` (see `itemAnchorId`). */
+  file?: string | null
   id?: string
   title: string
   dateLine?: string | null
@@ -55,7 +57,7 @@ export function ListItem({
           {href ? (
             external ? (
               <a
-                className="after:absolute after:inset-0 hover:underline"
+                className="hover:underline"
                 href={href}
                 {...(opensNewTab(href) ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
               >
@@ -63,7 +65,7 @@ export function ListItem({
                 {opensNewTab(href) && <span className="sr-only"> {t('opensInNewTab')}</span>}
               </a>
             ) : (
-              <Link className="after:absolute after:inset-0 hover:underline" href={href}>
+              <Link className="hover:underline" href={href}>
                 {titleNode}
               </Link>
             )
@@ -77,10 +79,21 @@ export function ListItem({
           </p>
         )}
       </div>
-      {href && (
-        <span aria-hidden="true" className="type-meta shrink-0 pt-6">
-          →
-        </span>
+      {file ? (
+        <a
+          className="type-meta shrink-0 p-3"
+          download
+          href={file}
+          aria-label={t('download', { title })}
+        >
+          <Download size={20} />
+        </a>
+      ) : (
+        href && (
+          <span aria-hidden="true" className="type-meta shrink-0 pt-6">
+            →
+          </span>
+        )
       )}
     </li>
   )

@@ -6,16 +6,19 @@ export function SectionHeading({
   children,
   id,
   className,
+  style,
   as: Tag = 'h2',
 }: {
   children: string
   id?: string
   className?: string
+  style?: React.CSSProperties
   as?: 'h2' | 'h3'
 }) {
   return (
     <Tag
-      className={cn('type-h2 mt-12 border-b border-border pb-3', className)}
+      style={style}
+      className={cn('mt-12 border-b border-border pb-3', className || 'type-h2')}
       id={id}
       lang={textLang(children)}
     >

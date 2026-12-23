@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 
 import { SectionPage } from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
@@ -9,13 +9,8 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 
 export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   return (
-    <SectionPage
-      backHref="/creative-projects"
-      draft={draft}
-      locale={locale}
-      pageKey="curating"
-    />
+    <SectionPage backHref="/creative-projects" draft={draft} locale={locale} pageKey="curating" />
   )
 }

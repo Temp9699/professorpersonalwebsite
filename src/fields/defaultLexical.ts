@@ -1,4 +1,10 @@
 import {
+  HeadingFeature,
+  FixedToolbarFeature,
+  BlockquoteFeature,
+  OrderedListFeature,
+  UnorderedListFeature,
+  UploadFeature,
   BoldFeature,
   ItalicFeature,
   LinkFeature,
@@ -14,6 +20,12 @@ import {
 export const defaultLexical = lexicalEditor({
   features: [
     ParagraphFeature(),
+    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3'] }),
+    FixedToolbarFeature(),
+    BlockquoteFeature(),
+    OrderedListFeature(),
+    UnorderedListFeature(),
+    UploadFeature({ enabledCollections: ['media'] }),
     UnderlineFeature(),
     BoldFeature(),
     ItalicFeature(),

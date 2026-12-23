@@ -1,4 +1,4 @@
-import { draftMode } from 'next/headers'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
 import { EmptyState, ItemList, ListItem, PageHeader, SectionHeading } from '@/components/site'
@@ -7,9 +7,9 @@ import { resolveLocale, type LocaleParams } from '@/i18n/server'
 import { textLang } from '@/i18n/textLang'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getSectionsWithItems } from '@/utilities/getSectionsWithItems'
-import { sectionItemView } from '@/utilities/itemFormat'
+import { attachments, sectionItemView } from '@/utilities/itemFormat'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
-import { creativeProjectEntryPath, pagePath } from '@/utilities/pages'
+import { pagePath } from '@/utilities/pages'
 
 /** How many items each sub-section previews. */
 const PREVIEW_COUNT = 3
@@ -19,7 +19,7 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 
 export default async function CreativeProjectsPage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
   const [texts, literatureTexts, curatingTexts, literature, curating, settings, t, tc] =
     await Promise.all([
       getPageTexts('creative-projects', locale, draft),
@@ -44,7 +44,7 @@ export default async function CreativeProjectsPage({ params }: { params: LocaleP
 
   return (
     <>
-      <PageHeader intro={texts.intro} title={texts.title} />
+      <PageHeader {...texts} />
       <div className="max-w-content">
         {blocks.map(({ key, title, groups }) => {
           const items = groups.flatMap((group) => group.items).slice(0, PREVIEW_COUNT)
@@ -58,14 +58,10 @@ export default async function CreativeProjectsPage({ params }: { params: LocaleP
                   <ItemList>
                     {items.map((item) => {
                       const view = sectionItemView(item, ctx)
-                      const href =
-                        item.kind === 'entry'
-                          ? creativeProjectEntryPath(key, item.doc.id)
-                          : view.href
                       return (
                         <ListItem
                           dateLine={view.dateLine}
-                          href={href}
+                          {...attachments(item)}
                           id={view.id}
                           key={`${item.kind}-${view.id}`}
                           meta={view.meta}
@@ -75,7 +71,10 @@ export default async function CreativeProjectsPage({ params }: { params: LocaleP
                     })}
                   </ItemList>
                   <p className="type-nav mt-6">
-                    <Link className="inline-flex gap-2 text-ink hover:underline" href={pagePath(key)}>
+                    <Link
+                      className="inline-flex gap-2 text-ink hover:underline"
+                      href={pagePath(key)}
+                    >
                       <span lang={textLang(t('viewAll'), locale)}>{t('viewAll')}</span>
                       <span aria-hidden="true">→</span>
                       <span className="sr-only">{title}</span>

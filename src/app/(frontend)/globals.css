@@ -209,7 +209,7 @@ html[lang='en'] {
 
 @layer components {
   .type-lede {
-    font-size: var(--fs-lede);
+    font-size: calc(var(--fs-lede) * var(--scale-body, 1));
     line-height: var(--lh-lede);
     color: var(--color-fg);
     max-width: var(--measure-lede);
@@ -220,21 +220,21 @@ html[lang='en'] {
   .type-display {
     font-family: var(--ff-display);
     font-weight: var(--fw-display);
-    font-size: var(--fs-display);
+    font-size: calc(var(--fs-display) * var(--scale-heading, 1));
     line-height: var(--lh-display);
     color: var(--color-ink);
   }
   .type-h1 {
     font-family: var(--ff-display);
     font-weight: var(--fw-display);
-    font-size: var(--fs-h1);
+    font-size: calc(var(--fs-h1) * var(--scale-heading, 1));
     line-height: var(--lh-h1);
     color: var(--color-ink);
   }
   .type-h2 {
     font-family: var(--ff-display);
     font-weight: var(--fw-display);
-    font-size: var(--fs-h2);
+    font-size: calc(var(--fs-h2) * var(--scale-section, 1));
     line-height: var(--lh-h2);
     color: var(--color-ink);
   }
@@ -248,22 +248,22 @@ html[lang='en'] {
   .type-item-title {
     font-family: var(--ff-page-heading);
     font-weight: var(--fw-item);
-    font-size: var(--fs-item-title);
+    font-size: calc(var(--fs-item-title) * var(--scale-body, 1));
     line-height: var(--lh-item-title);
     color: var(--color-ink);
   }
   .type-body {
-    font-size: var(--fs-body);
+    font-size: calc(var(--fs-body) * var(--scale-body, 1));
     line-height: var(--lh-body);
     color: var(--color-fg);
   }
   .type-meta {
-    font-size: var(--fs-meta);
+    font-size: calc(var(--fs-meta) * var(--scale-caption, 1));
     line-height: var(--lh-meta);
     color: var(--color-muted);
   }
   .type-nav {
-    font-size: var(--fs-nav);
+    font-size: calc(var(--fs-nav) * var(--scale-navigation, 1));
     line-height: var(--lh-nav);
   }
   /* Lexical body copy (activity detail, HopefullyHope). Pair with `type-body`. */
@@ -296,17 +296,17 @@ html[lang='en'] {
   }
   /* Activity detail (desktop frames: 18px body, ~36px line pitch, ~680px measure; same as body on mobile) */
   .type-article-body {
-    font-size: var(--fs-article-body);
+    font-size: calc(var(--fs-article-body) * var(--scale-body, 1));
     line-height: var(--lh-article-body);
     color: var(--color-fg);
   }
   .type-article-date {
-    font-size: var(--fs-article-date);
+    font-size: calc(var(--fs-article-date) * var(--scale-caption, 1));
     line-height: var(--lh-eyebrow);
     color: var(--color-ink);
   }
   .type-eyebrow {
-    font-size: var(--fs-eyebrow);
+    font-size: calc(var(--fs-eyebrow) * var(--scale-caption, 1));
     line-height: var(--lh-eyebrow);
     color: var(--color-muted);
   }
@@ -405,7 +405,7 @@ html[lang='en'] {
   body {
     @apply bg-bg text-fg min-h-[100vh] flex flex-col font-sans;
     font-family: var(--ff-sans);
-    font-size: var(--fs-body);
+    font-size: calc(var(--fs-body) * var(--scale-body, 1));
     line-height: var(--lh-body);
   }
   a:focus-visible,
@@ -422,4 +422,62 @@ html {
 html[data-theme='dark'],
 html[data-theme='light'] {
   opacity: initial;
+}
+
+html[style*='--color-link'] a:not([class*='bg-']):not(.type-nav) {
+  color: var(--color-link);
+}
+.richtext blockquote {
+  border-inline-start: var(--border-width-accent) solid var(--color-accent);
+  padding-inline-start: var(--space-prose-gap);
+}
+[id^='item-']:target {
+  outline: var(--border-width-accent) solid var(--color-accent);
+  outline-offset: var(--space-prose-gap);
+}
+
+.type-h1,
+.type-display {
+  color: var(--color-heading, var(--color-ink));
+}
+.type-h2 {
+  color: var(--color-section, var(--color-ink));
+}
+html[style*='--color-navigation'] .type-nav {
+  color: var(--color-navigation);
+}
+.type-meta,
+.type-eyebrow {
+  color: var(--color-caption, var(--color-muted));
+}
+
+.type-h1,
+.type-display {
+  font-family: var(--font-role-heading, var(--ff-display));
+}
+.type-h2,
+.richtext h2,
+.richtext h3,
+.richtext h4 {
+  font-family: var(--font-role-section, var(--ff-display));
+  color: var(--color-section, var(--color-ink));
+}
+html[style*='--font-role-body'] body,
+html[style*='--font-role-body'] :is(.type-body, .type-lede, .type-article-body) {
+  font-family: var(--font-role-body);
+}
+.type-item-title {
+  font-family: var(--font-role-body, var(--ff-page-heading));
+}
+html[style*='--font-role-caption'] :is(.type-meta, .type-eyebrow, .type-article-date) {
+  font-family: var(--font-role-caption);
+}
+html[style*='--font-role-navigation'] :is(.type-nav, .type-name) {
+  font-family: var(--font-role-navigation);
+}
+html[style*='--color-fg'] .type-item-title {
+  color: var(--color-fg);
+}
+[data-appearance-sample] .richtext > * + * {
+  margin-top: .5rem;
 }

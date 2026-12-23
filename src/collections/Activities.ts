@@ -1,3 +1,4 @@
+import { period, fileField, linkField, checkPeriod } from '@/fields/listing'
 import type {
   CollectionConfig,
   DefaultValue,
@@ -48,13 +49,14 @@ const withHelp = <F extends TextField | TextareaField | UploadField>(
   description: { en: string; th: string },
 ): F => ({ ...field, admin: { ...field.admin, description } })
 
-/** Talks, workshops, keynotes and panels. Each has its own detail page. */
+/** Talks, workshops, keynotes and panels. Legacy slugs redirect to the Consultancy list. */
 export const Activities: CollectionConfig<'activities'> = {
   slug: 'activities',
   labels: {
     singular: { en: 'Activity', th: 'กิจกรรม' },
     plural: { en: 'Activities', th: 'กิจกรรม' },
   },
+  trash: true,
   access: {
     create: authenticated,
     delete: authenticated,
@@ -66,16 +68,19 @@ export const Activities: CollectionConfig<'activities'> = {
     group: adminGroups.cv,
     useAsTitle: 'title',
     baseListFilter: hideUntitledDrafts,
-    defaultColumns: ['title', 'date', '_status'],
+    defaultColumns: ['title', 'section', 'date', '_status'],
     description: {
-      en: 'Talks, workshops, keynotes and panels. Each activity has its own page; the newest ones appear on the Home page under "Recent Activity".',
-      th: 'การบรรยาย เวิร์กช็อป ปาฐกถา และการเสวนา แต่ละกิจกรรมมีหน้าของตัวเอง กิจกรรมล่าสุดจะแสดงในหน้าแรกในส่วน "Recent Activity"',
+      en: 'Talks, workshops, keynotes and panels. The newest ones appear on the Home page under "Recent Activity".',
+      th: 'การบรรยาย เวิร์กช็อป ปาฐกถา และการเสวนา กิจกรรมล่าสุดจะแสดงในหน้าแรกในส่วน "Recent Activity"',
     },
-    ...localizedPreview((data) =>
-      data?.slug ? activityPath(String(data.slug)) : pagePath('consultancy'),
-    ),
+    ...localizedPreview(() => pagePath('consultancy'), 'activities'),
   },
   fields: [
+    {
+      name: 'destination',
+      type: 'ui',
+      admin: { components: { Field: '@/components/EntryPreview' } },
+    },
     {
       type: 'tabs',
       tabs: [
@@ -91,21 +96,20 @@ export const Activities: CollectionConfig<'activities'> = {
               admin: {
                 components: { Cell: '@/components/AdminTitleCell' },
                 description: {
-                  en: 'e.g. "Safe City Innovator". If you leave the other language empty, the website shows this title there. Required in Thai or English (one is enough).',
-                  th: 'เช่น "Safe City Innovator" หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงชื่อนี้แทน ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ)',
+                  en: 'e.g. "Safe City Innovator". English can also appear on Thai pages. Add an English title for the English page.',
+                  th: 'เช่น "Safe City Innovator" เพิ่มชื่อภาษาอังกฤษเพื่อแสดงในหน้าภาษาอังกฤษ',
                 },
               },
             },
             {
               name: 'date',
               type: 'date',
-              required: true,
               label: { en: 'Date of the activity', th: 'วันที่จัดกิจกรรม' },
               admin: {
                 date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' },
                 description: {
-                  en: 'The day the activity took place. Lists are ordered by this date.',
-                  th: 'วันที่จัดกิจกรรม รายการกิจกรรมจะเรียงตามวันที่นี้',
+                  en: 'Optional exact date. Leave blank if you only know the year.',
+                  th: 'เว้นว่างหากทราบเฉพาะปี',
                 },
               },
             },
@@ -129,7 +133,7 @@ export const Activities: CollectionConfig<'activities'> = {
               type: 'text',
               maxLength: 160,
               localized: true,
-              label: { en: 'Short description', th: 'คำอธิบายสั้น' },
+              label: { en: 'Description', th: 'คำอธิบายสั้น' },
               admin: {
                 description: {
                   en: 'One line shown under the title in lists, e.g. "LEGO® SERIOUS PLAY® workshop". Up to 160 characters.',
@@ -144,6 +148,7 @@ export const Activities: CollectionConfig<'activities'> = {
               localized: true,
               label: { en: 'Subtitle', th: 'คำบรรยายรอง' },
               admin: {
+                hidden: true,
                 description: {
                   en: 'The line under the title on the activity page, e.g. "Panel at the Japanese Film Festival 2026". Up to 200 characters.',
                   th: 'บรรทัดใต้ชื่อในหน้ากิจกรรม เช่น "วงเสวนาในงาน Japanese Film Festival 2026" ไม่เกิน 200 ตัวอักษร',
@@ -156,6 +161,7 @@ export const Activities: CollectionConfig<'activities'> = {
               localized: true,
               label: { en: 'Text', th: 'เนื้อหา' },
               admin: {
+                hidden: true,
                 description: {
                   en: 'What happened, who organised it and where. If you leave the other language empty, the website shows this text with a short "available in … only" note.',
                   th: 'เล่าว่าเป็นกิจกรรมอะไร ใครจัด และจัดที่ไหน หากเว้นว่างในอีกภาษา เว็บไซต์จะแสดงข้อความนี้พร้อมหมายเหตุสั้น ๆ ว่ามีเฉพาะภาษาเดียว',
@@ -171,6 +177,7 @@ export const Activities: CollectionConfig<'activities'> = {
                 plural: { en: 'Photos', th: 'รูปภาพ' },
               },
               admin: {
+                hidden: true,
                 description: {
                   en: 'Shown on the activity page in this order. Drag to reorder.',
                   th: 'แสดงในหน้ากิจกรรมตามลำดับนี้ ลากเพื่อจัดลำดับใหม่ได้',
@@ -196,6 +203,7 @@ export const Activities: CollectionConfig<'activities'> = {
         },
         {
           name: 'meta',
+          admin: { condition: () => false },
           label: { en: 'Search engines (SEO)', th: 'การแสดงผลบน Google (SEO)' },
           localized: true,
           description: {
@@ -229,13 +237,39 @@ export const Activities: CollectionConfig<'activities'> = {
         },
       ],
     },
-    asciiSlugField(),
+    {
+      name: 'startYear',
+      type: 'number',
+      min: 1950,
+      max: new Date().getFullYear() + 5,
+      label: { en: 'Start year', th: 'ปีที่เริ่ม' },
+      admin: {
+        description: { en: 'Use when the exact date is unknown.', th: 'ใช้เมื่อไม่ทราบวันที่แน่นอน' },
+      },
+    },
+    ...period,
+    {
+      name: 'sortOrder',
+      type: 'number',
+      label: { en: 'Order within the same year', th: 'ลำดับในปีเดียวกัน' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Lower numbers appear first. Leave blank to use the activity date.',
+          th: 'เลขน้อยแสดงก่อน เว้นว่างเพื่อเรียงตามวันที่จัดกิจกรรม',
+        },
+      },
+    },
+    linkField,
+    fileField,
+    { ...asciiSlugField(), admin: { hidden: true } },
     {
       name: 'publishedAt',
       type: 'date',
       index: true,
       label: { en: 'First published', th: 'วันที่เผยแพร่ครั้งแรก' },
       admin: {
+        hidden: true,
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime' },
         description: {
@@ -254,6 +288,16 @@ export const Activities: CollectionConfig<'activities'> = {
     },
   ],
   hooks: {
+    beforeValidate: [
+      ({ data, originalDoc }) => {
+        if (data && originalDoc?.slug) data.slug = originalDoc.slug
+        if (data && !data.slug && !data.date)
+          data.slug =
+            'activity-' + (data.startYear ? data.startYear + '-' : '') + crypto.randomUUID()
+        return data
+      },
+    ],
+    beforeChange: [checkPeriod],
     ...revalidateCollection<Activity>(
       (doc) => [...(doc.slug ? [activityPath(doc.slug)] : []), pagePath('consultancy'), '/'],
       { sitemap: true },

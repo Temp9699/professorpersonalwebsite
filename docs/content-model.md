@@ -1,5 +1,13 @@
 # Content Model
 
+The latest appearance follow-up adds five optional font selectors to the versioned Appearance global. Existing size fields retain responsive scales, which the admin displays as desktop pixel values. The former shared affiliation and Gallery photos remain stored for legacy data preservation. Home Selected Work now links to the exact row on the appropriate page.
+
+## Admin redesign · current model
+
+[Ownership and preview map](admin-ownership.md) and ADR-027 supersede earlier routing, editor and localization notes below. Home stays a global. Each other fixed page has one website-pages document with an immutable key, localized heading and introduction, style settings and page-specific fields. Site-wide appearance is versioned. Others and Media save directly. Legacy globals retain their versions. Use the [transfer procedure](admin-release.md) before editing.
+
+Entries, publications and activities keep their IDs, section relations and optional attachment actions. Web links and downloads work independently. Sort by newest year then smaller order value, with the activity date breaking remaining activity ties. Home’s recent activity uses first publication time. Contacts retain their About row IDs and array order. Former detail paths resolve to list anchors. English has no Thai fallback.
+
 > Status: **v2 — derived from the approved Figma export** (`figmadesign/Page-1.png`, frames in `design/frames/`),
 > the "Payload CMS handoff" note inside the Figma file (`design/frames/note-payload-cms-handoff.png`), the
 > professor's answers (`docs/spec.md`) and her final feedback (Literature → **Creative Projects** with
@@ -166,7 +174,9 @@ the line under the title), `showInMenu` (checkbox, default true). Sidebar labels
 published yet." (UI string).
 
 ### HopefullyHope (`hopefullyhope`)
-`body` (richText, L), `images` (array → upload). Empty → "Project details are forthcoming." (UI string).
+`body` (richText, L). Add new images inside the body. The legacy `images` array is retained and rendered for
+existing content, but is hidden from the page editor to avoid duplicate image workflows. Empty → "Project details
+are forthcoming." (UI string).
 
 ### Site Settings (`site-settings`) — no drafts
 `siteTitle` (L), `siteDescription` (L), `ogImage` (upload), `thaiCalendar` (select: gregorian · buddhist,

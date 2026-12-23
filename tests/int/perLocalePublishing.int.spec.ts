@@ -69,15 +69,15 @@ describe('per-locale publishing', () => {
     expect(await publicRead(id, 'en')).toBeUndefined()
   })
 
-  it('publishing Thai only: EN falls back to Thai and the EN draft stays private', async () => {
+  it('publishing Thai only: EN stays empty and the EN draft stays private', async () => {
     // Thai is the authoring default; an English draft can remain private while Thai is published.
     const id = await createDraft('th', { title: 'ชื่อภาษาไทย', body: 'เนื้อหาภาษาไทย', year: 2026 })
     await saveDraft(id, 'en', { title: 'EN draft', body: 'EN draft body' })
     await publishLocale(id, 'th')
 
     expect(await publicRead(id, 'th')).toMatchObject({ title: 'ชื่อภาษาไทย', body: 'เนื้อหาภาษาไทย' })
-    // EN query with fallbackLocale 'th' still returns the doc, with Thai content — never the EN draft.
-    expect(await publicRead(id, 'en')).toMatchObject({ title: 'ชื่อภาษาไทย', body: 'เนื้อหาภาษาไทย' })
+    expect((await publicRead(id, 'en'))?.title).toBeFalsy()
+    expect((await publicRead(id, 'en'))?.body).toBeFalsy()
 
     // Preview (draft mode) shows the English draft without publishing it.
     const { docs } = await payload.find({
@@ -97,19 +97,17 @@ describe('per-locale publishing', () => {
   it('publishing both languages writes each locale independently', async () => {
     const id = await createDraft('th', { title: 'ฉบับร่าง', body: 'เนื้อหาภาษาไทย' })
     await saveDraft(id, 'en', { title: 'English draft', body: 'English draft body' })
-    await payload.update(
-      {
-        collection,
-        id,
-        locale: 'all',
-        publishAllLocales: true,
-        data: {
-          title: { th: 'ชื่อภาษาไทย', en: 'English title' },
-          body: { th: 'เนื้อหาภาษาไทย', en: 'English body' },
-          _status: 'published',
-        },
-      } as never,
-    )
+    await payload.update({
+      collection,
+      id,
+      locale: 'all',
+      publishAllLocales: true,
+      data: {
+        title: { th: 'ชื่อภาษาไทย', en: 'English title' },
+        body: { th: 'เนื้อหาภาษาไทย', en: 'English body' },
+        _status: 'published',
+      },
+    } as never)
 
     expect(await publicRead(id, 'th')).toMatchObject({
       title: 'ชื่อภาษาไทย',

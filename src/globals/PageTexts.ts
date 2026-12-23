@@ -1,6 +1,5 @@
 import type { GlobalConfig, Tab } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
@@ -57,9 +56,10 @@ export const PageTexts: GlobalConfig<'page-texts'> = {
   label: { en: 'Page Texts', th: 'ข้อความประจำหน้า' },
   access: {
     read: authenticatedOrPublished,
-    update: authenticated,
+    update: () => false,
   },
   admin: {
+    hidden: true,
     group: adminGroups.pages,
     description: {
       en: 'The title and short introduction of each page. The menu uses these titles. Choose a page tab below.',

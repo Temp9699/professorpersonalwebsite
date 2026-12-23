@@ -1,8 +1,10 @@
-import { draftMode } from 'next/headers'
+import RichText from '@/components/RichText'
+import { previewSession } from '@/utilities/previewSession'
 import { getTranslations } from 'next-intl/server'
 
 import { EmptyState, MediaFigure, PageHeader } from '@/components/site'
 import { resolveLocale, type LocaleParams } from '@/i18n/server'
+import { websitePages } from '@/utilities/websitePages'
 import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { getPageTexts, pageMetadata } from '@/utilities/pageMetadata'
 
@@ -11,19 +13,25 @@ export const generateMetadata = ({ params }: { params: LocaleParams }) =>
 
 export default async function GalleryPage({ params }: { params: LocaleParams }) {
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await draftMode()
+  const { isEnabled: draft } = await previewSession()
+  const pages = await websitePages(locale, draft)
   const [texts, gallery, t] = await Promise.all([
     getPageTexts('gallery', locale, draft),
-    getGlobalLocalized('gallery', locale, draft),
+    pages ? pages.get('gallery') : getGlobalLocalized('gallery', locale, draft),
     getTranslations('EmptyState'),
   ])
   const photos = (gallery?.photos ?? []).filter((row) => typeof row.image === 'object')
 
   return (
     <>
-      <PageHeader intro={texts.intro} title={texts.title} />
+      <PageHeader {...texts} />
+      {gallery && 'body' in gallery && gallery.body && (
+        <RichText enableGutter={false} className="richtext type-body mt-8" data={gallery.body} />
+      )}
       {photos.length === 0 ? (
-        <EmptyState message={t('gallery')} />
+        gallery && 'body' in gallery && gallery.body ? null : (
+          <EmptyState message={t('gallery')} />
+        )
       ) : (
         <ul className="mt-8 grid grid-cols-1 items-start gap-8 md:grid-cols-2 xl:grid-cols-3">
           {photos.map((row, index) => (

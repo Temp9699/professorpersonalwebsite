@@ -3,16 +3,15 @@ import type { CollectionConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { anyone } from '@/access/anyone'
 import { authenticated } from '@/access/authenticated'
 import { validateInAnyLocale } from '@/fields/validate'
-import { blockDeleteWhenInUse } from '@/hooks/mediaInUse'
+import { blockDeleteWhenInUse, readPublishedMedia } from '@/hooks/mediaInUse'
 import { adminGroups } from '@/utilities/admin'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-/** Photos and PDF files. Files are public once uploaded (no drafts). */
+/** Photos and PDF files. Anonymous reads require a published reference. */
 export const Media: CollectionConfig<'media'> = {
   slug: 'media',
   labels: {
@@ -23,7 +22,7 @@ export const Media: CollectionConfig<'media'> = {
   access: {
     create: authenticated,
     delete: authenticated,
-    read: anyone,
+    read: readPublishedMedia,
     update: authenticated,
   },
   admin: {
@@ -48,8 +47,8 @@ export const Media: CollectionConfig<'media'> = {
       label: { en: 'Image description (alt text)', th: 'คำอธิบายภาพ (alt text)' },
       admin: {
         description: {
-          en: 'Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title. Required in Thai or English (one is enough); the website shows it in the other language if one is empty.',
-          th: 'อธิบายสิ่งที่อยู่ในภาพหนึ่งประโยค เช่น "กาญจน์นภาบรรยายในเวิร์กช็อปที่กรุงเทพฯ" โปรแกรมอ่านหน้าจอจะอ่านข้อความนี้ให้ผู้พิการทางสายตาฟัง หากเป็นไฟล์ PDF ให้ใส่ชื่อเอกสาร ต้องกรอกอย่างน้อยหนึ่งภาษา (ไทยหรืออังกฤษ) หากเว้นว่างอีกภาษา เว็บไซต์จะแสดงข้อความของอีกภาษาแทน',
+          en: 'Describe what the photo shows in one sentence, e.g. "Kannapa speaking at a workshop in Bangkok". Read aloud by screen readers. For a PDF, write its title. Add English alt text for the English page. Thai pages can also display English.',
+          th: 'อธิบายสิ่งที่อยู่ในภาพหนึ่งประโยค เช่น "กาญจน์นภาบรรยายในเวิร์กช็อปที่กรุงเทพฯ" โปรแกรมอ่านหน้าจอจะอ่านข้อความนี้ให้ผู้พิการทางสายตาฟัง หากเป็นไฟล์ PDF ให้ใส่ชื่อเอกสาร กรอกภาษาอังกฤษสำหรับหน้าภาษาอังกฤษ หน้าภาษาไทยใช้ภาษาอังกฤษได้เช่นกัน',
         },
       },
     },
@@ -79,7 +78,7 @@ export const Media: CollectionConfig<'media'> = {
   ],
   upload: {
     // Files go to public/media (served by Next.js).
-    staticDir: path.resolve(dirname, '../../public/media'),
+    staticDir: process.env.PAYLOAD_MEDIA_DIR || path.resolve(dirname, '../../public/media'),
     mimeTypes: ['image/*', 'application/pdf'],
     adminThumbnail: 'thumb',
     focalPoint: true,

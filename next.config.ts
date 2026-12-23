@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
   sassOptions: {
     loadPaths: ['./node_modules/@payloadcms/ui/dist/scss/'],
   },
+  // Preserve old file URLs while routing them through Payload's reference check.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/media/:filename*', destination: '/api/media/file/:filename*' }],
+    }
+  },
   images: {
     localPatterns: [
       {

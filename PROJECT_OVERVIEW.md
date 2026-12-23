@@ -1,5 +1,15 @@
 # Project Overview and Handoff
 
+## Admin redesign · 2026-12-23
+
+Work is on codex/admin-redesign pending the owner’s final inspection. The latest feedback supersedes earlier plans for entry detail editors and two-way fallback. Use [the current ownership map](docs/admin-ownership.md), [editor guide](docs/admin-guide.md), [test evidence](docs/admin-verification.md) and [release procedure](docs/admin-release.md). For an existing installation, apply the schema safely and prepare missing pages before testing non-Home editors. Do not replace migrations or cut over without approval.
+
+The admin displays inherited website values in editable fields. This includes Home identity and portrait, page headings and menu labels, sharing and footer settings, and English text on Thai pages. Inherited values stay linked to their source until the editor makes a change. The form change needs no schema migration.
+
+The follow-up removes the affiliation line from the shared header, links Home's Selected Work to the exact published entry rows, and moves All Entries to the first dashboard card. Gallery uses Body for new photos, retaining the previous photo array and rendering for existing records. Appearance groups each role's color, font and numeric desktop pixel size. A protected sample page previews the draft in the real site styles. Font choices are additive schema fields for the five existing text roles. Pixel controls preserve existing stored scales and responsive behavior.
+
+Payload now uses WebsitePages, Home and Appearance alongside the existing CV collections. Authenticated previews scope drafts to an editor. Entry links and downloads are separate. See ADR-027 for legacy routes, contact ownership and the language policy. 115 integration and 27 Chromium tests passed locally. The locale layout now uses request-time rendering to prevent stale output after rapid publish and restore. Include CMS query costs in staging performance checks. Thai review, professor acceptance, production migration choice, durable storage and email are open. Earlier session notes below describe the previous design.
+
 > **MANDATORY UPDATE AFTER EVERY SESSION**
 >
 > Anyone or any AI agent working on this project **must update this file after every work session** before
@@ -9,7 +19,7 @@
 > This file is the durable project handoff. It must remain accurate enough that a new person or agent can
 > begin work without rereading the entire repository.
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-23
 
 ## 1. Purpose of this document
 
@@ -597,14 +607,11 @@ Important admin UX:
 The current workspace at `D:\professorpersonalwebsite` is a Git repository.
 
 - `origin` is `https://github.com/Temp9699/professorpersonalwebsite.git`.
-- `main` was the current branch for this handoff.
-- The current session added the project overview update and the requested frontend/detail-page changes.
-- The task branches `task/T-010-011-pages`, `task/T-012-013-pages`,
-  `task/T-020-seo`, and `task/T-031-admin-polish` have no unique commits beyond `main`;
-  their work is already merged.
-- `task/T-021-a11y-perf` also points to `main` and has no branch-specific commits.
-- No active branch-specific work-in-progress was found. T-021 remains todo in
-  `docs/backlog.md`; it is the next implementation task.
+- On 2026-12-22, the local `task/admin-page-centric` branch and local `main` both pointed to `f936da6`.
+- The working tree already had an uncommitted change in `src/components/AdminWelcome/index.tsx`
+  that adds bilingual page cards linking to existing Payload globals and filtered collection lists.
+  The About card links to Profile. The public About page also reads its title and intro from Page Texts.
+- The architecture review changed only this handoff. T-021 remains open in `docs/backlog.md`.
 
 The repository is public on GitHub under the `Temp9699` account. Production account ownership
 and deployment ownership are still human decisions.
@@ -644,7 +651,15 @@ These production items are deferred and require human/account decisions.
 
 ## 12. Current verified state
 
-Verified on 2026-12-14:
+Verified during the architecture review on 2026-12-22 with Node.js 26.15.0 and npm 11.21.3:
+
+- `node node_modules/typescript/bin/tsc --noEmit --incremental false` passed.
+- `npm run i18n:check` passed with 31 keys in each catalog.
+- `npm run lint` passed with four unused-argument warnings in the existing template migration.
+- The npm commands warned about `enable-pre-post-scripts` in `.npmrc`.
+- The production build, database-backed integration tests, and browser tests were outside this review.
+
+Historical checks recorded on 2026-12-14:
 
 - `npx tsc --noEmit`: passed.
 - `npm run i18n:check`: passed; 31 keys in both catalogs.
@@ -721,6 +736,27 @@ The implementation is substantially complete for localhost use.
 - **T-024: Professor accounts and deployment**
 
 - **T-027: Handover video/account transfer**
+
+### 14.4 Proposed admin redesign (2026-12-22)
+
+The professor's editing workflow should start from three areas: Entries, Website Pages, and Site
+Settings. The proposal keeps Payload, the existing public routes, and the approved design defaults.
+Build a bilingual editing workspace inside Payload with the corresponding public page preview open
+by default. Use named page fields for text, photos, and style presets, and test a versioned document
+per public page so it can be previewed and published independently. Keep genuinely shared content
+linked to its source. Add an optional localized rich-text body to entries with detail pages and
+versioned site-wide appearance settings.
+
+The proposed pilot covers a publication and the About page before expanding to other content types.
+Production preparation uses the existing Vercel, Neon, Blob, and Resend plan with separate staging
+and production resources. Verify migrations, content and media import, draft isolation, and account
+recovery before launch. The proposal is pending approval.
+
+`docs/admin-redesign-implementation-brief.md` is the standalone implementation handoff for a new
+coding session. It includes the phased work, acceptance cases, migration rules, and release rehearsal.
+
+The page-centric HopefullyHope editor uses Body for new inline images. Its legacy standalone Photos field and
+empty section are omitted from the editor; existing saved photos remain preserved and publicly rendered.
 
 ## 15. Known risks and caveats
 
