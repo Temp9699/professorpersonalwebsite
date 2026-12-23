@@ -26,6 +26,12 @@ git diff --check
 
 ## Evidence
 
+### Current editor follow-up
+
+- The updated production build and 115 integration tests passed. The font tests cover invalid choices, draft isolation and publishing the selected family across languages. Pixel conversion tests retain the existing size scales.
+- All 27 Chromium tests passed, including inherited values, editable inherited rich text, hidden Gallery photo control, dashboard order, Selected Work row anchors in both locales, and the private Appearance sample with numeric size and font changes and reset.
+- The 52 public route and viewport visits completed without horizontal overflow, page errors, HTTP errors or Thai script on the English site. The sample preview was inspected in both editing locales. The earlier baseline PNG equality predates the intentional shared header removal.
+
 - Baseline at dd92813 used a separate checkout. 110 integration tests passed. The isolated browser run passed 16 of 17. Literature detail navigation exceeded the original timeout. The new feedback replaces detail screens with list actions.
 - Development schema initialization and transfer ran on empty PostgreSQL and a restored local archive. Each created 12 documents, then zero on a second pass. The archive restore reported one already-present public schema and no other restore errors. Verification compares mapped live and draft fields including arrays, row IDs and media references. The integration test covers different headings, a pending translation and immutable page keys. A clean installation and the populated copy both built successfully. The empty installation served all 26 language and page combinations with HTTP success and a main region.
 - Type generation, import map generation, TypeScript and catalog parity passed. Lint reported four existing unused-parameter warnings in the legacy migration. The 115 integration tests include date validation, ordering ties, trash and restore, single-language content, pending translations, draft appearance validation, published access and media references.

@@ -4,7 +4,17 @@ import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { adminGroups, globalDraftVersions } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
-import { roles, colors, colorKeys, sizeKeys, isColor } from '@/utilities/appearance'
+import {
+  roles,
+  colors,
+  colorKeys,
+  sizeKeys,
+  isColor,
+  fonts,
+  fontKeys,
+  fontKey,
+  isFont,
+} from '@/utilities/appearance'
 
 export const Appearance: GlobalConfig<'appearance'> = {
   slug: 'appearance',
@@ -12,7 +22,7 @@ export const Appearance: GlobalConfig<'appearance'> = {
   access: { read: authenticatedOrPublished, update: authenticated },
   admin: {
     group: adminGroups.pages,
-    ...localizedPreview(() => '/about', 'appearance'),
+    ...localizedPreview(() => '/appearance-preview', 'appearance'),
     description: {
       en: 'Publish applies the design to every page in both languages. Restore an older design from Versions.',
       th: 'เมื่อเผยแพร่ รูปแบบจะใช้กับทุกหน้าทั้งสองภาษา คืนค่ารูปแบบเดิมได้จากประวัติรุ่น',
@@ -26,12 +36,13 @@ export const Appearance: GlobalConfig<'appearance'> = {
           sizeKeys.some(
             (k) => data[k] != null && (!Number.isFinite(data[k]) || data[k] < 85 || data[k] > 125),
           ) ||
-          colorKeys.some((k) => data[k] != null && !isColor(data[k]))
+          colorKeys.some((k) => data[k] != null && !isColor(data[k])) ||
+          fontKeys.some((k) => data[k] != null && !isFont(data[k]))
         )
           throw new APIError(
             req.i18n.language === 'th'
-              ? 'กรุณาใส่ขนาด 85–125 และสีรูปแบบ #RRGGBB'
-              : 'Enter sizes from 85 to 125 and colors like #33475b.',
+              ? 'กรุณาตรวจสอบขนาด สี และแบบอักษร'
+              : 'Check font sizes, color codes and font selections.',
             400,
             undefined,
             true,
@@ -55,11 +66,23 @@ export const Appearance: GlobalConfig<'appearance'> = {
       defaultValue: 100,
       label: roles[name],
       admin: {
+        hidden: true,
         description: {
           en: 'Percentage of original size (85–125).',
           th: 'ร้อยละของขนาดเดิม (85–125)',
         },
       },
+    })),
+    ...sizeKeys.map((role): Field => ({
+      name: fontKey(role),
+      type: 'select',
+      label: roles[role],
+      defaultValue: 'original',
+      admin: { hidden: true },
+      options: Object.entries(fonts).map(([value, font]) => ({
+        value,
+        label: value === 'original' ? { en: 'Original', th: 'เดิม' } : font.label,
+      })),
     })),
     ...colorKeys.map((name): Field => ({
       name,

@@ -52,7 +52,7 @@ export default async function LocaleLayout({
   // Read the current public version for each request, including the shared theme.
   await connection()
   const locale = await resolveLocale(params)
-  const { isEnabled: draft } = await previewSession()
+  const { isEnabled: draft, scope } = await previewSession()
 
   return (
     <html
@@ -69,11 +69,15 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <Providers preview={draft}>
-            <AdminBar adminBarProps={{ preview: draft }} />
+            {!(draft && scope === 'appearance') && <AdminBar adminBarProps={{ preview: draft }} />}
             {draft && <LivePreviewListener />}
-            <SiteShell draft={draft} locale={locale}>
-              {children}
-            </SiteShell>
+            {draft && scope === 'appearance' ? (
+              children
+            ) : (
+              <SiteShell draft={draft} locale={locale}>
+                {children}
+              </SiteShell>
+            )}
           </Providers>
         </NextIntlClientProvider>
       </body>

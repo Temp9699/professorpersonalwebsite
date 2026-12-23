@@ -333,19 +333,19 @@ describe('getSelectedWork', () => {
     expect(work.map(({ kind, href, page, label }) => ({ kind, href, page, label }))).toEqual([
       {
         kind: 'publication',
-        href: 'https://doi.org/10.1007/s43621-026-01421-9',
+        href: '/publications#item-publication-' + pub.id,
         page: 'publications',
         label: null,
       },
       {
         kind: 'entry',
-        href: null,
+        href: '/creative-projects/literature#item-entry-' + e.book.id,
         page: 'literature',
         label: 'Literature · Baan Nangsu',
       },
       {
         kind: 'activity',
-        href: null,
+        href: '/consultancy#item-activity-' + activity.id,
         page: 'consultancy',
         label: null,
       },

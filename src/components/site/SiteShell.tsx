@@ -1,12 +1,9 @@
-import { slot } from '@/utilities/homeStyle'
 import { profileView } from '@/utilities/profileView'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import type { Locale } from '@/i18n/locales'
-import { textLang } from '@/i18n/textLang'
-import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 
 import { MobileNav } from './MobileNav'
 import { buildNavItems } from './nav'
@@ -15,7 +12,7 @@ import { Sidebar } from './Sidebar'
 import { SiteFooter } from './SiteFooter'
 
 /**
- * Page chrome: skip link, sticky sidebar (≥ 1024), top bar (affiliation / "☰ Contents" + TH/EN),
+ * Page chrome: skip link, sticky sidebar (≥ 1024), top bar ("☰ Contents" + TH/EN),
  * `<main id="main-content">` and footer. Reads Profile and Page Texts itself (cached per request).
  */
 export async function SiteShell({
@@ -27,11 +24,10 @@ export async function SiteShell({
   locale: Locale
   draft: boolean
 }) {
-  const [profile, pageTexts, t, home] = await Promise.all([
+  const [profile, pageTexts, t] = await Promise.all([
     profileView(locale, draft),
     menuContent(locale, draft),
     getTranslations('Shell'),
-    getGlobalLocalized('home-page', locale, draft),
   ])
   const tc = await getTranslations('Nav')
   const items = buildNavItems(pageTexts, tc('home'))
@@ -50,14 +46,6 @@ export async function SiteShell({
           <div className="lg:hidden">
             <MobileNav email={profile?.footerEmail} items={items} name={profile?.name} />
           </div>
-          {profile?.affiliation && (
-            <p
-              {...slot(home, 'affiliation', 'type-meta hidden max-w-[60%] lg:block')}
-              lang={textLang(profile.affiliation, locale)}
-            >
-              {profile.affiliation}
-            </p>
-          )}
           <LocaleSwitcher className="ml-auto" />
         </header>
         <main className="flex-1 pt-10 lg:pt-20" id="main-content" tabIndex={-1}>

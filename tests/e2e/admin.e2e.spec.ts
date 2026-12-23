@@ -49,6 +49,9 @@ test.describe('Admin Panel', () => {
       'Site Settings',
     ])
     await expect(page.locator('#pages .card a')).toHaveCount(13)
+    await expect(page.locator('#entries .card').first().getByRole('link').first()).toHaveText(
+      'All Entries',
+    )
     await page.locator('#pages').getByRole('link', { name: 'About Me' }).click()
     await expect(page.locator('iframe').first()).toBeVisible()
     await expect
@@ -111,6 +114,10 @@ test.describe('Admin Panel', () => {
 
     await page.goto('/admin/globals/home-page?locale=en')
     await expect(page.locator('#field-honorific')).toHaveValue(home.honorific || profile.honorific)
+    await expect(page.locator('#field-affiliation')).toHaveCount(0)
+    await expect(page.locator('#field-nameSize')).toHaveValue(
+      String(Math.round((home.nameSize ?? 100) * 62) / 100),
+    )
     await expect(page.locator('#field-name')).toHaveValue(home.name || profile.name)
     await expect(page.locator('#field-tagline')).toHaveValue(home.tagline || profile.tagline)
     await expect(page.locator('#field-workTitle')).toHaveValue(home.workTitle || 'Selected Work')
@@ -204,6 +211,7 @@ test.describe('Admin Panel', () => {
       expect(JSON.stringify(inherited.body)).toContain(text)
       await page.goto(`/admin/collections/website-pages/${gallery.id}?locale=th`)
       const editor = page.locator('[data-field-path="body"] [contenteditable="true"]')
+      await expect(page.locator('#field-photos')).not.toBeVisible()
       await expect(editor).toHaveText(text)
       await editor.click()
       // Opening the editor and focusing the inherited body does not write a translation.
@@ -329,7 +337,7 @@ test.describe('Admin Panel', () => {
       await restored.close()
     }
   })
-  test('appearance has samples and a phone preview toggle', async () => {
+  test('appearance has samples and a phone preview toggle', async ({ browser }) => {
     await page.goto('/admin/globals/appearance?locale=en')
     await expect(page.getByRole('button', { name: 'Reset to defaults in draft' })).toBeVisible()
     await expect
@@ -339,15 +347,31 @@ test.describe('Admin Panel', () => {
           .map((f) => f.url())
           .join(' '),
       )
-      .toContain('/en/about?edit=appearance')
+      .toContain('/en/appearance-preview?edit=appearance')
+    const preview = page.frameLocator('iframe').first()
+    await expect(preview.locator('[data-appearance-sample]')).toBeVisible()
+    await expect(preview.getByRole('heading', { name: 'Page heading' })).toBeVisible()
+    await expect(preview.getByText('Background', { exact: true })).toBeVisible()
+    const visitor = await browser.newPage({ baseURL: process.env.NEXT_PUBLIC_SERVER_URL })
+    try {
+      expect((await visitor.request.get('/en/appearance-preview')).status()).toBe(404)
+    } finally {
+      await visitor.close()
+    }
+    await page.getByLabel('Page heading font', { exact: true }).selectOption('noto-sans')
+    await expect(preview.locator('html')).toHaveAttribute('style', /--font-role-heading:/)
+    await page.locator('#appearance-size-heading').fill('57')
+    await expect(preview.locator('html')).toHaveAttribute('style', /--scale-heading:\s*1\.096/)
     const hex = page.getByLabel('Page heading HEX', { exact: true })
     await hex.fill('#ffffff')
     await expect(page.getByText(/Low contrast/).first()).toBeVisible()
     await page.getByRole('button', { name: 'Reset to defaults in draft' }).click()
     await expect(hex).toHaveValue('#25394c')
+    await expect(page.getByLabel('Page heading font', { exact: true })).toHaveValue('original')
+    await expect(page.locator('#appearance-size-heading')).toHaveValue('52')
     await page.setViewportSize({ width: 390, height: 810 })
     await page.locator('#live-preview-toggler').click()
-    await expect(page.locator('#field-heading')).toBeVisible()
+    await expect(page.locator('#appearance-size-heading')).toBeVisible()
     await page.setViewportSize({ width: 1400, height: 900 })
   })
 })

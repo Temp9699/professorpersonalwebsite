@@ -109,7 +109,19 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       min: 85,
       max: 125,
       defaultValue: 100,
-      label: { en: 'Heading size (%)', th: 'ขนาดหัวเรื่อง (%)' },
+      label: { en: 'Heading size (px)', th: 'ขนาดหัวเรื่อง (px)' },
+      admin: {
+        components: {
+          Field: {
+            path: '@/components/PixelSize',
+            clientProps: {
+              originalStyle: 'heading',
+              styleField: 'headingStyle',
+              textField: 'title',
+            },
+          },
+        },
+      },
     },
     {
       name: 'introStyle',
@@ -128,7 +140,19 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
       min: 85,
       max: 125,
       defaultValue: 100,
-      label: { en: 'Introduction size (%)', th: 'ขนาดคำนำ (%)' },
+      label: { en: 'Introduction size (px)', th: 'ขนาดคำนำ (px)' },
+      admin: {
+        components: {
+          Field: {
+            path: '@/components/PixelSize',
+            clientProps: {
+              originalStyle: 'body',
+              styleField: 'introStyle',
+              textField: 'intro',
+            },
+          },
+        },
+      },
     },
     ...owned(
       'about',
@@ -157,7 +181,10 @@ export const WebsitePages: CollectionConfig<'website-pages'> = {
           }
         }),
     ),
-    ...owned('gallery', Gallery.fields),
+    // Keep stored legacy photos available to the frontend and existing versions.
+    ...Gallery.fields.map(
+      (field) => ({ ...field, admin: { ...field.admin, hidden: true } }) as Field,
+    ),
     {
       type: 'collapsible',
       label: { en: 'Body', th: 'เนื้อหา' },

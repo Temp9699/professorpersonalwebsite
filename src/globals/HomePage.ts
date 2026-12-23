@@ -7,11 +7,20 @@ import { adminGroups, globalDraftVersions } from '@/utilities/admin'
 import { localizedPreview } from '@/utilities/localizedPreview'
 import { currentValue, currentValueInfo } from '@/fields/currentValue'
 
-function textSlot(name: string, en: string, th: string): Field[] {
+const homeStyles: Record<string, string> = {
+  affiliation: 'meta',
+  honorific: 'body',
+  name: 'display',
+  tagline: 'lede',
+  workTitle: 'section',
+  recentTitle: 'section',
+}
+function textSlot(name: string, en: string, th: string, hidden = false): Field[] {
   return [
     {
       type: 'collapsible',
       label: { en, th },
+      ...(hidden ? { admin: { condition: () => false } } : {}),
       fields: [
         {
           name,
@@ -44,7 +53,19 @@ function textSlot(name: string, en: string, th: string): Field[] {
               min: 85,
               max: 125,
               defaultValue: 100,
-              label: { en: 'Size (%)', th: 'ขนาด (%)' },
+              label: { en: 'Size (px)', th: 'ขนาด (px)' },
+              admin: {
+                components: {
+                  Field: {
+                    path: '@/components/PixelSize',
+                    clientProps: {
+                      originalStyle: homeStyles[name],
+                      styleField: name + 'Style',
+                      textField: name,
+                    },
+                  },
+                },
+              },
             },
           ],
         },
@@ -63,13 +84,14 @@ export const HomePage: GlobalConfig<'home-page'> = {
   admin: {
     group: adminGroups.pages,
     description: {
-      en: 'Choose the works highlighted on the Home page. Your name, top line and portrait are shared across pages.',
-      th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ชื่อ สังกัด และรูปถ่ายใช้ร่วมกับหน้าอื่น',
+      en: 'Choose the works highlighted on the Home page. Your name and portrait are shared across pages.',
+      th: 'เลือกผลงานที่จะแสดงเด่นในหน้าแรก ชื่อและรูปถ่ายใช้ร่วมกับหน้าอื่น',
     },
     ...localizedPreview(() => '/', 'home-page'),
   },
   fields: [
-    ...textSlot('affiliation', 'Top line', 'สังกัด'),
+    // Retain legacy values and versions while removing this slot from the editor and site.
+    ...textSlot('affiliation', 'Top line', 'สังกัด', true),
     ...textSlot('honorific', 'Academic title', 'ตำแหน่งทางวิชาการ'),
     ...textSlot('name', 'Name', 'ชื่อ'),
     ...textSlot('tagline', 'Introduction', 'คำนำ'),

@@ -118,6 +118,7 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
                 {work.map((item) => (
                   <ListItem
                     {...attachments(item)}
+                    href={item.href}
                     key={`${item.kind}-${item.doc.id}`}
                     meta={selectedWorkMeta(item, kindLabels)}
                     title={item.doc.title ?? ''}

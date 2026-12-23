@@ -5,12 +5,12 @@ import { getPayload } from 'payload'
 import type { Locale } from '@/i18n/locales'
 import { localizedQuery, visitorText } from '@/i18n/query'
 import type { Activity, Entry, HomePage, Publication } from '@/payload-types'
-import { publicationHref } from './itemFormat'
-import type { SectionPageKey } from './pages'
+import { itemAnchorKey } from './itemFormat'
+import { pagePath, type SectionPageKey } from './pages'
 
 type Common = {
   /** Where the arrow goes, without locale → pass to the locale-aware `Link`. */
-  href: string | null
+  href: string
   /** Page the item lives on (activities: `consultancy`); for the "Publication · …" meta line. */
   page: SectionPageKey
   /** The professor's override for the grey meta line; `null` → build it from the item. */
@@ -36,7 +36,13 @@ const resolve = (row: Row): SelectedWorkItem | null => {
   switch (relationTo) {
     case 'activities': {
       const doc = value as Activity
-      return { kind: 'activity', doc, label, page: 'consultancy', href: doc.link || null }
+      return {
+        kind: 'activity',
+        doc,
+        label,
+        page: 'consultancy',
+        href: '/consultancy#item-' + itemAnchorKey('activity', doc.id),
+      }
     }
     case 'publications': {
       const doc = value as Publication
@@ -45,14 +51,14 @@ const resolve = (row: Row): SelectedWorkItem | null => {
         doc,
         label,
         page: 'publications',
-        href: doc.url || publicationHref(doc),
+        href: '/publications#item-' + itemAnchorKey('publication', doc.id),
       }
     }
     case 'entries': {
       const doc = value as Entry
-      if (typeof doc.section !== 'object') return null
+      if (!doc.section || typeof doc.section !== 'object') return null
       const page = doc.section.page
-      const href = doc.link || null
+      const href = pagePath(page) + '#item-' + itemAnchorKey('entry', doc.id)
       return { kind: 'entry', doc, label, page, href }
     }
   }
@@ -60,7 +66,7 @@ const resolve = (row: Row): SelectedWorkItem | null => {
 
 /**
  * Home → "Selected Work": the ordered items of the Home Page global, resolved to their page and
- * optional external link. Items that are not visible (unpublished, deleted) are skipped.
+ * anchor links to their list rows. Items that are not visible (unpublished, deleted) are skipped.
  *
  *   const work = await getSelectedWork(locale, draft)
  *   work.map(item => item.doc.title)

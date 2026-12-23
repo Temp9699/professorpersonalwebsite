@@ -1,0 +1,49 @@
+.appearance-controls {
+  display: grid;
+  gap: 1rem;
+}
+.appearance-controls fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+}
+.appearance-controls legend {
+  padding-inline: 0.4rem;
+  font-weight: 600;
+}
+.appearance-controls label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.appearance-controls input:not([type='color']),
+.appearance-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  border-radius: var(--style-radius-s);
+}
+.appearance-color {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+  gap: 0.5rem;
+  align-items: end;
+}
+.appearance-color input[type='color'] {
+  width: 2.5rem;
+  height: 2rem;
+}
+.appearance-color small {
+  grid-column: 1 / -1;
+}
+.appearance-font {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}

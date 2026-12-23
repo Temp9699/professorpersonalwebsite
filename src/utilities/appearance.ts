@@ -20,6 +20,29 @@ export const colors = {
 }
 export const sizeKeys = Object.keys(roles) as Array<keyof typeof roles>
 export const colorKeys = Object.keys(colors) as Array<keyof typeof colors>
+export const roleColors = {
+  heading: 'headingColor',
+  section: 'sectionColor',
+  body: 'text',
+  caption: 'captionColor',
+  navigation: 'navigationColor',
+} as const
+export const fonts = {
+  original: { label: 'Original', css: '' },
+  tinos: { label: 'Tinos', css: 'var(--font-tinos), var(--font-noto-sans-thai), serif' },
+  'noto-sans': {
+    label: 'Noto Sans',
+    css: 'var(--font-noto-sans), var(--font-noto-sans-thai), sans-serif',
+  },
+  'noto-sans-thai': {
+    label: 'Noto Sans Thai',
+    css: 'var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif',
+  },
+} as const
+export const fontKey = (role: keyof typeof roles) => `${role}Font` as const
+export const fontKeys = sizeKeys.map(fontKey)
+export const isFont = (value: unknown): value is keyof typeof fonts =>
+  typeof value === 'string' && Object.hasOwn(fonts, value)
 export const isColor = (v: unknown): v is string =>
   typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
 export function appearanceStyle(theme: Partial<Appearance> | null) {
@@ -29,6 +52,8 @@ export function appearanceStyle(theme: Partial<Appearance> | null) {
     const size = theme[key]
     if (typeof size === 'number' && size >= 85 && size <= 125)
       style['--scale-' + key] = String(size / 100)
+    const font = theme[fontKey(key)]
+    if (isFont(font) && font !== 'original') style['--font-role-' + key] = fonts[font].css
   }
   for (const key of colorKeys) {
     const value = theme[key]

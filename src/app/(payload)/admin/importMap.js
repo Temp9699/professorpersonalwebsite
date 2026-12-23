@@ -1,5 +1,6 @@
 import { default as default_ac24533ad8c1f361bee54dca05215a02 } from '@/components/PageActions'
 import { default as default_597fa13909c80707fdb29af11ecc9221 } from '@/components/CurrentValue/Field'
+import { default as default_e358c02d5fb2c5dcec893f35d18790ac } from '@/components/PixelSize'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -37,6 +38,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 export const importMap = {
   "@/components/PageActions#default": default_ac24533ad8c1f361bee54dca05215a02,
   "@/components/CurrentValue/Field#default": default_597fa13909c80707fdb29af11ecc9221,
+  "@/components/PixelSize#default": default_e358c02d5fb2c5dcec893f35d18790ac,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

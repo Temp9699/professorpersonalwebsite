@@ -1,5 +1,7 @@
 # Content Model
 
+The latest appearance follow-up adds five optional font selectors to the versioned Appearance global. Existing size fields retain responsive scales, which the admin displays as desktop pixel values. The former shared affiliation and Gallery photos remain stored for legacy data preservation. Home Selected Work now links to the exact row on the appropriate page.
+
 ## Admin redesign · current model
 
 [Ownership and preview map](admin-ownership.md) and ADR-027 supersede earlier routing, editor and localization notes below. Home stays a global. Each other fixed page has one website-pages document with an immutable key, localized heading and introduction, style settings and page-specific fields. Site-wide appearance is versioned. Others and Media save directly. Legacy globals retain their versions. Use the [transfer procedure](admin-release.md) before editing.

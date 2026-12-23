@@ -53,16 +53,16 @@ export default async function AdminWelcome({ i18n, payload }: ServerProps) {
         <h2>{areas[0][lang]}</h2>
         <div className="cards">
           <div className="card">
+            {listing('entries', th ? 'รายการทั้งหมด' : 'All Entries')}
+            {listing('sections', th ? 'จัดการหัวข้อย่อย' : 'Manage section headings')}
+          </div>
+          <div className="card">
             {listing('publications', th ? 'ผลงานตีพิมพ์และหนังสือ' : 'Publications & books')}
             {pageLabels.publications[lang]}
           </div>
           <div className="card">
             {listing('activities', th ? 'กิจกรรม' : 'Activities')}
             {pageLabels.consultancy[lang]}
-          </div>
-          <div className="card">
-            {listing('entries', th ? 'ค้นหาประวัติผลงาน' : 'Search all CV entries')}
-            {listing('sections', th ? 'จัดการหัวข้อย่อย' : 'Manage section headings')}
           </div>
           {pages.docs
             .filter((d) => d.page === 'about')

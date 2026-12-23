@@ -1165,7 +1165,7 @@ export interface Profile {
   createdAt?: string | null;
 }
 /**
- * Choose the works highlighted on the Home page. Your name, top line and portrait are shared across pages.
+ * Choose the works highlighted on the Home page. Your name and portrait are shared across pages.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page".
@@ -1553,6 +1553,11 @@ export interface Appearance {
    * Percentage of original size (85–125).
    */
   navigation?: number | null;
+  headingFont?: ('original' | 'tinos' | 'noto-sans' | 'noto-sans-thai') | null;
+  sectionFont?: ('original' | 'tinos' | 'noto-sans' | 'noto-sans-thai') | null;
+  bodyFont?: ('original' | 'tinos' | 'noto-sans' | 'noto-sans-thai') | null;
+  captionFont?: ('original' | 'tinos' | 'noto-sans' | 'noto-sans-thai') | null;
+  navigationFont?: ('original' | 'tinos' | 'noto-sans' | 'noto-sans-thai') | null;
   /**
    * Six-digit color, for example #33475b.
    */
@@ -1810,6 +1815,11 @@ export interface AppearanceSelect<T extends boolean = true> {
   body?: T;
   caption?: T;
   navigation?: T;
+  headingFont?: T;
+  sectionFont?: T;
+  bodyFont?: T;
+  captionFont?: T;
+  navigationFont?: T;
   headingColor?: T;
   sectionColor?: T;
   navigationColor?: T;

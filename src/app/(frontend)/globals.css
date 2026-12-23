@@ -450,3 +450,34 @@ html[style*='--color-navigation'] .type-nav {
 .type-eyebrow {
   color: var(--color-caption, var(--color-muted));
 }
+
+.type-h1,
+.type-display {
+  font-family: var(--font-role-heading, var(--ff-display));
+}
+.type-h2,
+.richtext h2,
+.richtext h3,
+.richtext h4 {
+  font-family: var(--font-role-section, var(--ff-display));
+  color: var(--color-section, var(--color-ink));
+}
+html[style*='--font-role-body'] body,
+html[style*='--font-role-body'] :is(.type-body, .type-lede, .type-article-body) {
+  font-family: var(--font-role-body);
+}
+.type-item-title {
+  font-family: var(--font-role-body, var(--ff-page-heading));
+}
+html[style*='--font-role-caption'] :is(.type-meta, .type-eyebrow, .type-article-date) {
+  font-family: var(--font-role-caption);
+}
+html[style*='--font-role-navigation'] :is(.type-nav, .type-name) {
+  font-family: var(--font-role-navigation);
+}
+html[style*='--color-fg'] .type-item-title {
+  color: var(--color-fg);
+}
+[data-appearance-sample] .richtext > * + * {
+  margin-top: .5rem;
+}

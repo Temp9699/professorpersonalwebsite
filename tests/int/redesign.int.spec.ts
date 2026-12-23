@@ -9,6 +9,7 @@ import { getGlobalLocalized } from '@/utilities/getGlobalLocalized'
 import { attachments } from '@/utilities/itemFormat'
 import { usesMedia } from '@/hooks/mediaInUse'
 import { transferPages } from '@/utilities/transferPages'
+import { desktopPixels, toPixels, toScale } from '@/utilities/fontSize'
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 let payload: Payload
 beforeAll(async () => {
@@ -42,16 +43,26 @@ it('validates appearance, keeps changes private and applies them in both languag
     payload.updateGlobal({ slug, data, draft })
   await expect(update({ heading: 250 })).rejects.toThrow()
   await expect(update({ background: 'url(bad)' })).rejects.toThrow()
-  await update({ heading: 110, background: '#ffeedd', _status: 'draft' })
+  await expect(update({ headingFont: 'invalid font' })).rejects.toThrow()
+  await update({ heading: 110, background: '#ffeedd', headingFont: 'noto-sans', _status: 'draft' })
   expect((await getGlobalLocalized(slug, 'en', false))?.heading).not.toBe(110)
   expect((await getGlobalLocalized(slug, 'th', true))?.heading).toBe(110)
-  await update({ heading: 110, background: '#ffeedd', _status: 'published' }, false)
+  expect((await getGlobalLocalized(slug, 'en', false))?.headingFont).not.toBe('noto-sans')
+  await update(
+    { heading: 110, background: '#ffeedd', headingFont: 'noto-sans', _status: 'published' },
+    false,
+  )
   for (const locale of ['en', 'th'] as const)
     expect(appearanceStyle(await getGlobalLocalized(slug, locale, false))).toMatchObject({
       '--scale-heading': '1.1',
       '--color-bg': '#ffeedd',
+      '--font-role-heading': expect.stringContaining('--font-noto-sans'),
     })
   expect(contrast('#000000', '#ffffff')).toBeCloseTo(21)
+  expect(toPixels(100, desktopPixels('heading', 'en'))).toBe(52)
+  expect(
+    toPixels(toScale(35, desktopPixels('section', 'th')), desktopPixels('section', 'th')),
+  ).toBe(35)
 })
 it('orders ties, rejects conflicting periods and restores the same linked degree', async () => {
   const section = await payload.create({

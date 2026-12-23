@@ -105,11 +105,24 @@ test.describe('Requested frontend follow-ups', () => {
     await expect(nav.getByRole('link', { name: 'Curating', exact: true })).toHaveCount(0)
   })
 
-  test('Home uses attachment actions for Selected Work', async ({ page }) => {
-    await page.goto(BASE + '/th')
-    const selected = page.locator('section[aria-labelledby="selected-work"]')
-    await expect(selected.locator('li')).toHaveCount(3)
-    await expect(selected.locator('a:not([download]):not([target="_blank"])')).toHaveCount(0)
+  test('Selected Work opens the corresponding entry on its page in both languages', async ({
+    page,
+  }) => {
+    for (const locale of ['th', 'en']) {
+      await page.goto(BASE + '/' + locale)
+      const selected = page.locator('section[aria-labelledby="selected-work"]')
+      const links = selected.locator('a:not([download])')
+      await expect(links).toHaveCount(await selected.locator('li').count())
+      expect(await links.count()).toBeGreaterThan(0)
+      const destinations = await links.evaluateAll((nodes) =>
+        nodes.map((node) => (node as HTMLAnchorElement).getAttribute('href')!),
+      )
+      for (const href of destinations) {
+        expect(href).toMatch(new RegExp('^/' + locale + '/.+#item-'))
+        await page.goto(BASE + href)
+        await expect(page.locator('li:target')).toBeVisible()
+      }
+    }
   })
   test('Awards & Honors uses the Awarded Literature heading', async ({ page }) => {
     await page.goto(`${BASE}/th/awards`)
